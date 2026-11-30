@@ -97,7 +97,20 @@ _MAX_CONCURRENT_PREFETCHES = 4
 # Runtime sockets one project instance serves at once, far above any plant's
 # panel count. Editor sockets, behind the device-admin session, don't count.
 _MAX_RUNTIME_CONNECTIONS = 500
+# Of those, how many one client address may hold: a panel PC with several tabs
+# open is a handful, so one host cannot take every slot and lock the panels
+# out. Behind a reverse proxy every browser shares the proxy's address unless
+# it forwards the client's (NEXTHMI_FORWARDED_ALLOW_IPS).
+_MAX_RUNTIME_CONNECTIONS_PER_ADDRESS = 64
 _CLOSE_TRY_AGAIN_LATER = 1013
+# Messages one socket may send: a sustained rate and a burst on top. A slider
+# dragged across its range writes a few dozen times a second; past this, the
+# writes, recipe saves and alarm acks of a flood would each reach the PLC or
+# the disk. Excess messages are dropped.
+_MESSAGE_RATE_PER_S = 100.0
+_MESSAGE_BURST = 200.0
+# How much of a malformed message a log line quotes.
+_LOGGED_MESSAGE_CHARS = 200
 # Names this backend process, so a client can tell a reconnect from a restart.
 _BOOT_ID = uuid.uuid4().hex
 # How long a runtime login can be resumed on a new socket after it was last used.
@@ -172,6 +185,10 @@ class WebSocketManager:
         self._client_panels: dict[str, str] = {}
         # Per-client connection timestamps: client_id -> ISO string
         self._client_connected_at: dict[str, str] = {}
+        # Runtime connections' client addresses, for the per-address cap.
+        self._client_addresses: dict[str, str] = {}
+        # Per-client message budget: client_id -> (tokens, refilled at).
+        self._message_budget: dict[str, tuple[float, float]] = {}
         # Priority batch delay per datasource name, beside the entry it was read
         # from: an edited or reloaded datasource is a new entry object, so a
         # stale value is recognised without the datasource side reporting it.
@@ -513,16 +530,29 @@ class WebSocketManager:
         and raises ``WebSocketDisconnect``.
         """
         await websocket.accept()
-        if not editor and len(self._connections) - len(self._editor_clients) >= _MAX_RUNTIME_CONNECTIONS:
-            logger.warning("WS client refused: %d runtime connections open", _MAX_RUNTIME_CONNECTIONS)
-            await websocket.close(
-                code=_CLOSE_TRY_AGAIN_LATER, reason="Too many open connections to this project"
-            )
-            raise WebSocketDisconnect(_CLOSE_TRY_AGAIN_LATER)
+        address = websocket.client.host if websocket.client else ""
+        if not editor:
+            if len(self._connections) - len(self._editor_clients) >= _MAX_RUNTIME_CONNECTIONS:
+                logger.warning("WS client refused: %d runtime connections open", _MAX_RUNTIME_CONNECTIONS)
+                await websocket.close(
+                    code=_CLOSE_TRY_AGAIN_LATER, reason="Too many open connections to this project"
+                )
+                raise WebSocketDisconnect(_CLOSE_TRY_AGAIN_LATER)
+            held = sum(1 for a in self._client_addresses.values() if a == address)
+            if held >= _MAX_RUNTIME_CONNECTIONS_PER_ADDRESS:
+                logger.warning(
+                    "WS client refused: %s already holds %d runtime connections", address, held
+                )
+                await websocket.close(
+                    code=_CLOSE_TRY_AGAIN_LATER, reason="Too many open connections from this address"
+                )
+                raise WebSocketDisconnect(_CLOSE_TRY_AGAIN_LATER)
         client_id = str(uuid.uuid4())
         self._connections[client_id] = websocket
         if editor:
             self._editor_clients.add(client_id)
+        else:
+            self._client_addresses[client_id] = address
         self._client_users[client_id] = {}
         self._client_connected_at[client_id] = datetime.now(UTC).isoformat()
         try:
@@ -570,6 +600,8 @@ class WebSocketManager:
         self._editor_clients.discard(client_id)
         self._client_panels.pop(client_id, None)
         self._client_connected_at.pop(client_id, None)
+        self._client_addresses.pop(client_id, None)
+        self._message_budget.pop(client_id, None)
         # Before its keys are cleared: a context still being applied would
         # otherwise store them again for a socket that is gone.
         if (context := self._contexts.pop(client_id, None)) is not None:
@@ -623,15 +655,32 @@ class WebSocketManager:
 
     # -- Incoming message handling -------------------------------------------
 
+    def _within_message_budget(self, client_id: str) -> bool:
+        """Spend one message of *client_id*'s budget; ``False`` when it is spent."""
+        now = time.monotonic()
+        tokens, at = self._message_budget.get(client_id, (_MESSAGE_BURST, now))
+        tokens = min(_MESSAGE_BURST, tokens + (now - at) * _MESSAGE_RATE_PER_S)
+        if tokens < 1:
+            self._message_budget[client_id] = (tokens, now)
+            return False
+        self._message_budget[client_id] = (tokens - 1, now)
+        return True
+
     async def handle_message(self, client_id: str, raw: str) -> None:
         if len(raw.encode("utf-8")) > _MAX_WS_MESSAGE_BYTES:
             logger.warning("WS message too large from %s", client_id[:8])
+            return
+        if not self._within_message_budget(client_id):
+            logger.debug("WS message from %s dropped: over its rate", client_id[:8])
             return
 
         try:
             msg = json.loads(raw)
         except json.JSONDecodeError:
             logger.warning("Invalid JSON from WS client %s", client_id[:8])
+            return
+        if not isinstance(msg, dict):
+            logger.warning("WS message from %s is not an object", client_id[:8])
             return
 
         msg_type = msg.get("type")
@@ -850,7 +899,7 @@ class WebSocketManager:
 
         write_request = write_service.parse_write_request(msg)
         if write_request is None:
-            logger.warning("write_field: missing datasource/path/value in %s", msg)
+            logger.warning("write_field: missing datasource/path/value in %s", _brief(msg))
             ds_name = str(msg.get("datasource", ""))
             path = str(msg.get("path", ""))
             await self._send_write_result(client_id, request_id, ds_name, path, REASON_BAD_REQUEST)
@@ -873,7 +922,7 @@ class WebSocketManager:
 
         target = write_service.parse_toggle_request(msg)
         if target is None:
-            logger.warning("toggle_field: missing datasource/path in %s", msg)
+            logger.warning("toggle_field: missing datasource/path in %s", _brief(msg))
             ds_name = str(msg.get("datasource", ""))
             path = str(msg.get("path", ""))
             await self._send_write_result(client_id, request_id, ds_name, path, REASON_BAD_REQUEST)
@@ -902,7 +951,7 @@ class WebSocketManager:
 
         entry_data = self._datasource_manager.get_entry(ds_name, registry_path)
         if entry_data is None:
-            logger.warning("%s: unknown %s:%s", msg.get("type"), ds_name, path)
+            logger.warning("%s: unknown %r:%r", msg.get("type"), ds_name, path)
             await self._send_write_result(
                 client_id, request_id, ds_name, path, write_service.REASON_BAD_PATH
             )
@@ -1648,6 +1697,14 @@ def _user(doc: dict, username: str) -> dict[str, Any] | None:
 
 def _groups(user: dict) -> list[str]:
     return list(user.get("groups", ["guest"]))
+
+
+def _brief(msg: object) -> str:
+    """*msg* for a log line: one line, cut to a length, whatever a client sent."""
+    text = repr(msg)
+    if len(text) > _LOGGED_MESSAGE_CHARS:
+        text = text[:_LOGGED_MESSAGE_CHARS] + f"… ({len(text)} chars)"
+    return text
 
 
 def _is_valid_scope(scope: object) -> bool:

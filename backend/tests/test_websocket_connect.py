@@ -283,6 +283,60 @@ def test_a_runtime_socket_over_the_cap_is_closed_try_again_later(monkeypatch) ->
     assert len(manager._connections) == 3
 
 
+def test_one_address_cannot_take_every_runtime_slot(monkeypatch) -> None:
+    """A single host holding idle sockets would otherwise lock every panel out
+    at its next reconnect."""
+    monkeypatch.setattr(websocket_manager_module, "_MAX_RUNTIME_CONNECTIONS_PER_ADDRESS", 2)
+    manager = WebSocketManager()
+
+    async def _run() -> None:
+        first = await manager.connect(FakeWebSocket(host="10.0.0.9"))
+        await manager.connect(FakeWebSocket(host="10.0.0.9"))
+        refused = FakeWebSocket(host="10.0.0.9")
+        with pytest.raises(WebSocketDisconnect):
+            await manager.connect(refused)
+        assert refused.closed == (1013, "Too many open connections from this address")
+        # Another panel, and the device admin's editor, still get in.
+        await manager.connect(FakeWebSocket(host="10.0.0.5"))
+        await manager.connect(FakeWebSocket(host="10.0.0.9"), editor=True)
+        # A slot freed on disconnect is free again.
+        await manager.disconnect(first)
+        await manager.connect(FakeWebSocket(host="10.0.0.9"))
+
+    asyncio.run(_run())
+
+    assert len(manager._connections) == 4
+
+
+def test_messages_past_a_socket_s_rate_are_dropped(monkeypatch) -> None:
+    monkeypatch.setattr(websocket_manager_module, "_MESSAGE_BURST", 3.0)
+    monkeypatch.setattr(websocket_manager_module, "_MESSAGE_RATE_PER_S", 0.0)
+    manager = WebSocketManager()
+    handled: list[str] = []
+
+    async def logout(client_id, msg):
+        handled.append(client_id)
+
+    monkeypatch.setattr(manager, "_handle_logout", logout)
+
+    async def _run() -> None:
+        for _ in range(5):
+            await manager.handle_message("a", json.dumps({"type": "logout"}))
+        await manager.handle_message("b", json.dumps({"type": "logout"}))
+
+    asyncio.run(_run())
+
+    # Three of a's five, and b's own budget untouched by a's flood.
+    assert handled == ["a", "a", "a", "b"]
+
+
+@pytest.mark.parametrize("frame", ["1", "[]", '"text"', "null"])
+def test_a_frame_that_is_not_an_object_is_ignored(frame: str) -> None:
+    manager = WebSocketManager()
+
+    asyncio.run(manager.handle_message("a", frame))
+
+
 # -- disconnect() ----------------------------------------------------------------
 
 

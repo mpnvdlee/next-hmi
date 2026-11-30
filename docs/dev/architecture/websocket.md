@@ -54,15 +54,25 @@ both. A recipe load over REST (the SDK's `recipeDownload`) carries no sign-in:
 it is recorded as `guest` with `actor_source: "anonymous"`, or as `engineer`
 when it came through the editor.
 
-Inbound frames are capped at **64 KiB**; oversized or non-JSON frames are logged
-and dropped. Unknown client `type` values are ignored. Composite keys use the
+Inbound frames are capped at **1 MiB** (`_MAX_WS_MESSAGE_BYTES`, sized to hold
+a `set_context` at its key limit); oversized frames, non-JSON frames and JSON
+that is not an object are logged and dropped. Each socket may send **100**
+messages a second with a burst of **200** on top (`_MESSAGE_RATE_PER_S`,
+`_MESSAGE_BURST`); past that its messages are dropped unanswered until the
+budget refills, so a flood of writes, recipe saves or alarm acks does not reach
+the PLC or the disk. A log line quotes at most 200 characters of a malformed
+message, escaped. Unknown client `type` values are ignored. Composite keys use the
 form `"<datasource>:<path>"` (`models/datasource.py:build_var_key`).
 
 A child serves at most **500** runtime sockets at once
 (`_MAX_RUNTIME_CONNECTIONS`); one more is accepted and closed at once with
 `1013` (Try Again Later) and the reason "Too many open connections to this
-project", before any message. Editor sockets do not count and are never
-refused. The runtime client resets its reconnect backoff on the first
+project", before any message. One client address holds at most **64** of them
+(`_MAX_RUNTIME_CONNECTIONS_PER_ADDRESS`; the address the manager forwards), one
+more closed the same way with "Too many open connections from this address",
+so one host cannot take every slot. Behind a reverse proxy that does not
+forward the client's address every browser shares the proxy's. Editor sockets
+do not count and are never refused. The runtime client resets its reconnect backoff on the first
 `var_snapshot`, not on `open` — through the manager the socket opens before
 the child answers — so a refused tab backs off to one try every 10 s.
 
