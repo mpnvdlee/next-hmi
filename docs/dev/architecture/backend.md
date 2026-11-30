@@ -94,7 +94,7 @@ LAN peer discovery (mDNS) and every peer-transfer surface belong to the manager 
 - `backend/services/write_service.py`
   - shared variable-write path: coerce → static/OPC-UA dispatch → write, with optional verify read-back
   - handles scalars and whole-array values; returns a structured `WriteOutcome` with a reason on failure
-  - single source of truth for authenticated REST writes, `websocket_manager._handle_write_field`, and recipe downloads; it checks `writable`, not who is writing. `write_value` audits nothing: the WebSocket write/toggle and `POST /api/datasources/write` each pass their actor to `audit_write` (the socket's user or `engineer`; the HTTP Basic user), and a recipe download is audited once as `recipe.load` instead
+  - single source of truth for authenticated REST writes, `websocket_manager._handle_write_field`, and recipe downloads; it checks `writable`, not who is writing; the callers refuse an anonymous connection or request first when `users.json` sets `settings.writesRequireSignIn` (`users_manager.writes_require_sign_in`). `write_value` audits nothing: the WebSocket write/toggle and `POST /api/datasources/write` each pass their actor to `audit_write` (the socket's user or `engineer`; the HTTP Basic user), and a recipe download is audited once as `recipe.load` instead
 
 ### OPC-UA write-coercion matrix
 

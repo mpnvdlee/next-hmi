@@ -44,6 +44,7 @@ from core.page_index import (
     root_nodes,
 )
 from core.storage import (
+    NoLiveProjectError,
     active_config_dir,
     read_json,
 )
@@ -107,6 +108,9 @@ _SESSION_TTL_S = 12 * 3600
 REASON_INVALID_CREDENTIALS = "invalid_credentials"
 REASON_RATE_LIMITED = "rate_limited"
 REASON_BAD_REQUEST = "bad_request"
+# The project requires a sign-in to change anything (`writesRequireSignIn`) and
+# this connection holds none.
+REASON_SIGN_IN_REQUIRED = "sign_in_required"
 
 
 @dataclass
@@ -891,6 +895,9 @@ class WebSocketManager:
     ) -> None:
         """Resolve, write (or toggle), audit and respond."""
         request_id = msg.get("requestId")
+        if self._sign_in_missing(client_id, self._scope_identity(client_id, msg.get("scope"))):
+            await self._send_write_result(client_id, request_id, ds_name, path, REASON_SIGN_IN_REQUIRED)
+            return
         registry_path = write_service.registry_path_of(self._datasource_manager, ds_name, path)
 
         entry_data = self._datasource_manager.get_entry(ds_name, registry_path)
@@ -932,6 +939,9 @@ class WebSocketManager:
         if self._recipe_manager is None:
             await self._send_result(client_id, "recipe", request_id, None, "recipes_unavailable")
             return
+        if self._sign_in_missing(client_id, self._scope_identity(client_id, msg.get("scope"))):
+            await self._send_result(client_id, "recipe", request_id, None, REASON_SIGN_IN_REQUIRED)
+            return
         dataset_id = msg.get("datasetId")
         if not isinstance(dataset_id, str) or not dataset_id:
             await self._send_result(client_id, "recipe", request_id, None, REASON_BAD_REQUEST)
@@ -963,6 +973,10 @@ class WebSocketManager:
         if self._recipe_manager is None:
             await self._send_result(client_id, "recipe", request_id, None, "recipes_unavailable")
             return
+        identity = self._scope_identity(client_id, msg.get("scope"))
+        if self._sign_in_missing(client_id, identity):
+            await self._send_result(client_id, "recipe", request_id, None, REASON_SIGN_IN_REQUIRED)
+            return
         dataset_id = msg.get("datasetId")
         if not isinstance(dataset_id, str) or not dataset_id:
             loaded = self._recipe_manager.get_state()
@@ -974,7 +988,6 @@ class WebSocketManager:
                 reason = "ambiguous_target" if loaded else "no_loaded_dataset"
                 await self._send_result(client_id, "recipe", request_id, None, reason)
                 return
-        identity = self._scope_identity(client_id, msg.get("scope"))
         username, _source = self._attributed(
             client_id, identity.get("username", "") if isinstance(identity, dict) else "",
         )
@@ -1001,6 +1014,9 @@ class WebSocketManager:
         request_id = msg.get("requestId")
         if self._alarm_manager is None:
             await self._send_ack_result(client_id, request_id, "alarms_unavailable")
+            return
+        if self._sign_in_missing(client_id, self._connection_identity(client_id)):
+            await self._send_ack_result(client_id, request_id, REASON_SIGN_IN_REQUIRED)
             return
         actor, actor_source = self._attributed(client_id, self._connection_actor(client_id))
         if msg.get("type") == "alarm_ack_all":
@@ -1113,6 +1129,31 @@ class WebSocketManager:
             return audit.ENGINEER_ACTOR, audit.ACTOR_DEVICE_ADMIN
         return username, audit.ACTOR_SESSION
 
+    def _sign_in_missing(self, client_id: str, identity: dict[str, Any] | None) -> bool:
+        """Whether the project refuses this change for want of a sign-in.
+
+        Only with ``writesRequireSignIn`` on, and never for the editor, whose
+        socket the device-admin session already gates. A sign-in is a login
+        this server granted (it carries a session token); the auto-login user,
+        which every connection gets without presenting anything, is none.
+        """
+        if client_id in self._editor_clients:
+            return False
+        from services import users_manager
+        try:
+            doc = users_manager.load()
+        except NoLiveProjectError:
+            # Only before a project is bound, when there is nothing to change.
+            return False
+        if not users_manager.writes_require_sign_in(doc):
+            return False
+        return not (isinstance(identity, dict) and identity.get("session"))
+
+    def _connection_identity(self, client_id: str) -> dict[str, Any] | None:
+        """The identity this connection established most recently; see
+        ``_connection_actor``."""
+        return next(reversed((self._client_users.get(client_id) or {}).values()), None)
+
     def _connection_actor(self, client_id: str) -> str:
         """Name the identity this connection established most recently.
 
@@ -1122,7 +1163,7 @@ class WebSocketManager:
         latest identity — see ``_apply_and_respond_identity`` — is the screen
         the operator is looking at. "guest" when the socket has none.
         """
-        return _username(next(reversed((self._client_users.get(client_id) or {}).values()), None))
+        return _username(self._connection_identity(client_id))
 
     async def _apply_and_respond_identity(
         self,
@@ -1270,6 +1311,12 @@ class WebSocketManager:
             await self._apply_and_respond_identity(client_id, scope, resumed, doc)
             return
         await self._apply_and_respond_identity(client_id, scope, _auto_login_identity(doc), doc)
+
+    def session_identity(self, token: object) -> dict[str, Any] | None:
+        """Identity for a runtime login token presented outside the socket — a
+        REST call a signed-in screen makes (``X-NextHMI-Session``) — or ``None``."""
+        from services import users_manager
+        return self._resume_session(token, users_manager.load())
 
     def _resume_session(self, token: object, doc: dict) -> dict[str, Any] | None:
         """Identity for a still-valid login token, with the user's current groups."""

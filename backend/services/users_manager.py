@@ -309,13 +309,19 @@ def known_group_ids(doc: dict[str, Any]) -> set[str]:
 def normalize_settings(
     settings: dict[str, Any], group_ids: set[str], current: dict[str, Any]
 ) -> dict[str, Any]:
-    """``autoLoginName`` and ``userAdminGroups``; an omitted ``userAdminGroups``
-    keeps the stored one. A group that no longer exists drops out of it, so
-    deleting a group never strands the document."""
+    """``autoLoginName``, ``writesRequireSignIn`` and ``userAdminGroups``; an
+    omitted ``userAdminGroups`` or ``writesRequireSignIn`` keeps the stored one.
+    A group that no longer exists drops out of ``userAdminGroups``, so deleting
+    a group never strands the document."""
     auto_login = settings.get("autoLoginName", "guest")
     if not isinstance(auto_login, str):
         raise UserValidationError("autoLoginName must be a string")
     normalized: dict[str, Any] = {"autoLoginName": auto_login}
+    require = settings.get("writesRequireSignIn", current.get("writesRequireSignIn", False))
+    if not isinstance(require, bool):
+        raise UserValidationError("writesRequireSignIn must be true or false")
+    if require:
+        normalized["writesRequireSignIn"] = True
     admin = settings["userAdminGroups"] if "userAdminGroups" in settings else current.get("userAdminGroups")
     if admin is None:
         return normalized
@@ -339,6 +345,16 @@ def admin_groups(doc: dict[str, Any]) -> list[str]:
     settings = doc.get("settings")
     groups = settings.get("userAdminGroups") if isinstance(settings, dict) else None
     return list(groups) if isinstance(groups, list) else list(DEFAULT_ADMIN_GROUPS)
+
+
+def writes_require_sign_in(doc: dict[str, Any]) -> bool:
+    """Whether the runtime refuses changes from a connection nobody signed in on.
+
+    Off unless the project turned it on: the open runtime is what an operator
+    panel on an isolated machine network wants (see docs/user/network-access.md).
+    """
+    settings = doc.get("settings")
+    return isinstance(settings, dict) and settings.get("writesRequireSignIn") is True
 
 
 def is_user_admin(doc: dict[str, Any], groups: list[str]) -> bool:

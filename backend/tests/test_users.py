@@ -492,6 +492,30 @@ def test_put_settings_drops_a_leftover_config_access_setting(api_client):
     assert "configAccessGroups" not in load()["settings"]
 
 
+def test_put_settings_turns_writes_require_sign_in_on_and_keeps_it(api_client):
+    resp = api_client.put(
+        "/api/users/settings", json={"autoLoginName": "guest", "writesRequireSignIn": True}
+    )
+    assert resp.status_code == 200
+    assert resp.json() == {"autoLoginName": "guest", "writesRequireSignIn": True}
+
+    # A save that leaves it out keeps it, as userAdminGroups does.
+    resp = api_client.put("/api/users/settings", json={"autoLoginName": "guest"})
+    assert resp.json()["writesRequireSignIn"] is True
+
+    resp = api_client.put(
+        "/api/users/settings", json={"autoLoginName": "guest", "writesRequireSignIn": False}
+    )
+    assert resp.json() == {"autoLoginName": "guest"}
+
+
+def test_put_settings_refuses_a_non_boolean_writes_require_sign_in(api_client):
+    resp = api_client.put(
+        "/api/users/settings", json={"autoLoginName": "guest", "writesRequireSignIn": "yes"}
+    )
+    assert resp.status_code == 422
+
+
 # ─── WebSocket login/logout + permission tests ─────────────────────────────
 
 

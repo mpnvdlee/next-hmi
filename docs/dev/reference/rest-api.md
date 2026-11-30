@@ -71,8 +71,8 @@ Access: **public** — no credential. **session** — the manager session cookie
 | `GET` | `/runtime/{slug}/api/users/roster` | public | `$user` → **All users** / **All user groups**: usernames and group labels, no memberships. |
 | `GET` | `/runtime/{slug}/api/alarms/history` | public | The alarm list widgets' history view. |
 | `GET` | `/runtime/{slug}/api/historian/query` | public | Trend widgets. |
-| `POST` | `/runtime/{slug}/api/recipes/datasets/{id}/download` | public | The SDK's `recipeDownload`; audited as `recipe.load`. |
-| `POST` | `/runtime/{slug}/api/recipes/datasets/{id}/upload` | public | The SDK's `recipeUpload`; optional Basic credentials only set `updatedBy`. |
+| `POST` | `/runtime/{slug}/api/recipes/datasets/{id}/download` | public | The SDK's `recipeDownload`; audited as `recipe.load`. Needs a sign-in under `writesRequireSignIn`. |
+| `POST` | `/runtime/{slug}/api/recipes/datasets/{id}/upload` | public | The SDK's `recipeUpload`; a login token or Basic credentials set `updatedBy`. Needs a sign-in under `writesRequireSignIn`. |
 | `POST` | `/runtime/{slug}/api/http-request` | public | `$http`, limited to the project's own origins (see [HTTP source proxy](#http-source-proxy)). |
 | `GET` | `/runtime/{slug}/{path}` outside `api/`: the SPA document, `_app/*`, `assets/*`, `widgets/*`, `widget-js/*`, `builtin-widgets-js/*`, `external-libraries/*` | public | The live view's document and every file it loads. The static mounts serve any file in their directory, `nosniff`, and `assets/*` and `widgets/*` with a `sandbox` CSP (see [Project files served on the origin](../operations/deploy.md#project-files-served-on-the-origin)). |
 | WS | `/runtime/{slug}/ws` | public | The variable pipeline: snapshots, writes, recipe load and save, alarm ack, sign-in. See [websocket.md](../architecture/websocket.md). |
@@ -433,12 +433,13 @@ A project defines **dataset types** (independent axes). Each type owns **paramet
 
 - `POST /api/recipes/datasets/{id}/download`
   - Body: `{ "verify"?: bool }`. Writes every parameter's stored value to its variable (continue-on-error). With `verify`, each value is read back and confirmed by exact match. Records the dataset as loaded for its type on success/partial.
-  - Public on the runtime allowlist and takes no credentials. A parameter whose variable is not writable becomes a `read_only` failure, as on WebSocket `recipe_load`.
-  - A load that writes at least one parameter emits a `recipe.load` audit event: actor `guest` (`actor_source: "anonymous"`), or `engineer` (`device_admin`) when the manager marked the request with `x-nexthmi-editor: 1` — it does so only on the session-gated `/editor/<slug>/` prefix and strips a browser's copy.
+  - Public on the runtime allowlist. Names its caller as `…/upload` does: an `X-NextHMI-Session` header carrying a runtime login token (`user_identity.sessionToken`, which the SDK's `recipeDownload` sends), or HTTP Basic credentials. A parameter whose variable is not writable becomes a `read_only` failure, as on WebSocket `recipe_load`.
+  - A load that writes at least one parameter emits a `recipe.load` audit event: the named user (`actor_source: "session"`), else `guest` (`anonymous`), or `engineer` (`device_admin`) when the manager marked the request with `x-nexthmi-editor: 1` — it does so only on the session-gated `/editor/<slug>/` prefix and strips a browser's copy.
+  - With `settings.writesRequireSignIn` in `users.json`, a request that names nobody, outside the editor, answers `401 {"detail": "sign_in_required"}` and writes nothing. The same holds for `…/upload`.
   - `404` if the dataset id is unknown. Returns `DownloadResult` `{ result: success|partial|failed, datasetId, written, total, verified, failures: [{ parameterId, reason }] }`.
 - `POST /api/recipes/datasets/{id}/upload`
   - Reads current live values and overwrites the dataset's `values` in place. `404` if unknown. Returns the updated `RecipeConfig`.
-  - Takes optional HTTP Basic credentials for a user in the active project's `users.json` and records that user as the dataset's `updatedBy` (empty without credentials; `engineer` on a request the manager marked as coming through the editor). Credentials that do not authenticate return HTTP `401` rather than being dropped — including an account with no password set, which can never be signed in as; repeated failures answer HTTP `429` on the same throttle as the variable-write route.
+  - Takes an `X-NextHMI-Session` login token (sent by the SDK's `recipeUpload`) or optional HTTP Basic credentials for a user in the active project's `users.json` and records that user as the dataset's `updatedBy` (empty without either; a token no longer valid names nobody; `engineer` on a request the manager marked as coming through the editor). Credentials that do not authenticate return HTTP `401` rather than being dropped — including an account with no password set, which can never be signed in as; repeated failures answer HTTP `429` on the same throttle as the variable-write route.
 
 The WebSocket `recipe_load` / `recipe_save` messages (see `architecture/websocket.md`) drive the same manager methods for button-bound `recipeLoad` / `recipeSave` actions that need `$result`.
 

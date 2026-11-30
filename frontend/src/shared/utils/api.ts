@@ -128,12 +128,16 @@ interface JsonOptions {
   method?: string;
   body?: unknown;
   signal?: AbortSignal;
+  headers?: Record<string, string>;
 }
 
 async function requestJson<T>(url: string, options: JsonOptions | undefined): Promise<T> {
-  const { method = 'GET', body, signal } = options ?? {};
+  const { method = 'GET', body, signal, headers: extra } = options ?? {};
   const init: RequestInit = { method, signal };
-  const headers: Record<string, string> = method === 'GET' ? {} : { 'X-NextHMI-Tab': TAB_ID };
+  const headers: Record<string, string> = {
+    ...(method === 'GET' ? {} : { 'X-NextHMI-Tab': TAB_ID }),
+    ...extra,
+  };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);

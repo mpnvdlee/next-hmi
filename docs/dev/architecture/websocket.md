@@ -153,7 +153,7 @@ leaving a half-initialised socket registered.
 | `recipe_response` | `{ type, requestId, result }` | A correlated `recipe_load` / `recipe_save` succeeded — `result` is the `DownloadResult` (load) or `{ datasetId }` (save). |
 | `recipe_error` | `{ type, requestId, reason }` | A correlated `recipe_load` / `recipe_save` failed. |
 | `alarm_ack_response` | `{ type, requestId }` | A correlated `alarm_ack` / `alarm_ack_all` succeeded. |
-| `alarm_ack_error` | `{ type, requestId, reason }` | A correlated `alarm_ack` / `alarm_ack_all` failed: `not_found` (no active instance with that id), `bad_request` (no `instanceId`), `alarms_unavailable`. |
+| `alarm_ack_error` | `{ type, requestId, reason }` | A correlated `alarm_ack` / `alarm_ack_all` failed: `not_found` (no active instance with that id), `bad_request` (no `instanceId`), `alarms_unavailable`, `sign_in_required`. |
 | `user_identity` | `{ type, scope, username, groups, groupLabels, sessionToken?, language?, accounts? }` | After `login`, `logout`, or `request_identity`. Also unprompted, with no `requestId`: for every scope on a named panel's connections when [API v1](../reference/rest-api.md#panel-sessions) signs that panel in or out, for a scope whose user a `users` reload deleted, regrouped or gave a new password (see [Internal API](../reference/rest-api.md#internal-api)), and after every users write for each scope held by a user admin. `sessionToken` is present while the identity is a resumable login (see `request_identity`). `language` is the account's own language code; the live view switches to it when the scope's username changes, not on a refresh of the same user. `accounts` — `[{ username, groups, language, locked: { delete, password, groups } }]` — is present only while the identity is a user admin (a member of a `settings.userAdminGroups` group) and feeds `$user` → Accounts. |
 | `user_response` | `{ type, requestId, result }` | A correlated `user_update` / `user_delete` / `user_change_password` succeeded — `result` is `{ username, created }` (update) or `{ username }`. |
 | `user_error` | `{ type, requestId, reason }` | One of those failed; see the reason table below. |
@@ -325,8 +325,10 @@ integer digits keeps them too — and writes it back as a string.
     named `Motor.1`) is that tag, not a bit. A bit beyond the type's width, of
     a type with no bits, or of an array element is `bad_path`; a value that is
     not a Boolean is `invalid_value`.
-  - The server does not check who is writing: any connection may write any
-    enabled, writable variable. A variable entry may still carry the retired
+  - The server does not check which user is writing: any connection may write
+    any enabled, writable variable — unless `users.json` sets
+    `settings.writesRequireSignIn`, when a connection holding no login the
+    server granted for `scope` is refused first with `sign_in_required`. A variable entry may still carry the retired
     `interactableByGroups` key from an older project; it is ignored.
   - The variable written is refused as `disabled` unless it is enabled in its
     datasource, then as `read_only` unless it is marked `writable: true`; then
@@ -515,6 +517,7 @@ stable contract the frontend `$switch`es on:
 | `invalid_credentials` | Login: username/password mismatch — including every account with no password set, which can never be signed in as |
 | `rate_limited`        | Login: too many failed attempts for this username, from this connection's address, or (a safety net) from all addresses together; the right password is refused too until the lockout expires. `users_manager.authenticate` raises `RateLimitError`, which the REST credential routes answer as HTTP `429` |
 | `bad_request`         | Write: missing required field in the request payload |
+| `sign_in_required`    | Write / toggle, `recipe_load` / `recipe_save` (as `recipe_error`), `alarm_ack` / `alarm_ack_all` (as `alarm_ack_error`): the project's `users.json` sets `settings.writesRequireSignIn` and this connection holds no login the server granted for the message's scope (for an ack, its latest identity) — the auto-login user is none. Never sent to the editor socket. Nothing is written |
 | `bad_path`            | Write: datasource/path is unknown to the registry |
 | `bad_field`           | Write: field cannot be resolved to an OPC-UA node id |
 | `invalid_value`       | Write: value cannot be coerced to the variable's data type |
