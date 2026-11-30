@@ -42,56 +42,9 @@
 
 .pf-ed-toolbar {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cfg-space-2);
-  padding: var(--cfg-space-2) var(--cfg-space-4);
   border-bottom: 1px solid var(--cfg-border);
 }
 
-.pf-ed-group {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  background: var(--cfg-bg-secondary);
-  border: 1px solid var(--cfg-border);
-  border-radius: var(--cfg-radius);
-}
-
-.pf-ed-group button {
-  height: 28px;
-  min-width: 30px;
-  padding: 0 var(--cfg-space-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 0;
-  border-radius: var(--cfg-radius);
-  color: var(--cfg-text-muted);
-  font-size: var(--cfg-text-sm);
-  font-weight: var(--cfg-fw-bold);
-  cursor: pointer;
-}
-
-.pf-ed-group button:hover:not(:disabled) {
-  color: var(--cfg-text);
-  background: var(--cfg-bg-hover);
-}
-
-.pf-ed-group button.is-on {
-  color: var(--cfg-accent);
-  background: var(--cfg-accent-soft);
-}
-
-.pf-ed-group button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.pf-ed-group svg,
 .pf-ed-align svg,
 .pf-ed-actions svg,
 .pf-ed-pal-head svg {
@@ -102,14 +55,6 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.pf-ed-zoom {
-  min-width: 42px;
-  text-align: center;
-  font-family: var(--cfg-font-mono);
-  font-size: var(--cfg-text-xs);
-  color: var(--cfg-text-muted);
 }
 
 .pf-ed-spacer {

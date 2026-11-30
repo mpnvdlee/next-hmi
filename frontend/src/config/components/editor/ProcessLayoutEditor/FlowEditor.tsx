@@ -15,6 +15,17 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from '@config/components/ui/ContextMenu';
+import {
+  ArrowUUpLeft,
+  ArrowUUpRight,
+  CornersOut,
+  Cursor,
+  DotsThree,
+  Minus,
+  Path,
+  Plus,
+  Question,
+} from '@phosphor-icons/react';
 import ModalShell, { ModalCloseButton } from '@config/components/ui/ModalShell';
 import {
   layoutBounds,
@@ -47,6 +58,8 @@ import { itemIcon, type PaletteItem } from './paletteItems';
 import { sampleLayout } from './sample';
 import { useLiveLayout } from './useLiveLayout';
 import '../../../../../widgets/Content/ProcessFlow/style.css';
+import '@config/components/ui/ConfigWorkspace/style.css';
+import '../LivePreview/style.css';
 import './style.css';
 
 interface Props {
@@ -87,6 +100,8 @@ type Drag =
   | { type: 'resize'; id: string; w0: number; h0: number; p0: Pt; moved: boolean };
 
 const MAX_HISTORY = 100;
+
+const SEG_BTN = 'editor-preview-toolbar__seg-btn';
 
 const SHORTCUTS: [string, string][] = [
   ['Select / draw pipe', 'V  P'],
@@ -716,104 +731,110 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
         <span className="cfg-modal-header__title">Edit process layout</span>
         <ModalCloseButton onClose={requestClose} />
       </div>
-      <div className="pf-ed-toolbar">
-        <div className="pf-ed-group" role="group" aria-label="Tools">
-          {(
-            [
-              ['select', 'Select (V)', 'M5 3l14 8-6 2-2 6z'],
-              ['pipe', 'Draw pipe (P)', 'M4 18h8V6h8'],
-            ] as [Tool, string, string][]
-          ).map(([t, title, d]) => (
+      {/* Same bar, groups and icons as the UI editor's preview toolbar, hence its stylesheets. */}
+      <div className="cfg-workspace__header pf-ed-toolbar">
+        <div className="cfg-workspace__actions">
+          <span className="editor-preview-toolbar__label">Tool</span>
+          <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
+            {(
+              [
+                ['select', 'Select (V)', Cursor],
+                ['pipe', 'Draw pipe (P)', Path],
+              ] as const
+            ).map(([t, title, Icon]) => (
+              <button
+                key={t}
+                type="button"
+                className={`${SEG_BTN}${tool === t ? ` ${SEG_BTN}--active` : ''}`}
+                aria-pressed={tool === t}
+                title={title}
+                aria-label={title}
+                onClick={() => setTool(t)}
+              >
+                <Icon size={16} />
+              </button>
+            ))}
+          </div>
+          <span className="editor-preview-toolbar__label">History</span>
+          <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
             <button
-              key={t}
               type="button"
-              className={tool === t ? 'is-on' : ''}
-              aria-pressed={tool === t}
-              title={title}
-              aria-label={title}
-              onClick={() => setTool(t)}
+              className={SEG_BTN}
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+              disabled={!past.current.length && !pending.current}
+              onClick={undo}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={d} />
-              </svg>
+              <ArrowUUpLeft size={16} />
             </button>
-          ))}
+            <button
+              type="button"
+              className={SEG_BTN}
+              title="Redo (Ctrl+Y)"
+              aria-label="Redo"
+              disabled={!future.current.length}
+              onClick={redo}
+            >
+              <ArrowUUpRight size={16} />
+            </button>
+          </div>
+          <span className="editor-preview-toolbar__label">Zoom</span>
+          <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
+            <button
+              type="button"
+              className={SEG_BTN}
+              title="Zoom out"
+              aria-label="Zoom out"
+              onClick={() => zoomCentre(1 / 1.2)}
+            >
+              <Minus size={16} />
+            </button>
+            <span className="editor-preview-toolbar__scale-value">{Math.round(view.k * 100)}%</span>
+            <button
+              type="button"
+              className={SEG_BTN}
+              title="Zoom in"
+              aria-label="Zoom in"
+              onClick={() => zoomCentre(1.2)}
+            >
+              <Plus size={16} />
+            </button>
+            <button
+              type="button"
+              className={SEG_BTN}
+              title="Fit to screen (F)"
+              aria-label="Fit to screen"
+              onClick={fitView}
+            >
+              <CornersOut size={16} />
+            </button>
+          </div>
         </div>
-        <div className="pf-ed-group">
-          <button
-            type="button"
-            title="Undo (Ctrl+Z)"
-            aria-label="Undo"
-            disabled={!past.current.length && !pending.current}
-            onClick={undo}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            title="Redo (Ctrl+Y)"
-            aria-label="Redo"
-            disabled={!future.current.length}
-            onClick={redo}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
-            </svg>
-          </button>
-        </div>
-        <div className="pf-ed-group">
-          <button
-            type="button"
-            title="Zoom out"
-            aria-label="Zoom out"
-            onClick={() => zoomCentre(1 / 1.2)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14" />
-            </svg>
-          </button>
-          <span className="pf-ed-zoom">{Math.round(view.k * 100)}%</span>
-          <button
-            type="button"
-            title="Zoom in"
-            aria-label="Zoom in"
-            onClick={() => zoomCentre(1.2)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-          <button type="button" title="Fit to screen (F)" onClick={fitView}>
-            Fit
-          </button>
-        </div>
-        <span className="pf-ed-spacer" />
-        <div className="pf-ed-group" role="group" aria-label="More">
-          <button
-            type="button"
-            title="Keyboard shortcuts (?)"
-            aria-label="Keyboard shortcuts"
-            aria-expanded={helpOpen}
-            className={helpOpen ? 'is-on' : undefined}
-            onClick={() => setHelpOpen((o) => !o)}
-          >
-            ?
-          </button>
-          <button
-            type="button"
-            title="More"
-            aria-label="More"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setMenu({ x: r.right - 200, y: r.bottom + 4, kind: 'more' });
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h.01M12 12h.01M19 12h.01" />
-            </svg>
-          </button>
+        <div className="cfg-workspace__actions">
+          <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
+            <button
+              type="button"
+              className={`${SEG_BTN}${helpOpen ? ` ${SEG_BTN}--active` : ''}`}
+              title="Keyboard shortcuts (?)"
+              aria-label="Keyboard shortcuts"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen((o) => !o)}
+            >
+              <Question size={16} />
+            </button>
+            <button
+              type="button"
+              className={SEG_BTN}
+              title="More"
+              aria-label="More"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setMenu({ x: r.right - 200, y: r.bottom + 4, kind: 'more' });
+              }}
+            >
+              <DotsThree size={16} weight="bold" />
+            </button>
+          </div>
         </div>
         {helpOpen && (
           <div className="pf-ed-help" role="dialog" aria-label="Keyboard shortcuts">
