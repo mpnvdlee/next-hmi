@@ -460,7 +460,7 @@ type ComponentAction =
  * (`'float[]'` …), a named struct (`'struct'`, `'Alarms[]'`, …), or an
  * editor-only kind (`color` | `icon` | `image` | `video` | `option-list` |
  * `record-list` | `item-list` | `actions` | `groups` | `image-indicators` |
- * `child-positions` | `page-group`). It may also be a list — the first entry
+ * `child-positions` | `process-layout` | `page-group`). It may also be a list — the first entry
  * drives the editor control, the rest form the variable-binding filter (e.g.
  * `['float','integer','boolean']` or `['option-list','string[]','integer[]']`).
  *

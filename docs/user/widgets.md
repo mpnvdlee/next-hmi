@@ -69,3 +69,14 @@ When the URL comes from a variable, a URL parameter or any other source and the 
 > | Outbound target origin, `*` | Sent to any site | Treated as the origin of the URL; a warning |
 > | Allowed inbound origins, `*` or `null` | Every message accepted | Every message ignored until sites are listed; an error |
 > | URL from a variable, sandbox off | No notice | A warning in the panel |
+
+## Draw a process: the Process Flow widget
+
+A **Process Flow** widget holds a whole process drawing — tanks, valves, pumps, P&ID symbols and the pipes between them — in one widget. Its **Layout** row shows how many parts and pipes it holds; **Edit layout…** opens the drawing editor:
+
+- **Add parts** — drag one from the palette on the left onto the canvas, or click it to drop it in the middle. The palette has basic parts (tank, mixer, source / sink, process unit, text label) and P&ID symbols by category — vessels, heat transfer, movers, valves, in-line parts, instruments, and flow arrows, junction dots and areas — with a search box.
+- **Draw pipes** — drag from a port dot on one part to a port on another, or pick the pipe tool (**P**) and drag from part to part. Pipes route at right angles on their own; select one and drag its handles to move a segment, and **Reset to auto** to undo that.
+- **Arrange** — move, resize, rotate and flip, align and distribute a multi-selection, lock a part in place, copy, paste and duplicate — from the icon bar above the selection's properties or by right-clicking it. **Ctrl Z** / **Ctrl Y** undo and redo; the canvas pans with **Space** or the middle button and zooms with the wheel. **?** lists every shortcut.
+- **Make it live** — select a part or pipe; its **Data** rows are the same rows as the properties panel, each with a source pill. Bind a field to a variable through the picker, or give it any other source — **If**, **Formula**, **Switch**, a translation — exactly as for a widget property. Parts offer the fields they draw (a tank's **Name** and **Level (%)**, a valve's **Open**, a pump's **Running / on**, an instrument's **Value** and **Unit**, a label's **Text**, an area's **Title**, tags) plus **Color**, **Visible** and **On click**; pipes offer **Color**, **Label**, **Flow** and **Visible**. The canvas is always live: it shows every bound field with the current PLC values, animates flowing pipes and running motors, and falls back to the fixed value while a source has none yet. A part with **On click** actions runs them when clicked; without, clicking switches a part whose Open or Running field is a writable variable.
+
+**Save** stores the drawing on the widget; **Cancel** asks before throwing edits away. **⋯ → Layout JSON…** shows the layout as text to copy elsewhere or paste in.

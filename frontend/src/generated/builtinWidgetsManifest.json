@@ -394,6 +394,31 @@
     "schemaError": null
   },
   {
+    "key": "Content/ProcessFlow",
+    "name": "ProcessFlow",
+    "group": "Content",
+    "origin": "builtin",
+    "hasStyle": true,
+    "hasFonts": false,
+    "usesRecharts": false,
+    "buildOk": true,
+    "buildTs": "ca08b75ed0b0be8d",
+    "displayName": "Process Flow",
+    "hostsChildren": null,
+    "flowsChildren": null,
+    "repeatsChildren": null,
+    "category": "Content & controls",
+    "schema": {
+      "layout": {
+        "type": "process-layout"
+      },
+      "animate": {
+        "type": "boolean"
+      }
+    },
+    "schemaError": null
+  },
+  {
     "key": "Content/StatusPill",
     "name": "StatusPill",
     "group": "Content",

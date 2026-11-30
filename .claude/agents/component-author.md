@@ -71,7 +71,7 @@ executeWidgetActions(actions?.onPress);
 
 ## Schema reminders
 
-- Allowed field types: value types `string`, `integer`, `float`, `boolean`, `datetime`, `date`, `time`, `duration` (and their arrays, e.g. `float[]`), named structs (`struct`, `Alarms[]`, …), and editor kinds `color`, `icon`, `image`, `video`, `option-list`, `record-list`, `item-list`, `actions`, `groups`, `image-indicators`, `child-positions`, `page-group`. `url` and `select` are `format` values on a `string` field, not types. `type` may be a list — first entry = editor control, rest = binding filter (e.g. `['float','integer','boolean']`). There is no separate `dataType` field.
+- Allowed field types: value types `string`, `integer`, `float`, `boolean`, `datetime`, `date`, `time`, `duration` (and their arrays, e.g. `float[]`), named structs (`struct`, `Alarms[]`, …), and editor kinds `color`, `icon`, `image`, `video`, `option-list`, `record-list`, `item-list`, `actions`, `groups`, `image-indicators`, `child-positions`, `process-layout`, `page-group`. `url` and `select` are `format` values on a `string` field, not types. `type` may be a list — first entry = editor control, rest = binding filter (e.g. `['float','integer','boolean']`). There is no separate `dataType` field.
 - The property **sources** offered for a field are decided by its `type` alone — there is no per-field source allowlist. A source appears wherever its produced type matches the field.
 - `struct.requiredFields` describes the variable shape for the picker; entries can be `'fieldName'`, `{ name, write: true }`, `{ name, type: 'float' }`, or nested `{ name, requiredFields: [...] }`.
 - An array struct `type` (`'struct[]'` / `'Alarms[]'`) for array-of-struct bindings.

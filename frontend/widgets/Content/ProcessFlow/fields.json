@@ -1,0 +1,14 @@
+{
+  "level": "float",
+  "value": "float",
+  "open": "boolean",
+  "on": "boolean",
+  "name": "string",
+  "tag": "string",
+  "unit": "string",
+  "color": "color",
+  "visible": "boolean",
+  "onClick": "actions",
+  "flow": "boolean",
+  "label": "string"
+}

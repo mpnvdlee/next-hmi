@@ -2653,6 +2653,60 @@ def _validate_menu_items(items: Any, ctx: ValidationContext, path: str, report: 
             _validate_menu_items(item.get("items"), ctx, f"{path}/{i}/items", report)
 
 
+# Schema type of every field of a Process Flow layout part or pipe that a
+# property source can drive. Mirrors frontend/widgets/Content/ProcessFlow/
+# fields.json; test_structure_parity.py holds the two to each other.
+PROCESS_LAYOUT_FIELDS: dict[str, str] = {
+    "level": "float",
+    "value": "float",
+    "open": "boolean",
+    "on": "boolean",
+    "name": "string",
+    "tag": "string",
+    "unit": "string",
+    "color": "color",
+    "visible": "boolean",
+    "onClick": "actions",
+    "flow": "boolean",
+    "label": "string",
+}
+_PROCESS_PIPE_FIELDS = frozenset({"color", "flow", "label", "visible"})
+
+
+def _validate_process_layout(layout: Any, ctx: ValidationContext, path: str, report: ValidationReport) -> None:
+    """Check the sources inside a Process Flow layout as the widget properties
+    they stand for: each part's and pipe's `vars` field by its type, and each
+    part's On click actions by their targets. The drawing itself is the
+    editor's to keep consistent."""
+    if not isinstance(layout, dict):
+        return
+    for list_key, allowed in (("els", None), ("pipes", _PROCESS_PIPE_FIELDS)):
+        items = layout.get(list_key)
+        if not isinstance(items, list):
+            continue
+        for i, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            item_path = f"{path}/{list_key}/{i}"
+            if list_key == "els" and item.get("onClick") is not None:
+                validate_action_targets(item.get("onClick"), ctx, f"{item_path}/onClick", report)
+            sourced = item.get("vars")
+            if not isinstance(sourced, dict):
+                continue
+            for name, value in sourced.items():
+                field_path = f"{item_path}/vars/{name}"
+                field_type = PROCESS_LAYOUT_FIELDS.get(name)
+                if field_type is None or (allowed is not None and name not in allowed):
+                    report.warn(
+                        field_path,
+                        f"'{name}' is not a field a property source can drive here",
+                        severity="warning",
+                        code="process-layout-field",
+                    )
+                    continue
+                _validate_property_value(value, {"type": field_type, "label": name}, ctx, field_path, report)
+
+
 _TEMPORAL_TYPES = frozenset({"datetime", "date", "time", "duration"})
 # ISO 8601 duration (`PT1H30M`, `P2DT4H`, `-PT5S`).
 _ISO_DURATION_RE = re.compile(
@@ -3132,6 +3186,8 @@ def _validate_property_value(
         _check_navigable(value, ctx, path, report)
     elif field_type == "menu-items":
         _validate_menu_items(value, ctx, path, report)
+    elif field_type == "process-layout":
+        _validate_process_layout(value, ctx, path, report)
 
     if not _has_property_source(value):
         if value not in (None, ""):

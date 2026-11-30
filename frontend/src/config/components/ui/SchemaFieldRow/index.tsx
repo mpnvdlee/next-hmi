@@ -30,6 +30,7 @@ import MenuItemsInput from '../../editor/PropertiesPanel/MenuItemsInput';
 import GroupsField from '../GroupsField';
 import ImageIndicatorsEditor from '../../editor/ImageIndicatorsEditor';
 import ChildPositionsEditor from '../../editor/ChildPositionsEditor';
+import ProcessLayoutEditor from '../../editor/ProcessLayoutEditor';
 import ItemsInput, { type ItemEntry } from '../../editor/ItemsInput';
 import ItemListInput from '../../editor/ItemsInput/ItemListInput';
 import VariableListInput from '../../editor/VariableListInput';
@@ -75,7 +76,8 @@ interface Props {
  *
  * Layout decisions, top to bottom:
  * - Hidden when `schema.visibleWhen` evaluates false against `allProperties`.
- * - `image-indicators` / `child-positions` / `page-group` / `groups` → bare PropRow (tier-1, no card).
+ * - `image-indicators` / `child-positions` / `process-layout` / `page-group` / `groups` → bare
+ *   PropRow (tier-1, no card).
  * - `actions` → plain label + `ActionsInput` directly, no wrapping box (each action is
  *   already its own boxed `FieldGroup` — see `ActionRow`).
  * - Otherwise → tier-3 `FieldGroup` with badge (real source pill when switchable, plain static
@@ -141,6 +143,19 @@ export default function SchemaFieldRow({
           childConfigs={childConfigs}
           onChange={onChange as (v: ChildPosition[]) => void}
         />
+      </PropRow>
+    );
+  }
+
+  if (fieldType === 'process-layout') {
+    return (
+      <PropRow
+        label={schema.label}
+        description={schema.description}
+        selection={selection}
+        sourceless={sourceless}
+      >
+        <ProcessLayoutEditor value={value} onChange={onChange} />
       </PropRow>
     );
   }

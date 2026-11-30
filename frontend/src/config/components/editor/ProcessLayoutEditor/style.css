@@ -1,0 +1,531 @@
+/* Process layout editor: a three-column workspace (palette | canvas |
+ * inspector) inside a config modal. The drawing itself is styled by the
+ * ProcessFlow widget's own stylesheet through `.hmi-process-flow`; the
+ * surfaces here follow the config theme instead. */
+
+.pf-ed-field-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cfg-space-2);
+}
+
+.pf-ed-field-row__summary {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--cfg-text-sm);
+  color: var(--cfg-text-muted);
+}
+
+.pf-ed-modal {
+  position: relative;
+  width: min(96vw, 110rem);
+  height: min(92vh, 64rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pf-ed-modal .hmi-process-flow {
+  --pf-canvas: var(--cfg-surface);
+  --pf-part-bg: var(--cfg-surface);
+  --pf-cap-fill: var(--cfg-surface);
+  --pf-motor-bg: var(--cfg-surface);
+  --pf-node-bg: var(--cfg-bg-secondary);
+  --pf-tank-body: var(--cfg-bg-secondary);
+  --pf-text: var(--cfg-text);
+  --pf-label: var(--cfg-text);
+  --pf-tag: var(--cfg-text-muted);
+  --pf-sel: var(--cfg-accent);
+}
+
+/* ---------- toolbar ---------- */
+
+.pf-ed-toolbar {
+  position: relative;
+  border-bottom: 1px solid var(--cfg-border);
+}
+
+.pf-ed-align svg,
+.pf-ed-actions svg,
+.pf-ed-pal-head svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pf-ed-spacer {
+  flex: 1;
+}
+
+/* ---------- body ---------- */
+
+.pf-ed-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 280px;
+}
+
+.pf-ed-left,
+.pf-ed-right {
+  min-height: 0;
+  overflow: auto;
+}
+
+.pf-ed-left {
+  padding: var(--cfg-space-3);
+}
+
+/* Same insets as the properties panel's sections. */
+.pf-ed-insp {
+  padding: 10px 14px;
+}
+
+.pf-ed-insp .cfg-section {
+  padding-inline: 0;
+  border-top: 1px solid var(--cfg-border);
+}
+
+.pf-ed-left {
+  border-right: 1px solid var(--cfg-border);
+}
+
+.pf-ed-right {
+  border-left: 1px solid var(--cfg-border);
+}
+
+.pf-ed-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--cfg-surface);
+}
+
+.pf-ed-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  font-family: var(--cfg-font);
+}
+
+.pf-ed-svg .pf-el {
+  cursor: move;
+}
+
+.pf-ed-svg .pf-el.pf-locked {
+  cursor: not-allowed;
+}
+
+.pf-ed-svg.pf-tool-pipe {
+  cursor: crosshair;
+}
+
+.pf-ed-svg.pf-tool-pan,
+.pf-ed-svg.pf-tool-pan .pf-el {
+  cursor: grab;
+}
+
+.pf-ed-svg .pf-pipe-hit {
+  cursor: pointer;
+}
+
+.pf-ed-grid-dot {
+  fill: var(--cfg-text-3);
+  fill-opacity: 0.35;
+}
+
+.pf-ed-svg .pf-port {
+  fill: var(--cfg-surface);
+  stroke: var(--cfg-accent);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity var(--cfg-motion-fast);
+}
+
+.pf-ed-svg .pf-el:hover .pf-port,
+.pf-ed-svg.pf-tool-pipe .pf-port {
+  opacity: 1;
+}
+
+.pf-ed-svg .pf-port-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.pf-ed-sel {
+  fill: none;
+  stroke: var(--cfg-accent);
+  stroke-width: 1.6;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px var(--cfg-accent-soft));
+}
+
+.pf-ed-handle,
+.pf-ed-seghandle {
+  fill: var(--cfg-surface);
+  stroke: var(--cfg-accent);
+  stroke-width: 1.5;
+}
+
+.pf-ed-handle {
+  cursor: nwse-resize;
+}
+
+.pf-ed-seghandle:hover {
+  fill: var(--cfg-accent);
+}
+
+.pf-ed-seghandle--h {
+  cursor: ns-resize;
+}
+
+.pf-ed-seghandle--v {
+  cursor: ew-resize;
+}
+
+.pf-ed-temp {
+  fill: none;
+  stroke: var(--cfg-accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+.pf-ed-band {
+  fill: var(--cfg-accent-soft);
+  stroke: var(--cfg-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.pf-ed-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cfg-space-2);
+  pointer-events: none;
+  color: var(--cfg-text-muted);
+  font-size: var(--cfg-text-sm);
+}
+
+.pf-ed-empty button {
+  pointer-events: auto;
+}
+
+/* ---------- palette ---------- */
+
+.pf-ed-palette {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cfg-space-2);
+}
+
+.pf-ed-pal-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--cfg-space-1);
+  padding: var(--cfg-space-1) 0;
+  background: transparent;
+  border: 0;
+  color: var(--cfg-text);
+  font-size: var(--cfg-text-xs);
+  font-weight: var(--cfg-fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pf-ed-pal-head:hover {
+  color: var(--cfg-accent);
+}
+
+.pf-ed-pal-head svg {
+  width: 12px;
+  height: 12px;
+  transition: transform var(--cfg-motion-fast);
+}
+
+.pf-ed-pal-head[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+
+.pf-ed-pal-count {
+  margin-left: auto;
+  font-family: var(--cfg-font-mono);
+  font-weight: var(--cfg-fw-normal);
+  color: var(--cfg-text-muted);
+}
+
+.pf-ed-pal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cfg-space-2);
+}
+
+.pf-ed-pal-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cfg-space-1);
+  padding: var(--cfg-space-2) var(--cfg-space-1);
+  background: var(--cfg-bg-secondary);
+  border: 1px solid var(--cfg-border);
+  border-radius: var(--cfg-radius);
+  color: var(--cfg-text);
+  font-size: var(--cfg-text-xs);
+  line-height: 1.15;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.pf-ed-pal-item:hover:not(:disabled) {
+  border-color: var(--cfg-accent);
+}
+
+.pf-ed-pal-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pf-ed-pal-icon,
+.pf-ed-pal-icon svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.pf-ed-ghost {
+  position: fixed;
+  left: var(--pf-ghost-x);
+  top: var(--pf-ghost-y);
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.pf-ed-ghost svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- inspector ---------- */
+
+.pf-ed-mono {
+  font-family: var(--cfg-font-mono);
+}
+
+.pf-ed-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cfg-space-2);
+}
+
+.pf-ed-hint {
+  display: block;
+  margin: var(--cfg-space-1) 0 0;
+  font-size: var(--cfg-text-xs);
+  color: var(--cfg-text-muted);
+}
+
+.pf-ed-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cfg-space-2);
+  font-size: var(--cfg-text-sm);
+}
+
+.pf-ed-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cfg-space-1);
+  margin-top: var(--cfg-space-2);
+}
+
+.pf-ed-section {
+  margin: var(--cfg-space-3) 0;
+  padding-top: var(--cfg-space-3);
+  border-top: 1px solid var(--cfg-border);
+}
+
+.pf-ed-align {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cfg-space-1);
+}
+
+.pf-ed-keys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--cfg-space-1);
+  font-size: var(--cfg-text-sm);
+  color: var(--cfg-text-muted);
+}
+
+.pf-ed-keys li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--cfg-space-2);
+}
+
+.pf-ed-keys kbd {
+  font-family: var(--cfg-font-mono);
+  font-size: var(--cfg-text-xs);
+  color: var(--cfg-text);
+  white-space: pre;
+}
+
+.pf-ed-actions {
+  display: flex;
+  gap: var(--cfg-space-1);
+  margin: 0 0 var(--cfg-space-3);
+}
+
+.pf-ed-actions .is-on {
+  background: var(--cfg-accent-soft);
+  color: var(--cfg-accent);
+}
+
+.pf-ed-actions .is-danger {
+  margin-left: auto;
+}
+
+.pf-ed-actions .is-danger:hover {
+  color: var(--cfg-danger);
+}
+
+.pf-ed-info {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: var(--cfg-space-1);
+  border: 1px solid var(--cfg-text-muted);
+  border-radius: 50%;
+  font-size: 10px;
+  font-style: italic;
+  font-weight: var(--cfg-fw-bold);
+  color: var(--cfg-text-muted);
+  vertical-align: middle;
+  cursor: help;
+}
+
+/* ---------- JSON panel ---------- */
+
+.pf-ed-json {
+  position: absolute;
+  inset: 15% 20%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cfg-space-2);
+  padding: var(--cfg-space-4);
+  background: var(--cfg-surface-raised);
+  border: 1px solid var(--cfg-line-strong);
+  border-radius: var(--cfg-modal-radius);
+  box-shadow: var(--cfg-shadow-lg);
+}
+
+.pf-ed-json p {
+  margin: 0;
+  font-size: var(--cfg-text-sm);
+  color: var(--cfg-text-muted);
+}
+
+.pf-ed-json textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  font-family: var(--cfg-font-mono);
+  font-size: var(--cfg-text-xs);
+}
+
+.pf-ed-err {
+  min-height: 16px;
+  font-size: var(--cfg-text-sm);
+  color: var(--cfg-danger);
+}
+
+@media (max-width: 1000px) {
+  .pf-ed-body {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .pf-ed-right {
+    display: none;
+  }
+}
+
+/* A part or pipe whose static Visible is off: still editable, shown faded. */
+.pf-ed-svg .pf-hidden {
+  opacity: 0.35;
+}
+
+/* The data rows are the properties panel's own field groups. */
+.pf-ed-data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cfg-space-2);
+}
+
+/* ---------- header, help and badges ---------- */
+
+/* Matches the image editors' footer: Cancel and Save, right-aligned. */
+.pf-ed-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cfg-space-2);
+  padding: var(--cfg-space-3) var(--cfg-space-4);
+  border-top: 1px solid var(--cfg-border);
+  flex-shrink: 0;
+}
+
+.pf-ed-help {
+  position: absolute;
+  top: calc(100% + var(--cfg-space-1));
+  right: var(--cfg-space-4);
+  z-index: 6;
+  width: 300px;
+  padding: var(--cfg-space-3);
+  background: var(--cfg-surface-raised);
+  border: 1px solid var(--cfg-line-strong);
+  border-radius: var(--cfg-modal-radius);
+  box-shadow: var(--cfg-shadow-lg);
+}
+
+.pf-ed-badge {
+  pointer-events: none;
+}
+
+.pf-ed-badge circle {
+  fill: var(--cfg-accent);
+  stroke: var(--cfg-surface);
+  stroke-width: 1.5;
+}
+
+.pf-ed-badge path {
+  fill: none;
+  stroke: var(--cfg-on-accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
