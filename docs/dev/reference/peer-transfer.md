@@ -42,6 +42,18 @@ advertises itself and never accepts a peer connection — see
   remembered. Forgetting a device's pins (`DELETE /api/manager/peers/trust`)
   also drops the token remembered for its runtimeId — the pin's, and the one
   the request names.
+- **A token is admin-equivalent for the destination's projects.** It lists
+  and downloads every registered project (`GET /peer/projects`,
+  `…/{id}/archive`: `users.json` with its hashes and the datasource files
+  with their PLC credentials travel; `certs/`, `.backups/` and historian
+  databases do not), installs a pushed project with no code-trust prompt —
+  receiving runs code ([custom-widgets.md](custom-widgets.md#security-editor-access-is-code-execution)) —
+  replaces any stopped project (the sender sets `confirmReplace` itself) and
+  starts the project it installed. It reaches no settings, password or token
+  route. A remembered token sits in plaintext (`0600`) on the initiating
+  device, so that device's compromise is this device's project takeover until
+  the pairing is revoked or the password changes; the user guide says so
+  ([projects.md](../../user/projects.md)).
 - **Tokens** expire after 90 days without use: a peer request with an expired
   one is refused and the token pruned. Use is recorded in memory on every
   request and written to `.peer-tokens.json` at most once an hour per token.
