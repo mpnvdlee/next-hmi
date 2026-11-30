@@ -9,17 +9,7 @@ export type ElType = 'tank' | 'mixer' | 'valve' | 'pump' | 'node' | 'unit' | 'la
 
 /** Element fields a property source can drive. */
 export type BindField =
-  | 'level'
-  | 'value'
-  | 'open'
-  | 'on'
-  | 'name'
-  | 'text'
-  | 'tag'
-  | 'unit'
-  | 'color'
-  | 'visible'
-  | 'onClick';
+  'level' | 'value' | 'open' | 'on' | 'name' | 'tag' | 'unit' | 'color' | 'visible' | 'onClick';
 /** Pipe fields a property source can drive. */
 export type PipeField = 'color' | 'flow' | 'label' | 'visible';
 
@@ -62,8 +52,6 @@ export interface FlowEl {
   num?: string;
   mount?: string;
   unit?: string;
-  text?: string;
-  rev?: string;
   /** Id of another element whose state this one mirrors (lamps, gauges, …). */
   bind?: string;
   visible?: boolean;
@@ -148,16 +136,12 @@ export interface SymCtx {
   run: boolean;
   /** Live numeric value: the linked vessel's level, a bound variable, or `value`. */
   value(el: FlowEl): number;
-  /** Live on/open state, following `bind` and bound variables. */
-  on(el: FlowEl): boolean;
-  /** Alarm state for beacons: linked vessel out of 10–90 %, or linked part off. */
-  alarm(el: FlowEl): boolean;
 }
 
 export interface SymProp {
   k: keyof FlowEl & string;
   l: string;
-  t: 'text' | 'area' | 'range' | 'seg' | 'bind' | 'bool';
+  t: 'text' | 'seg' | 'bind';
   opts?: [string, string][];
 }
 
@@ -177,7 +161,6 @@ export interface SymDef {
   resize?: boolean;
   valve?: boolean;
   pump?: boolean;
-  toggle?: boolean;
   /** Draws no hit area of its own (zones stay click-through). */
   nohit?: boolean;
   /** Reads `value` (gauges, readouts, instruments) — offers a value binding. */
@@ -193,9 +176,7 @@ export const SYM_CATS = [
   'Valves',
   'In-line',
   'Instruments',
-  'HMI controls',
   'Annotation',
-  'Conveying',
 ];
 export function defSym(
   kind: string,
@@ -218,7 +199,7 @@ export function stateField(el: FlowEl): 'open' | 'on' | null {
   const k = symOf(el);
   if (!k) return null;
   if (k.valve) return 'open';
-  if (k.pump || k.toggle || 'on' in k.defaults) return 'on';
+  if (k.pump) return 'on';
   return null;
 }
 /** Which numeric field an element shows — what a `value` binding drives. */
@@ -247,10 +228,7 @@ export function bindables(el: FlowEl): Bindable[] {
   if (el.type === 'label') out.push(bind('name', 'Text'));
   else if (el.type === 'tank' || el.type === 'mixer') out.push(bind('name', 'Name'));
   else if (k?.nameLabel) out.push(bind('name', k.nameLabel));
-  if (el.type !== 'label' && !(k && ['HMI controls', 'Annotation'].includes(k.cat)))
-    out.push(bind('tag', 'Tag'));
-  const textProp = k?.props.find((p) => p.k === 'text');
-  if (textProp) out.push(bind('text', textProp.l));
+  if (el.type !== 'label' && !(k && k.cat === 'Annotation')) out.push(bind('tag', 'Tag'));
   const vf = valueField(el);
   if (vf) out.push(bind(vf, vf === 'level' ? 'Level (%)' : 'Value'));
   if (k?.props.some((p) => p.k === 'unit')) out.push(bind('unit', 'Unit'));

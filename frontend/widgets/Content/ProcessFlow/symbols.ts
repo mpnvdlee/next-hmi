@@ -279,50 +279,6 @@ defSym('motor', {
     `${circ(w, h, c)}<circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 2 - 1}" ${TINT(c, el.on === false ? 0.04 : 0.22)}/>${sTxt(el, w / 2, h / 2, 'M', 15, c)}`,
 });
 
-/* ----- conveying ----- */
-const beltCls = (el: FlowEl, x: SymCtx) => (x.run && el.on !== false ? 'pf-belt' : '');
-defSym('conveyor', {
-  ...mover,
-  name: 'Belt conveyor',
-  cat: 'Conveying',
-  w: 150,
-  h: 30,
-  color: 'gray',
-  resize: true,
-  tag: 'CV-',
-  draw: (w, h, c, el, x) =>
-    `<rect width="${w}" height="${h}" rx="${h / 2}" ${BODY(c)}/><rect width="${w}" height="${h}" rx="${h / 2}" ${TINT(c)}/><circle cx="${h / 2}" cy="${h / 2}" r="${h * 0.22}" ${LINE(c, 1.4)}/><circle cx="${w - h / 2}" cy="${h / 2}" r="${h * 0.22}" ${LINE(c, 1.4)}/><line class="${beltCls(el, x)}" x1="${h}" y1="${h / 2}" x2="${w - h}" y2="${h / 2}" stroke="${LBL}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="7 7"/>`,
-});
-defSym('screw', {
-  ...mover,
-  name: 'Screw conveyor',
-  cat: 'Conveying',
-  w: 130,
-  h: 26,
-  color: 'amber',
-  resize: true,
-  tag: 'SC-',
-  ports: ['l', 'r', 't25', 't75', 'b25', 'b75'],
-  draw: (w, h, c, el, x) => {
-    let z = `M6,${h * 0.8}`;
-    for (let i = 6, n = 0; i < w - 10; i += 12, n++) z += ` L${i + 6},${n % 2 ? h * 0.8 : h * 0.2}`;
-    const cls = beltCls(el, x);
-    return `<rect width="${w}" height="${h}" rx="3" ${BODY(c)}/><rect width="${w}" height="${h}" rx="3" ${TINT(c)}/><path class="${cls}" d="${z}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"${cls ? ' stroke-dasharray="6 5"' : ''}/>`;
-  },
-});
-defSym('cylinder', {
-  name: 'Pneumatic cylinder',
-  cat: 'Conveying',
-  w: 100,
-  h: 28,
-  color: 'green',
-  resize: true,
-  tag: 'CY-',
-  ports: ['l', 't25', 'b25'],
-  draw: (w, h, c) =>
-    `<rect width="${w * 0.62}" height="${h}" rx="3" ${BODY(c)}/><rect width="${w * 0.62}" height="${h}" rx="3" ${TINT(c)}/><path d="M${w * 0.34},0 V${h}" ${LINE(c, 2.4)}/><path d="M${w * 0.34},${h / 2} H${w - 8}" ${LINE(c, 2.6)}/><path d="M${w - 8},${h * 0.2} V${h * 0.8}" ${LINE(c, 3)}/>`,
-});
-
 /* ----- valves ----- */
 const vcol = (el: FlowEl, c: string) => (el.open === false ? DANGER : c);
 const bow = (w: number, y0: number, hh: number, c: string) =>
@@ -550,165 +506,10 @@ const instBubble = (w: number, h: number, c: string, el: FlowEl, x: SymCtx) => {
   }),
 );
 
-/* ----- HMI controls ----- */
-const ang = (v: number) => ((135 + 2.7 * Math.max(0, Math.min(100, v))) * Math.PI) / 180;
-const valueProps: SymProp[] = [bindProp, { k: 'value', l: 'Value when not linked', t: 'range' }];
-const hmi = { cat: 'HMI controls', ports: 'none', tag: '' };
-defSym('gauge', {
-  ...hmi,
-  name: 'Gauge',
-  w: 66,
-  h: 66,
-  color: 'blue',
-  nameLabel: 'Caption',
-  dname: '',
-  reads: true,
-  props: [...valueProps, { k: 'unit', l: 'Unit', t: 'text' }],
-  defaults: { value: 62, unit: '%' },
-  draw: (w, h, c, el, x) => {
-    const cx = w / 2;
-    const cy = h / 2;
-    const r = w / 2 - 2;
-    const v = x.value(el);
-    const at = (rad: number, a: number) => `${cx + rad * Math.cos(a)},${cy + rad * Math.sin(a)}`;
-    let t = '';
-    for (let i = 0; i <= 10; i++) {
-      const a = ang(i * 10);
-      t += `<path d="M${at(r - 2, a)} L${at(r - 2 - (i % 5 === 0 ? 7 : 4), a)}" ${LINE(LBL, 1)} stroke-opacity=".7"/>`;
-    }
-    const rr = r - 12;
-    const [nx, ny] = at(r - 9, ang(v)).split(',');
-    return `<circle cx="${cx}" cy="${cy}" r="${r}" ${BODY(c)}/>${t}<path d="M${at(rr, ang(88))} A${rr},${rr} 0 0 1 ${at(rr, ang(100))}" ${LINE(DANGER, 2.4)}/><line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3" fill="${c}"/><text x="${cx}" y="${cy + r * 0.62}" text-anchor="middle" font-size="9" font-weight="700" class="pf-mono" fill="${LBL}">${v.toFixed(0)}${esc(el.unit)}</text>`;
-  },
-});
-defSym('readout', {
-  ...hmi,
-  name: 'Numeric readout',
-  w: 96,
-  h: 40,
-  color: 'blue',
-  nameLabel: 'Caption',
-  dname: 'LEVEL',
-  resize: true,
-  reads: true,
-  props: [...valueProps, { k: 'unit', l: 'Unit', t: 'text' }],
-  defaults: { value: 72, unit: '%' },
-  draw: (w, h, c, el, x) =>
-    `<rect width="${w}" height="${h}" rx="7" ${BODY(c)} stroke-opacity=".6"/><text x="8" y="10" font-size="7.5" font-weight="700" letter-spacing=".08em" fill="${TAG}" pointer-events="none">${esc(el.name)}</text><text x="${w - 8}" y="${h * 0.7}" text-anchor="end" font-size="17" font-weight="700" class="pf-mono" fill="${c}" pointer-events="none">${x.value(el).toFixed(1)}<tspan font-size="9" fill="${TAG}"> ${esc(el.unit)}</tspan></text>`,
-});
-defSym('bar', {
-  ...hmi,
-  name: 'Bar indicator',
-  w: 28,
-  h: 112,
-  color: 'green',
-  resize: true,
-  reads: true,
-  props: valueProps,
-  defaults: { value: 60 },
-  draw: (w, h, c, el, x) => {
-    const fh = ((h - 4) * Math.max(0, Math.min(100, x.value(el)))) / 100;
-    let t = '';
-    for (let i = 0; i <= 4; i++)
-      t += `<path d="M${w},${2 + ((h - 4) * i) / 4} h4" ${LINE(TAG, 1)}/>`;
-    return `<rect width="${w}" height="${h}" rx="5" ${BODY(c)} stroke-opacity=".6"/><rect x="3" y="${2 + (h - 4) - fh}" width="${w - 6}" height="${fh}" rx="3" fill="${c}" fill-opacity=".75"/>${t}`;
-  },
-});
-defSym('lamp', {
-  ...hmi,
-  name: 'Status lamp',
-  w: 32,
-  h: 32,
-  color: 'green',
-  nameLabel: '',
-  props: [bindProp, { k: 'on', l: 'On when not linked', t: 'bool' }],
-  defaults: { on: true },
-  draw: (w, h, c, el, x) => {
-    const on = x.on(el);
-    return `<circle cx="${w / 2}" cy="${h / 2}" r="${w / 2}" fill="${c}" opacity="${on ? 0.12 : 0}"/><circle cx="${w / 2}" cy="${h / 2}" r="${w / 2 - 5}" ${BODY(c)}/><circle cx="${w / 2}" cy="${h / 2}" r="${w / 2 - 6}" fill="${c}" fill-opacity="${on ? 0.85 : 0.08}"/>`;
-  },
-});
-defSym('beacon', {
-  ...hmi,
-  name: 'Alarm beacon',
-  w: 32,
-  h: 40,
-  color: 'pink',
-  props: [bindProp, { k: 'on', l: 'Alarm when not linked', t: 'bool' }],
-  defaults: { on: false },
-  draw: (w, h, c, el, x) => {
-    const on = x.alarm(el);
-    const dome = `M${w * 0.14},${h * 0.72} A${w * 0.36},${h * 0.5} 0 0 1 ${w * 0.86},${h * 0.72} Z`;
-    return `<ellipse cx="${w / 2}" cy="${h * 0.45}" rx="${w / 2}" ry="${h * 0.5}" fill="${c}" opacity="${on ? 0.12 : 0}"/><path d="${dome}" ${BODY(c)}/><path class="${on && x.run ? 'pf-blink' : ''}" d="${dome}" fill="${c}" fill-opacity="${on ? 0.85 : 0.08}"/><rect x="${w * 0.08}" y="${h * 0.72}" width="${w * 0.84}" height="${h * 0.24}" rx="3" ${BODY(c)}/>`;
-  },
-});
-defSym('button', {
-  ...hmi,
-  name: 'Push button',
-  w: 78,
-  h: 34,
-  color: 'green',
-  nameLabel: 'Caption',
-  dname: 'START',
-  toggle: true,
-  props: [bindProp, { k: 'on', l: 'Pressed', t: 'bool' }],
-  defaults: { on: false },
-  draw: (w, h, c, el, x) => {
-    const on = x.on(el);
-    return `<rect width="${w}" height="${h}" rx="9" ${BODY(c)}/><rect width="${w}" height="${h}" rx="9" ${TINT(c, on ? 0.4 : 0.1)}/>${sTxt(el, w / 2, h / 2, el.name, 11, on ? c : LBL)}`;
-  },
-});
-defSym('switch', {
-  ...hmi,
-  name: 'Toggle switch',
-  w: 58,
-  h: 30,
-  color: 'green',
-  nameLabel: '',
-  toggle: true,
-  props: [bindProp, { k: 'on', l: 'On', t: 'bool' }],
-  defaults: { on: false },
-  draw: (w, h, c, el, x) => {
-    const on = x.on(el);
-    return `<rect width="${w}" height="${h}" rx="${h / 2}" ${BODY(c)}/><rect width="${w}" height="${h}" rx="${h / 2}" ${TINT(c, on ? 0.35 : 0.05)}/><circle cx="${on ? w - h / 2 : h / 2}" cy="${h / 2}" r="${h / 2 - 4}" fill="${on ? c : TAG}"/>`;
-  },
-});
-
 /* ----- annotation ----- */
-const note = { cat: 'Annotation', tag: '' };
-defSym('note', {
-  ...note,
-  name: 'Note',
-  w: 140,
-  h: 64,
-  color: 'amber',
-  resize: true,
-  ports: 'none',
-  props: [{ k: 'text', l: 'Text', t: 'area' }],
-  defaults: { text: 'Note: describe\nthis section here' },
-  draw: (w, h, c, el) => {
-    const lines = String(el.text || '')
-      .split('\n')
-      .slice(0, Math.max(1, Math.floor((h - 8) / 13)));
-    return (
-      `<path d="M0,0 H${w - 14} L${w},14 V${h} H0 Z" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${w - 14},0 V14 H${w}" ${LINE(c, 1.2)}/>` +
-      lines.map((t, i) => sTxt(el, 8, 12 + i * 13, t, 10, LBL, 'start', 500)).join('')
-    );
-  },
-});
-defSym('offpage', {
-  ...note,
-  name: 'Off-page connector',
-  w: 66,
-  h: 30,
-  ports: 'lr',
-  props: [{ k: 'text', l: 'Reference', t: 'text' }],
-  defaults: { text: 'P-12' },
-  draw: (w, h, c, el) =>
-    `<path d="M0,0 H${w - 12} L${w},${h / 2} L${w - 12},${h} H0 Z" ${BODY(c)}/>${sTxt(el, (w - 8) / 2, h / 2, el.text, 10, LBL)}`,
-});
+const annotation = { cat: 'Annotation', tag: '' };
 defSym('flowarrow', {
-  ...note,
+  ...annotation,
   name: 'Flow arrow',
   w: 48,
   h: 24,
@@ -718,7 +519,7 @@ defSym('flowarrow', {
     `<path d="M0,${h * 0.3} H${w * 0.6} V0 L${w},${h / 2} L${w * 0.6},${h} V${h * 0.7} H0 Z" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
 });
 defSym('zone', {
-  ...note,
+  ...annotation,
   name: 'Area / zone',
   w: 240,
   h: 150,
@@ -732,25 +533,9 @@ defSym('zone', {
     `<rect width="${w}" height="${h}" rx="12" fill="${c}" fill-opacity=".04" stroke="${c}" stroke-width="1.4" stroke-dasharray="7 5" stroke-opacity=".7" pointer-events="stroke"/><rect x="10" y="-8" width="${Math.max(30, (el.name || '').length * 6.4 + 16)}" height="16" rx="8" fill="var(--pf-canvas)" stroke="${c}" stroke-opacity=".7" pointer-events="all"/>${sTxt(el, 18, 0, el.name, 9, c, 'start')}`,
 });
 defSym('junction', {
-  ...note,
+  ...annotation,
   name: 'Junction dot',
   w: 10,
   h: 10,
   draw: (w, h, c) => `<circle cx="${w / 2}" cy="${h / 2}" r="${w / 2}" fill="${c}"/>`,
-});
-defSym('titleblock', {
-  ...note,
-  name: 'Title block',
-  w: 250,
-  h: 64,
-  ports: 'none',
-  nameLabel: 'Project title',
-  dname: 'PROCESS OVERVIEW',
-  props: [
-    { k: 'text', l: 'Drawing number', t: 'text' },
-    { k: 'rev', l: 'Revision', t: 'text' },
-  ],
-  defaults: { text: 'DWG-001', rev: 'A' },
-  draw: (w, h, c, el) =>
-    `<rect width="${w}" height="${h}" rx="3" ${BODY(c)}/><path d="M0,${h * 0.5} H${w} M${w * 0.68},${h * 0.5} V${h}" ${LINE(c, 1)} stroke-opacity=".6"/>${sTxt(el, 10, h * 0.25, el.name, 12, LBL, 'start')}${sTxt(el, 10, h * 0.75, el.text, 10, TAG, 'start', 600)}${sTxt(el, w * 0.68 + 10, h * 0.75, 'REV ' + (el.rev || ''), 10, TAG, 'start', 600)}`,
 });

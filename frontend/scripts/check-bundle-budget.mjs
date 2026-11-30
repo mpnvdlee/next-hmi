@@ -68,8 +68,8 @@ const BUILTIN_WIDGET_RAW_BUDGET = 32 * 1024;
 const BUILTIN_WIDGET_GZIP_BUDGET = 10 * 1024;
 const BUILTIN_WIDGETS_TREE_GZIP_BUDGET = 136 * 1024;
 // Named per-widget exceptions, each with its own cap — the same move as the
-// chart chunk above. ProcessFlow carries a P&ID symbol library of some fifty
-// drawings (vessels, valves, movers, instruments, HMI controls) that the
+// chart chunk above. ProcessFlow carries a P&ID symbol library of some forty
+// drawings (vessels, heat transfer, movers, valves, instruments) that the
 // process editor shares with it; splitting the library would leave saved
 // layouts with parts the runtime cannot draw. Its cost lands only on pages
 // that place one.

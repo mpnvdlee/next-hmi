@@ -3,7 +3,6 @@ import {
   COLOR_KEYS,
   colorVar,
   elLabel,
-  isSwitchable,
   isVessel,
   LINE_TYPES,
   portList,
@@ -371,10 +370,7 @@ function ElInspector({
   const k = symOf(e);
   const set = (patch: Partial<FlowEl>, commit?: boolean) => actions.patchEl(e.id, patch, commit);
   const t = e.type;
-  const text = (
-    key: 'name' | 'tag' | 'glyph' | 'unit' | 'letters' | 'num' | 'text' | 'rev',
-    label: string,
-  ) => (
+  const text = (key: 'name' | 'tag' | 'glyph' | 'unit' | 'letters' | 'num', label: string) => (
     <Field label={label} key={key}>
       <input
         type="text"
@@ -386,7 +382,7 @@ function ElInspector({
       />
     </Field>
   );
-  const linkable = doc.els.filter((x) => x.id !== e.id && (isVessel(x) || isSwitchable(x)));
+  const linkable = doc.els.filter((x) => x.id !== e.id && isVessel(x));
   const binds = bindables(e);
   const bound = new Set<string>(binds.map((b) => b.field));
 
@@ -397,32 +393,6 @@ function ElInspector({
       .map((p) => {
         const v = e[p.k];
         if (p.t === 'text') return text(p.k as 'unit', p.l);
-        if (p.t === 'area')
-          return (
-            <Field label={p.l} key={p.k}>
-              <textarea
-                className="cfg-prop-input"
-                rows={3}
-                value={(v as string | undefined) ?? ''}
-                onChange={(ev) => set({ [p.k]: ev.target.value }, false)}
-                onBlur={actions.flush}
-              />
-            </Field>
-          );
-        if (p.t === 'range')
-          return (
-            <Field label={`${p.l} · ${Math.round(Number(v ?? 50))}`} key={p.k}>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={Number(v ?? 50)}
-                onChange={(ev) => set({ [p.k]: Number(ev.target.value) }, false)}
-                onPointerUp={actions.flush}
-                onKeyUp={actions.flush}
-              />
-            </Field>
-          );
         if (p.t === 'seg')
           return (
             <Field label={p.l} key={p.k}>
@@ -433,32 +403,22 @@ function ElInspector({
               />
             </Field>
           );
-        if (p.t === 'bind')
-          return (
-            <Field label={p.l} key={p.k}>
-              <select
-                className="cfg-prop-input"
-                value={e.bind ?? ''}
-                onChange={(ev) => set({ bind: ev.target.value || undefined })}
-              >
-                <option value="">None</option>
-                {linkable.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {elLabel(x)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          );
+        // 'bind': which vessel's level an instrument shows.
         return (
-          <label className="pf-ed-check" key={p.k}>
-            <input
-              type="checkbox"
-              checked={!!v}
-              onChange={(ev) => set({ [p.k]: ev.target.checked })}
-            />
-            {p.l}
-          </label>
+          <Field label={p.l} key={p.k}>
+            <select
+              className="cfg-prop-input"
+              value={e.bind ?? ''}
+              onChange={(ev) => set({ bind: ev.target.value || undefined })}
+            >
+              <option value="">None</option>
+              {linkable.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {elLabel(x)}
+                </option>
+              ))}
+            </select>
+          </Field>
         );
       }) ?? [];
 

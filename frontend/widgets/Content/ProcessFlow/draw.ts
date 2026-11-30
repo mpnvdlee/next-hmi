@@ -13,7 +13,6 @@ import {
   portList,
   portPos,
   routePoints,
-  stateField,
   symDims,
   symOf,
   type BindField,
@@ -49,11 +48,6 @@ export function makeCtx(
   const map = new Map(eff.map((e) => [e.id, e]));
   const byId = (id: string) => map.get(id);
   const target = (el: FlowEl) => (el.bind ? byId(el.bind) : undefined);
-  const targetOn = (b: FlowEl) => {
-    const f = stateField(b);
-    if (f) return b[f] !== false;
-    return isVessel(b) ? (b.level ?? 0) > 10 : true;
-  };
   return {
     els: eff,
     uid,
@@ -64,19 +58,6 @@ export function makeCtx(
       if (isVessel(b)) return b!.level ?? 0;
       const v = Number(el.value);
       return Number.isFinite(v) ? v : 50;
-    },
-    on(el) {
-      const b = target(el);
-      return b ? targetOn(b) : !!el.on;
-    },
-    alarm(el) {
-      const b = target(el);
-      if (!b) return !!el.on;
-      if (isVessel(b)) {
-        const l = b.level ?? 0;
-        return l > 90 || l < 10;
-      }
-      return !targetOn(b);
     },
   };
 }
@@ -224,7 +205,7 @@ const DRAW: Record<FlowEl['type'], (el: FlowEl, ctx: DrawCtx) => string> = {
 };
 
 /** Can an operator click this part to switch it (valves, pumps, buttons)? */
-export const isClickable = (el: FlowEl): boolean => isSwitchable(el) || !!symOf(el)?.toggle;
+export const isClickable = (el: FlowEl): boolean => isSwitchable(el);
 
 export function elSvg(
   el: FlowEl,

@@ -101,8 +101,8 @@ describe('bindables', () => {
     [l] = ops.addEl(l, 'label', 0, 0);
     [l] = ops.addEl(l, 'tank', 0, 0);
     [l] = ops.addEl(l, 'valve', 0, 0);
-    [l] = ops.addEl(l, 'sym', 0, 0, 'readout');
-    [l] = ops.addEl(l, 'sym', 0, 0, 'note');
+    [l] = ops.addEl(l, 'sym', 0, 0, 'inst_pt');
+    [l] = ops.addEl(l, 'sym', 0, 0, 'zone');
     [l] = ops.addEl(l, 'sym', 0, 0, 'pump_gear');
     expect(kinds(l, 'e1')).toEqual([
       'name:string',
@@ -125,16 +125,18 @@ describe('bindables', () => {
       'visible:boolean',
       'onClick:actions',
     ]);
+    // An instrument shows a value, with a unit.
     expect(kinds(l, 'e4')).toEqual([
-      'name:string',
+      'tag:string',
       'value:float',
       'unit:string',
       'color:color',
       'visible:boolean',
       'onClick:actions',
     ]);
+    // An area carries a title but no tag.
     expect(kinds(l, 'e5')).toEqual([
-      'text:string',
+      'name:string',
       'color:color',
       'visible:boolean',
       'onClick:actions',

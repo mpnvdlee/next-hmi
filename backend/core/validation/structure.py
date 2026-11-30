@@ -2662,7 +2662,6 @@ PROCESS_LAYOUT_FIELDS: dict[str, str] = {
     "open": "boolean",
     "on": "boolean",
     "name": "string",
-    "text": "string",
     "tag": "string",
     "unit": "string",
     "color": "color",
