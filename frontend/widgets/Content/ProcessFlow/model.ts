@@ -103,6 +103,22 @@ export const colorVar = (k: string | undefined, fallback = 'gray'): string =>
     ? k
     : `var(--pf-${colorKey(k, fallback)})`;
 
+/** Each palette key as a colour property shows it: the theme colour the
+ *  picker offers where there is one, else the series colour's hex. */
+export const COLOR_VALUES: Record<(typeof COLOR_KEYS)[number], string> = {
+  purple: '#7c3aed',
+  pink: '#be185d',
+  green: 'var(--hmi-ok)',
+  blue: '#2563eb',
+  gray: 'var(--hmi-text-muted)',
+  amber: 'var(--hmi-warn)',
+};
+
+/** A stored colour as a colour property holds it: a palette key becomes its
+ *  {@link COLOR_VALUES} entry, anything else stays as it is. */
+export const colorValue = (c: unknown): unknown =>
+  typeof c === 'string' && c in COLOR_VALUES ? COLOR_VALUES[c as keyof typeof COLOR_VALUES] : c;
+
 export const SIZES: Record<Exclude<ElType, 'sym'>, Pt> = {
   tank: [110, 140],
   mixer: [110, 140],

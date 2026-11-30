@@ -1,7 +1,6 @@
-import { Fragment, type ReactNode } from 'react';
 import SchemaFieldRow from '@config/components/ui/SchemaFieldRow';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
-import type { Bindable } from '../../../../../widgets/Content/ProcessFlow/model';
+import { colorValue, type Bindable } from '../../../../../widgets/Content/ProcessFlow/model';
 import { schemaFieldPicker } from '../PropertySourceEditor/editors/utils';
 import { fieldSchema, splitValue } from './dataFields';
 
@@ -12,8 +11,9 @@ interface Props<F extends string> {
   vars: Partial<Record<F, unknown>> | undefined;
   /** `patch` sets plain fields; `vars` replaces the sourced ones. */
   onChange(patch: Partial<Record<F, unknown>>, vars: Partial<Record<F, unknown>> | undefined): void;
-  /** Extra content under a field's row, e.g. colour presets. */
-  after?: Partial<Record<F, ReactNode>>;
+  /** Palette key the Color field falls back to when unset — shown as its
+   *  default, as on a widget's colour property. */
+  defaultColor?: string;
 }
 
 /**
@@ -26,13 +26,14 @@ export default function DataRows<F extends string>({
   plain,
   vars,
   onChange,
-  after,
+  defaultColor,
 }: Props<F>) {
   const openBindingPicker = useEditorDomainStore((s) => s.openBindingPicker);
   return (
     <>
       {binds.map((b) => {
         const schema = fieldSchema(b);
+        if (b.field === 'color' && defaultColor) schema.defaultValue = colorValue(defaultColor);
         const change = (v: unknown) => {
           const { source, plain: value } = splitValue(v);
           const next = { ...vars } as Partial<Record<F, unknown>>;
@@ -48,17 +49,17 @@ export default function DataRows<F extends string>({
           );
         };
         return (
-          <Fragment key={b.field}>
-            <SchemaFieldRow
-              schema={schema}
-              value={vars?.[b.field] ?? plain(b.field)}
-              onChange={change}
-              onOpenPicker={schemaFieldPicker(openBindingPicker, schema, (binding) =>
-                change({ $var: binding }),
-              )}
-            />
-            {after?.[b.field]}
-          </Fragment>
+          <SchemaFieldRow
+            key={b.field}
+            schema={schema}
+            value={
+              vars?.[b.field] ?? (b.field === 'color' ? colorValue(plain(b.field)) : plain(b.field))
+            }
+            onChange={change}
+            onOpenPicker={schemaFieldPicker(openBindingPicker, schema, (binding) =>
+              change({ $var: binding }),
+            )}
+          />
         );
       })}
     </>

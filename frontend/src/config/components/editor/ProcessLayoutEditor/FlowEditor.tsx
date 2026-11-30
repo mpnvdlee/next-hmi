@@ -15,7 +15,7 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from '@config/components/ui/ContextMenu';
-import { CornersOut, Cursor, DotsThree, Minus, Path, Plus, Question } from '@phosphor-icons/react';
+import { CornersOut, Cursor, DotsThree, Minus, Path, Plus } from '@phosphor-icons/react';
 import ModalShell, { ModalCloseButton } from '@config/components/ui/ModalShell';
 import {
   layoutBounds,
@@ -801,16 +801,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
             ↷
           </button>
           <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
-            <button
-              type="button"
-              className={`${SEG_BTN}${helpOpen ? ` ${SEG_BTN}--active` : ''}`}
-              title="Keyboard shortcuts (?)"
-              aria-label="Keyboard shortcuts"
-              aria-expanded={helpOpen}
-              onClick={() => setHelpOpen((o) => !o)}
-            >
-              <Question size={16} />
-            </button>
             <button
               type="button"
               className={SEG_BTN}

@@ -1,7 +1,5 @@
-import { type CSSProperties, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import {
-  COLOR_KEYS,
-  colorVar,
   elLabel,
   isVessel,
   LINE_TYPES,
@@ -15,10 +13,11 @@ import {
   type FlowLayout,
   type FlowPipe,
 } from '../../../../../widgets/Content/ProcessFlow/model';
-import BoolButtonGroup from '@config/components/ui/BoolButtonGroup';
 import CollapsibleSection from '@config/components/ui/CollapsibleSection';
 import PanelHeader from '@config/components/ui/PanelHeader';
 import PropRow from '@config/components/ui/PropRow';
+import { renderSchemaField } from '@config/utils/renderSchemaField';
+import type { SchemaField } from '@shared/types/widgetSchema';
 import DataRows from './DataRows';
 import type { AlignKind } from './layoutOps';
 
@@ -40,84 +39,46 @@ interface Props {
   actions: InspectorActions;
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/** A plain layout setting, drawn exactly like a widget's static property row. */
+function Setting({
+  schema,
+  value,
+  onChange,
+}: {
+  schema: SchemaField;
+  value: unknown;
+  onChange(v: unknown): void;
+}) {
   return (
-    <PropRow label={label} description={hint}>
-      {children}
+    <PropRow label={schema.label} description={schema.description}>
+      {renderSchemaField(schema, value, onChange)}
     </PropRow>
   );
 }
 
-function Seg<T extends string | number | boolean>({
-  value,
-  options,
-  onPick,
-}: {
-  value: T;
-  options: [T, string][];
-  onPick(v: T): void;
-}) {
-  return (
-    <div className="cfg-seg-group" role="group">
-      {options.map(([v, label]) => (
-        <button
-          key={String(v)}
-          type="button"
-          className={`cfg-seg-btn${v === value ? ' cfg-seg-btn--active' : ''}`}
-          aria-pressed={v === value}
-          onClick={() => onPick(v)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
+const select = (
+  label: string,
+  options: [string | number, string][],
+  defaultValue?: string | number,
+  display: SchemaField['display'] = 'button-text',
+): SchemaField => ({
+  type: typeof options[0]?.[0] === 'number' ? 'integer' : 'string',
+  format: 'select',
+  display,
+  label,
+  defaultValue,
+  options: options.map(([value, l]) => ({ value, label: l })),
+});
 
-function Swatches({ value, onPick }: { value?: string; onPick(c: string): void }) {
-  return (
-    <div className="pf-ed-swatches hmi-process-flow">
-      {COLOR_KEYS.map((k) => (
-        <button
-          key={k}
-          type="button"
-          className={`pf-ed-swatch${value === k ? ' is-on' : ''}`}
-          // A custom property is the one sanctioned inline style.
-          style={{ '--pf-swatch': colorVar(k) } as CSSProperties}
-          aria-label={k}
-          title={k}
-          onClick={() => onPick(k)}
-        />
-      ))}
-    </div>
-  );
-}
-
-function NumberInput({
-  value,
-  min,
-  onChange,
-  onCommit,
-}: {
-  value: number;
-  min?: number;
-  onChange(v: number): void;
-  onCommit(): void;
-}) {
-  return (
-    <input
-      type="number"
-      className="cfg-prop-input"
-      value={Math.round(value * 100) / 100}
-      min={min}
-      onBlur={onCommit}
-      onChange={(e) => {
-        const v = parseFloat(e.target.value);
-        if (Number.isFinite(v)) onChange(min != null ? Math.max(min, v) : v);
-      }}
-    />
-  );
-}
+/** The colour a part draws with when its Color is unset. */
+const defaultColor = (e: FlowEl): string =>
+  e.type === 'sym'
+    ? (symOf(e)?.color ?? 'gray')
+    : e.type === 'node'
+      ? 'blue'
+      : e.type === 'unit'
+        ? 'pink'
+        : 'gray';
 
 const ALIGN: [AlignKind, string, string][] = [
   ['dh', 'Distribute horizontally', 'M4 4v16M20 4v16M12 8v8'],
@@ -214,26 +175,28 @@ function PipeInspector({
           onChange={(patch, vars) =>
             actions.patchPipe(p.id, { ...patch, vars } as Partial<FlowPipe>, false)
           }
-          after={{ color: <Swatches value={p.color} onPick={(color) => set({ color })} /> }}
+          defaultColor="blue"
         />
       </div>
-      <Field label="Line type">
-        <select
-          className="cfg-prop-input"
-          value={p.line || 'process'}
-          onChange={(e) => set({ line: e.target.value })}
-        >
-          {Object.entries(LINE_TYPES).map(([k, t]) => (
-            <option key={k} value={k}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Direction arrow">
-        <BoolButtonGroup value={!!p.arrow} onChange={(arrow) => set({ arrow })} />
-      </Field>
-      <Field label="Route" hint="Drag the handles on the selected pipe to move its segments.">
+      <Setting
+        schema={select(
+          'Line type',
+          Object.entries(LINE_TYPES).map(([k, t]) => [k, t.name]),
+          'process',
+          'dropdown',
+        )}
+        value={p.line}
+        onChange={(line) => set({ line: (line as string) || undefined })}
+      />
+      <Setting
+        schema={{ type: 'boolean', label: 'Direction arrow', defaultValue: false }}
+        value={p.arrow}
+        onChange={(arrow) => set({ arrow: arrow as boolean | undefined })}
+      />
+      <PropRow
+        label="Route"
+        description="Drag the handles on the selected pipe to move its segments."
+      >
         <div className="pf-ed-route">
           <span>
             {custom ? `Custom, ${custom} bend point${custom > 1 ? 's' : ''}` : 'Automatic'}
@@ -248,58 +211,60 @@ function PipeInspector({
             </button>
           )}
         </div>
-      </Field>
-      <Field label="Corners">
-        <Seg
-          value={p.radius == null ? 8 : p.radius}
-          options={[
+      </PropRow>
+      <Setting
+        schema={select(
+          'Corners',
+          [
             [0, 'Sharp'],
             [8, 'Round'],
             [18, 'Soft'],
-          ]}
-          onPick={(radius) => set({ radius })}
-        />
-      </Field>
-      <Field label="Thickness">
-        <Seg
-          value={p.width || 3}
-          options={[
+          ],
+          8,
+        )}
+        value={p.radius}
+        onChange={(radius) => set({ radius: radius as number | undefined })}
+      />
+      <Setting
+        schema={select(
+          'Thickness',
+          [
             [2, 'Thin'],
             [3, 'Normal'],
             [5, 'Thick'],
-          ]}
-          onPick={(width) => set({ width })}
-        />
-      </Field>
+          ],
+          3,
+        )}
+        value={p.width}
+        onChange={(width) => set({ width: width as number | undefined })}
+      />
       {fa && ta && (
-        <div className="pf-ed-row2">
-          <Field label="Start port">
-            <select
-              className="cfg-prop-input"
-              value={p.from.port}
-              onChange={(e) => set({ from: { ...p.from, port: e.target.value }, wp: undefined })}
-            >
-              {portList(fa).map((q) => (
-                <option key={q} value={q}>
-                  {portName(q)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="End port">
-            <select
-              className="cfg-prop-input"
-              value={p.to.port}
-              onChange={(e) => set({ to: { ...p.to, port: e.target.value }, wp: undefined })}
-            >
-              {portList(ta).map((q) => (
-                <option key={q} value={q}>
-                  {portName(q)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
+        <>
+          <Setting
+            schema={select(
+              'Start port',
+              portList(fa).map((q) => [q, portName(q)]),
+              undefined,
+              'dropdown',
+            )}
+            value={p.from.port}
+            onChange={(port) =>
+              port && set({ from: { ...p.from, port: port as string }, wp: undefined })
+            }
+          />
+          <Setting
+            schema={select(
+              'End port',
+              portList(ta).map((q) => [q, portName(q)]),
+              undefined,
+              'dropdown',
+            )}
+            value={p.to.port}
+            onChange={(port) =>
+              port && set({ to: { ...p.to, port: port as string }, wp: undefined })
+            }
+          />
+        </>
       )}
       <div className="pf-ed-btn-row">
         <button
@@ -334,16 +299,15 @@ function ElInspector({
   const set = (patch: Partial<FlowEl>, commit?: boolean) => actions.patchEl(e.id, patch, commit);
   const t = e.type;
   const text = (key: 'name' | 'tag' | 'glyph' | 'unit' | 'letters' | 'num', label: string) => (
-    <Field label={label} key={key}>
-      <input
-        type="text"
-        className="cfg-prop-input"
-        maxLength={key === 'glyph' ? 2 : undefined}
-        value={(e[key] as string | undefined) ?? ''}
-        onChange={(ev) => set({ [key]: ev.target.value }, false)}
-        onBlur={actions.flush}
-      />
-    </Field>
+    <Setting
+      key={key}
+      schema={{ type: 'string', label }}
+      value={e[key]}
+      onChange={(v) => {
+        const str = typeof v === 'string' ? v : undefined;
+        set({ [key]: key === 'glyph' && str ? str.slice(0, 2) : str }, false);
+      }}
+    />
   );
   const linkable = doc.els.filter((x) => x.id !== e.id && isVessel(x));
   const binds = bindables(e);
@@ -358,30 +322,26 @@ function ElInspector({
         if (p.t === 'text') return text(p.k as 'unit', p.l);
         if (p.t === 'seg')
           return (
-            <Field label={p.l} key={p.k}>
-              <Seg
-                value={String(v ?? '')}
-                options={p.opts ?? []}
-                onPick={(nv) => set({ [p.k]: nv })}
-              />
-            </Field>
+            <Setting
+              key={p.k}
+              schema={select(p.l, p.opts ?? [])}
+              value={v}
+              onChange={(nv) => set({ [p.k]: nv })}
+            />
           );
         // 'bind': which vessel's level an instrument shows.
         return (
-          <Field label={p.l} key={p.k}>
-            <select
-              className="cfg-prop-input"
-              value={e.bind ?? ''}
-              onChange={(ev) => set({ bind: ev.target.value || undefined })}
-            >
-              <option value="">None</option>
-              {linkable.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {elLabel(x)}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <Setting
+            key={p.k}
+            schema={select(
+              p.l,
+              [['', 'None'], ...linkable.map((x): [string, string] => [x.id, elLabel(x)])],
+              '',
+              'dropdown',
+            )}
+            value={e.bind}
+            onChange={(id) => set({ bind: (id as string) || undefined })}
+          />
         );
       }) ?? [];
 
@@ -397,26 +357,25 @@ function ElInspector({
       {t === 'unit' && text('name', 'Name')}
       {t === 'unit' && text('glyph', 'Symbol')}
       {t === 'node' && (
-        <Field label="Type">
-          <Seg
-            value={e.kind ?? 'source'}
-            options={[
+        <Setting
+          schema={select(
+            'Type',
+            [
               ['source', 'Source'],
               ['sink', 'Sink'],
-            ]}
-            onPick={(kind) => set({ kind })}
-          />
-        </Field>
+            ],
+            'source',
+          )}
+          value={e.kind}
+          onChange={(kind) => set({ kind: kind as string })}
+        />
       )}
       {t === 'label' && (
-        <Field label="Size">
-          <NumberInput
-            value={e.size || 14}
-            min={8}
-            onChange={(size) => set({ size }, false)}
-            onCommit={actions.flush}
-          />
-        </Field>
+        <Setting
+          schema={{ type: 'integer', label: 'Size (px)', min: 8, defaultValue: 14 }}
+          value={e.size}
+          onChange={(size) => set({ size: size as number | undefined }, false)}
+        />
       )}
       <div className="pf-ed-section pf-ed-data" onBlur={actions.flush}>
         <div className="cfg-section__title">
@@ -430,38 +389,38 @@ function ElInspector({
           plain={(f) => e[f]}
           vars={e.vars}
           onChange={(patch, vars) => set({ ...patch, vars } as Partial<FlowEl>, false)}
-          after={{ color: <Swatches value={e.color} onPick={(color) => set({ color })} /> }}
+          defaultColor={defaultColor(e)}
         />
       </div>
       <CollapsibleSection title="Position & size" defaultCollapsed>
-        <div className="pf-ed-row2">
-          <Field label="X">
-            <NumberInput value={e.x} onChange={(x) => set({ x }, false)} onCommit={actions.flush} />
-          </Field>
-          <Field label="Y">
-            <NumberInput value={e.y} onChange={(y) => set({ y }, false)} onCommit={actions.flush} />
-          </Field>
-        </div>
-        {resizable && (
+        <div onBlur={actions.flush}>
           <div className="pf-ed-row2">
-            <Field label="Width">
-              <NumberInput
-                value={e.w}
-                min={minSize}
-                onChange={(w) => set({ w }, false)}
-                onCommit={actions.flush}
-              />
-            </Field>
-            <Field label="Height">
-              <NumberInput
-                value={e.h}
-                min={minSize}
-                onChange={(h) => set({ h }, false)}
-                onCommit={actions.flush}
-              />
-            </Field>
+            <Setting
+              schema={{ type: 'float', label: 'X' }}
+              value={e.x}
+              onChange={(v) => typeof v === 'number' && set({ x: v }, false)}
+            />
+            <Setting
+              schema={{ type: 'float', label: 'Y' }}
+              value={e.y}
+              onChange={(v) => typeof v === 'number' && set({ y: v }, false)}
+            />
           </div>
-        )}
+          {resizable && (
+            <div className="pf-ed-row2">
+              <Setting
+                schema={{ type: 'float', label: 'Width', min: minSize }}
+                value={e.w}
+                onChange={(v) => typeof v === 'number' && set({ w: Math.max(minSize, v) }, false)}
+              />
+              <Setting
+                schema={{ type: 'float', label: 'Height', min: minSize }}
+                value={e.h}
+                onChange={(v) => typeof v === 'number' && set({ h: Math.max(minSize, v) }, false)}
+              />
+            </div>
+          )}
+        </div>
       </CollapsibleSection>
     </Panel>
   );
@@ -484,7 +443,7 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
     return (
       <Panel kind="Selection" name={`${els.length} parts`}>
         <ActionBar els={els} actions={actions} />
-        <Field label="Align">
+        <PropRow label="Align">
           <div className="pf-ed-align">
             {ALIGN.map(([k, name, d]) => (
               <button
@@ -501,40 +460,42 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
               </button>
             ))}
           </div>
-        </Field>
+        </PropRow>
         {els.some((e) => e.color) && (
-          <Field label="Color">
-            <Swatches onPick={actions.recolor} />
-          </Field>
+          <Setting
+            schema={{ type: 'color', label: 'Color' }}
+            value={undefined}
+            onChange={(c) => typeof c === 'string' && actions.recolor(c)}
+          />
         )}
       </Panel>
     );
 
   return (
     <Panel kind="Canvas">
-      <Field label="Grid size">
-        <select
-          className="cfg-prop-input"
-          value={doc.grid || 10}
-          onChange={(e) => actions.patchCanvas({ grid: parseInt(e.target.value, 10) })}
-        >
-          <option value={10}>10 px</option>
-          <option value={20}>20 px</option>
-          <option value={40}>40 px</option>
-        </select>
-      </Field>
-      <Field label="Snap to grid">
-        <BoolButtonGroup
-          value={doc.snap !== false}
-          onChange={(snap) => actions.patchCanvas({ snap })}
-        />
-      </Field>
-      <Field label="Show grid">
-        <BoolButtonGroup
-          value={doc.showGrid !== false}
-          onChange={(showGrid) => actions.patchCanvas({ showGrid })}
-        />
-      </Field>
+      <Setting
+        schema={select(
+          'Grid size',
+          [
+            [10, '10 px'],
+            [20, '20 px'],
+            [40, '40 px'],
+          ],
+          10,
+        )}
+        value={doc.grid}
+        onChange={(grid) => actions.patchCanvas({ grid: grid as number | undefined })}
+      />
+      <Setting
+        schema={{ type: 'boolean', label: 'Snap to grid', defaultValue: true }}
+        value={doc.snap}
+        onChange={(snap) => actions.patchCanvas({ snap: snap as boolean | undefined })}
+      />
+      <Setting
+        schema={{ type: 'boolean', label: 'Show grid', defaultValue: true }}
+        value={doc.showGrid}
+        onChange={(showGrid) => actions.patchCanvas({ showGrid: showGrid as boolean | undefined })}
+      />
     </Panel>
   );
 }

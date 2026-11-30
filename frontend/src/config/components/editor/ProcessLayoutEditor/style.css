@@ -344,28 +344,6 @@
   color: var(--cfg-text-muted);
 }
 
-.pf-ed-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cfg-space-2);
-}
-
-.pf-ed-swatch {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--pf-swatch);
-  box-shadow: 0 0 0 1px var(--cfg-line-strong);
-  cursor: pointer;
-}
-
-.pf-ed-swatch.is-on {
-  border-color: var(--cfg-surface);
-  box-shadow: 0 0 0 2px var(--cfg-accent);
-}
-
 .pf-ed-route {
   display: flex;
   align-items: center;
@@ -449,10 +427,6 @@
   color: var(--cfg-text-muted);
   vertical-align: middle;
   cursor: help;
-}
-
-.pf-ed-data .pf-ed-swatches {
-  margin: calc(-1 * var(--cfg-space-1)) 0 var(--cfg-space-2);
 }
 
 /* ---------- JSON panel ---------- */
