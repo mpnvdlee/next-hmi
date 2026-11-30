@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderSchemaField, resolveDefaultDisplay } from './renderSchemaField';
 import type { SchemaField } from '@shared/types/widgetSchema';
+import { ROW_ICON } from '@config/components/ui/LayoutFields/directionIcons';
 
 const LENGTH_SCHEMA: SchemaField = { type: 'string', label: 'Width', format: 'length' };
 
@@ -656,5 +657,32 @@ describe('renderSchemaField — icon validation', () => {
   ])('stays quiet for %s', (_label, icon) => {
     render(<>{renderSchemaField(ICON_SCHEMA, { $static: icon }, vi.fn())}</>);
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+/** `options[].icon` also comes from component definitions and page inputs —
+ *  project JSON an imported archive supplies, with no code-trust prompt — so
+ *  only the editor's own glyphs may be injected as markup. */
+describe('renderSchemaField — button-group icons', () => {
+  const iconGroup = (icon: string): SchemaField => ({
+    type: 'string',
+    label: 'Mode',
+    format: 'select',
+    display: 'button-icon',
+    options: [{ label: 'A', value: 'a', icon }],
+  });
+
+  it('renders markup from project data as text, never as HTML', () => {
+    const payload = '<img src="x" onerror="window.__pwned = 1">';
+    const { container } = render(<>{renderSchemaField(iconGroup(payload), 'a', vi.fn())}</>);
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.cfg-seg-btn__icon')).toHaveTextContent(payload);
+  });
+
+  it('still draws a built-in layout glyph as SVG', () => {
+    const { container } = render(<>{renderSchemaField(iconGroup(ROW_ICON), 'a', vi.fn())}</>);
+
+    expect(container.querySelector('.cfg-seg-btn__icon svg')).not.toBeNull();
   });
 });

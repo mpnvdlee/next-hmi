@@ -7,6 +7,23 @@
  * in the flow the option means, rather than an arrow.
  */
 
+/** Markup built here and in `alignIcons`. A component definition or page input
+ *  also carries `options[].icon`, read from project JSON that an imported
+ *  archive supplies, so `renderSchemaField` injects only what passed through
+ *  {@link glyph} and renders every other icon as text. */
+const GLYPHS = new Set<string>();
+
+/** Register *markup* as built-in, safe to inject as HTML. */
+export function glyph(markup: string): string {
+  GLYPHS.add(markup);
+  return markup;
+}
+
+/** Whether *icon* is markup this module or `alignIcons` built. */
+export function isGlyph(icon: string): boolean {
+  return GLYPHS.has(icon);
+}
+
 /** 20, not `GlyphIcon`'s 11: these are diagrams, not badges, and only legible
  *  when the arrangement nearly fills its button. `.cfg-seg-btn` trims an icon
  *  option's horizontal padding to match, so the buttons keep their footprint. */
@@ -21,13 +38,15 @@ const BAR = 3;
 const POSITIONS = [0.5, 0.5 + (15 - BAR) / 2, 15.5 - BAR];
 
 const bars = (vertical: boolean) =>
-  OPEN +
-  POSITIONS.map((pos) =>
-    vertical
-      ? `<rect x="1.5" y="${pos}" width="13" height="${BAR}" rx="1"/>`
-      : `<rect x="${pos}" y="1.5" width="${BAR}" height="13" rx="1"/>`,
-  ).join('') +
-  '</svg>';
+  glyph(
+    OPEN +
+      POSITIONS.map((pos) =>
+        vertical
+          ? `<rect x="1.5" y="${pos}" width="13" height="${BAR}" rx="1"/>`
+          : `<rect x="${pos}" y="1.5" width="${BAR}" height="13" rx="1"/>`,
+      ).join('') +
+      '</svg>',
+  );
 
 /** Three bars side by side. */
 export const ROW_ICON = bars(false);
@@ -36,8 +55,9 @@ export const ROW_ICON = bars(false);
 export const COLUMN_ICON = bars(true);
 
 /** Two squares overlapping: children drawn on top of each other. */
-export const STACK_ICON =
+export const STACK_ICON = glyph(
   OPEN +
-  '<rect x="1.5" y="1.5" width="9" height="9" rx="1"/>' +
-  '<rect x="5.5" y="5.5" width="9" height="9" rx="1" fill-opacity="0.55"/>' +
-  '</svg>';
+    '<rect x="1.5" y="1.5" width="9" height="9" rx="1"/>' +
+    '<rect x="5.5" y="5.5" width="9" height="9" rx="1" fill-opacity="0.55"/>' +
+    '</svg>',
+);

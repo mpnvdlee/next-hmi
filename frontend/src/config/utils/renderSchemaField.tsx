@@ -12,6 +12,7 @@ import SlotNameField from './SlotNameField';
 import BoolButtonGroup from '@config/components/ui/BoolButtonGroup';
 import { hintWidthVar, NO_VALUE_LABEL } from './hintStyle';
 import { withUnsetHint } from './withUnsetHint';
+import { isGlyph } from '@config/components/ui/LayoutFields/directionIcons';
 
 /** Two-state labels for boolean formats: [true label, false label].
  *
@@ -452,9 +453,10 @@ function renderSelect(
   );
 }
 
-/** Render a button-group icon: SVG strings are injected as innerHTML, plain strings as text. */
+/** Render a button-group icon: a built-in glyph is injected as markup, anything
+ *  else — including an `icon` from a component definition — as text. */
 function renderIcon(icon: string): React.ReactNode {
-  if (icon.trimStart().startsWith('<')) {
+  if (isGlyph(icon)) {
     return <span className="cfg-seg-btn__icon" dangerouslySetInnerHTML={{ __html: icon }} />;
   }
   return <span className="cfg-seg-btn__icon">{icon}</span>;

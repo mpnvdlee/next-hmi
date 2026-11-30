@@ -8,7 +8,7 @@
  * the glyph runs nearly the full viewBox and the button border reads as it.
  */
 
-import { OPEN } from './directionIcons';
+import { glyph, OPEN } from './directionIcons';
 
 /** `[x, y, width, height]`, in the 16×16 viewBox. */
 type Rect = [number, number, number, number];
@@ -27,7 +27,7 @@ function svg(rects: Rect[], vertical: boolean): string {
         : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0.9"/>`,
     )
     .join('');
-  return `${OPEN}${body}</svg>`;
+  return glyph(`${OPEN}${body}</svg>`);
 }
 
 /** Main-axis child thickness and packed gap. Slimmest of the three rows: the
