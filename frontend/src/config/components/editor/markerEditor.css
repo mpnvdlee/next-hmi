@@ -108,3 +108,8 @@
   gap: var(--cfg-space-2);
   flex-shrink: 0;
 }
+
+.cfg-add-btn:focus-visible {
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
+}

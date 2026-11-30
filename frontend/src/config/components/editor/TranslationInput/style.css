@@ -171,3 +171,8 @@
   color: var(--cfg-text-muted);
   font-size: var(--cfg-text-xs);
 }
+
+.editor-prop-translation__edit-btn:focus-visible {
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
+}

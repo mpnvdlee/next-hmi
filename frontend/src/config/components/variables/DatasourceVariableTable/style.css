@@ -128,7 +128,6 @@
 }
 
 .cfg-var-delete-btn {
-  font-size: 0.875rem;
   cursor: pointer;
   background: none;
   border: none;
@@ -198,7 +197,7 @@
   min-width: 0;
   background: var(--cfg-surface-dark);
   border: 1px solid var(--cfg-accent);
-  border-radius: var(--cfg-radius-sm, 3px);
+  border-radius: var(--cfg-radius-sm);
   color: var(--cfg-text);
   font: inherit;
   padding: 0 var(--cfg-space-1);
@@ -254,7 +253,7 @@
   min-width: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--cfg-radius-sm, 3px);
+  border-radius: var(--cfg-radius-sm);
   color: inherit;
   font-family: var(--cfg-font-mono);
   font-size: 0.7rem;
@@ -304,7 +303,7 @@
   width: 5rem;
   background: var(--cfg-surface-dark);
   border: 1px solid var(--cfg-border);
-  border-radius: var(--cfg-radius-sm, 3px);
+  border-radius: var(--cfg-radius-sm);
   color: var(--cfg-text);
   font-family: var(--cfg-font-mono);
   font-size: 0.7rem;
@@ -420,7 +419,7 @@
 
 .cfg-browse-diff__path {
   flex: 1;
-  font-family: var(--cfg-mono-font, monospace);
+  font-family: var(--cfg-font-mono);
   color: var(--cfg-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -516,4 +515,10 @@
 .cfg-browse-progress__bar {
   width: 100%;
   accent-color: var(--cfg-accent);
+}
+
+.cfg-var-delete-btn:focus-visible {
+  opacity: 1;
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
 }

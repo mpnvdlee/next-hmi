@@ -25,6 +25,11 @@
   border-color: var(--cfg-accent);
 }
 
+.cfg-btn:focus-visible {
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
+}
+
 .cfg-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

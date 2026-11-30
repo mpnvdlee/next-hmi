@@ -198,3 +198,8 @@
 .cfg-array-grid__row .cfg-prop-input {
   width: 5rem;
 }
+
+.cfg-recipe-var-btn:focus-visible {
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
+}

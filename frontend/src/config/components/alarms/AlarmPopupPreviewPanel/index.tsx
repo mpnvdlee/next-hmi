@@ -13,7 +13,6 @@ import type { AlarmConfig, AlarmDefinition } from '@shared/types/alarm';
 import type { AlarmSelection } from '@config/store/alarmConfigStore';
 import AlarmToastCard from '@hmi/components/AlarmPopup/AlarmToastCard';
 import AlarmDetailCard from '@hmi/components/AlarmDetailDialog/AlarmDetailCard';
-import { assetUrl } from '../../editor/assetPickerUtils';
 import { resolveAlarmString, resolveAlarmImage, findAlarm } from '../alarmDisplayUtils';
 import { useTranslationStore } from '@shared/store/translationStore';
 import { formatAlarmValues } from '@hmi/components/alarmUtils';
@@ -71,7 +70,7 @@ function DetailPreview({ alarm }: { alarm: AlarmDefinition }) {
           level={alarm.level}
           code={alarm.code}
           title={alarmTitle(alarm)}
-          imageSrc={image ? assetUrl(image) : undefined}
+          imageSrc={image || undefined}
           description={alarmString(alarm, alarm.description)}
           descriptionPlaceholder="No description."
           resolutions={resolutions}
