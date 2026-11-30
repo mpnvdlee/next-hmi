@@ -54,7 +54,7 @@
   flex: 1;
   min-width: 0;
   font-size: var(--cfg-text-base);
-  font-weight: var(--cfg-fw-bold);
+  font-weight: var(--cfg-fw-medium);
   color: var(--cfg-text);
   white-space: nowrap;
   overflow: hidden;
@@ -401,4 +401,10 @@
 .cfg-field-group__preview .kw {
   font-weight: 700;
   color: var(--option-color, inherit);
+}
+
+/* The cap sits in the field group's clipped box: the ring is drawn inside it. */
+.cfg-field-group__badge-cap:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--cfg-accent);
 }

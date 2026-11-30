@@ -33,3 +33,8 @@
   color: var(--cfg-surface);
   border-color: transparent;
 }
+
+.config-updated-banner__btn:focus-visible {
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
+}

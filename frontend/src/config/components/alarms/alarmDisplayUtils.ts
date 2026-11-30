@@ -1,6 +1,7 @@
 import type { AlarmConfig, AlarmDefinition } from '@shared/types/alarm';
 import { evaluatePropertyValue } from '@hmi/utils/propertySourceEval';
 import { useTranslationStore } from '@shared/store/translationStore';
+import { imageAssetUrl } from '@shared/utils/imageAsset';
 
 /**
  * Resolve a displayable string from an alarm text field. This side of the app
@@ -20,25 +21,21 @@ export function resolveAlarmString(value: unknown): string {
 }
 
 /**
- * Resolve an asset-relative image path from an alarm image field.
- * Returns a path suitable for passing to `assetUrl()`, or '' when none is set.
+ * Resolve an alarm image field to the URL the live alarm dialog loads, or ''
+ * when none is set. Goes through `imageAssetUrl` like the runtime does, so a
+ * bare filename lands under `images/`, while a path already rooted at an asset
+ * folder or an absolute URL is used as the author wrote it.
  *
- * Handles:
- * - Plain string            → "images/<name>"
- * - `{ $static: <name> }`    → "images/<name>"
- * - `{ $static: { path } }`  → path as-is
+ * Handles a plain string, `{ $static: <path> }` and `{ $static: { path } }`.
  */
 export function resolveAlarmImage(value: unknown): string {
-  if (typeof value === 'string' && value) return `images/${value}`;
+  let path: unknown = value;
   if (value !== null && typeof value === 'object') {
-    const obj = value as Record<string, unknown>;
-    if (typeof obj.$static === 'string' && obj.$static) return `images/${obj.$static}`;
-    if (obj.$static !== null && typeof obj.$static === 'object') {
-      const img = obj.$static as Record<string, unknown>;
-      if (typeof img.path === 'string') return img.path;
-    }
+    const stat = (value as Record<string, unknown>).$static;
+    path =
+      stat !== null && typeof stat === 'object' ? (stat as Record<string, unknown>).path : stat;
   }
-  return '';
+  return typeof path === 'string' && path ? imageAssetUrl(path) : '';
 }
 
 /**

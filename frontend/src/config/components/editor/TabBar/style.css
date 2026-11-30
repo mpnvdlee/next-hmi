@@ -149,3 +149,8 @@
   color: var(--cfg-accent);
   background: var(--cfg-accent-soft);
 }
+
+.editor-tabbar__overflow-btn:focus-visible {
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
+}

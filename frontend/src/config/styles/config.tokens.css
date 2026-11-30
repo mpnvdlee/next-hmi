@@ -131,6 +131,8 @@
   --cfg-fw-bold: 600;
   --cfg-font-size-base: 13px;
   --cfg-radius: var(--radius-sm);
+  /* One step tighter than --cfg-radius: chips, code blocks, compact inputs. */
+  --cfg-radius-sm: 3px;
   /* FieldGroup (property-panel form-field primitive) — sandbox-matched sizing,
      kept separate from --cfg-radius so it doesn't ripple into inputs/buttons. */
   --cfg-field-group-radius: var(--radius-lg);

@@ -1,6 +1,6 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import { useTranslationStore } from '@shared/store/translationStore';
-import { resolveAlarmString } from './alarmDisplayUtils';
+import { resolveAlarmImage, resolveAlarmString } from './alarmDisplayUtils';
 
 const original = useTranslationStore.getState();
 
@@ -41,5 +41,29 @@ describe('resolveAlarmString', () => {
   it('yields an empty string for an unset title', () => {
     seedDictionary('de-DE');
     expect(resolveAlarmString(undefined)).toBe('');
+  });
+});
+
+describe('resolveAlarmImage', () => {
+  it('puts a bare filename under images/', () => {
+    expect(resolveAlarmImage('boiler.png')).toBe('/assets/images/boiler.png');
+    expect(resolveAlarmImage({ $static: 'boiler.png' })).toBe('/assets/images/boiler.png');
+  });
+
+  it('keeps a path already rooted at an asset folder, like the live dialog', () => {
+    expect(resolveAlarmImage('images/boiler.png')).toBe('/assets/images/boiler.png');
+    expect(resolveAlarmImage({ $static: { path: 'icons/warn.svg' } })).toBe(
+      '/assets/icons/warn.svg',
+    );
+  });
+
+  it('passes an absolute URL through', () => {
+    expect(resolveAlarmImage('https://example.com/a.png')).toBe('https://example.com/a.png');
+  });
+
+  it('returns an empty string when no image is set', () => {
+    expect(resolveAlarmImage(undefined)).toBe('');
+    expect(resolveAlarmImage('')).toBe('');
+    expect(resolveAlarmImage({ $static: '' })).toBe('');
   });
 });

@@ -161,3 +161,10 @@
   border: none;
   display: block;
 }
+
+/* Joined segments sit in an `overflow: hidden` group: an outside outline
+   would be clipped, so the ring is drawn inside the segment. */
+.editor-preview-toolbar__seg-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--cfg-accent);
+}

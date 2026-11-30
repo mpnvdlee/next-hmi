@@ -920,7 +920,7 @@
    border, so the eye lands on the active default. The `default`/`theme` word
    itself renders inside this same button via `.cfg-seg-btn__tag`. */
 .cfg-seg-btn--default {
-  border-color: var(--cfg-border-strong, var(--cfg-text-muted));
+  border-color: var(--cfg-text-muted);
   color: var(--cfg-text);
 }
 
@@ -1205,9 +1205,10 @@
   color: var(--cfg-text);
 }
 
-/* Section/group root row — bold */
+/* Section/group root row — one step above the leaves, not bold: a column of
+   bold labels outweighs the content it indexes. */
 .cfg-tree-item--group {
-  font-weight: 600;
+  font-weight: var(--cfg-fw-medium);
 }
 
 /* Action button (+ add) — absolutely positioned so it doesn't shift the count badge */
@@ -1895,7 +1896,7 @@
 
 /* ── Tree item — page/group variant ───────────────────────── */
 .cfg-tree-item--page {
-  font-weight: 600;
+  font-weight: var(--cfg-fw-medium);
 }
 
 .cfg-tree-item--page.cfg-tree-item--selected {
@@ -2035,7 +2036,7 @@
 
 .cfg-theme-label {
   font-size: var(--cfg-text-base);
-  font-weight: var(--cfg-fw-bold);
+  font-weight: var(--cfg-fw-medium);
   color: var(--cfg-text);
 }
 
@@ -2444,4 +2445,11 @@
    break between them. */
 .cfg-alarm-resolutions .cfg-field-group {
   margin-bottom: 0;
+}
+
+/* The drag handle takes keyboard focus (dnd-kit gives it tabIndex) to start a
+   keyboard drag; show where it is. */
+.cfg-tree-item__handle:focus-visible {
+  outline: var(--cfg-focus-outline);
+  outline-offset: var(--cfg-focus-offset);
 }
