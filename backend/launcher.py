@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import importlib
+import itertools
 import logging
 import os
 import signal
@@ -754,13 +755,34 @@ def _load_manager_app():
     return _load_edition_app("manager")
 
 
+def _show_progress(label: str, done) -> threading.Thread:
+    """Animate *label* in the terminal until ``done()`` turns true.
+
+    A cold first start of the release loads for seconds (~15 s on macOS) before
+    the port opens, and an operator reads a still terminal as a hung one. Piped
+    output (Docker, a service log) gets the label once, without the animation.
+    """
+    def run() -> None:
+        if not sys.stdout.isatty():
+            print(f"  {label}...", flush=True)
+            return
+        for frame in itertools.cycle("|/-\\"):
+            if done():
+                break
+            print(f"\r  {label}... {frame}", end="", flush=True)
+            time.sleep(0.1)
+        print(f"\r  {label}... done", flush=True)
+
+    thread = threading.Thread(target=run, daemon=True, name="progress")
+    thread.start()
+    return thread
+
+
 def _run_manager(data_dir: Path, args: argparse.Namespace) -> int:
     """Manager mode (default) — supervisor + reverse proxy front door."""
     from core import net
     from core.logging_setup import configure_logging
     configure_logging(verbose=args.verbose)
-
-    app = _load_manager_app()
 
     # Reachable by default: a panel is opened from the machines around it, and
     # an install that answered only itself read as broken from every one of
@@ -869,6 +891,12 @@ def _run_manager(data_dir: Path, args: argparse.Namespace) -> int:
     if expiry_warning is not None:
         print(f"  {expiry_warning}")
         print()
+
+    # Loaded after the banner, so the operator sees it straight away: a cold
+    # first start spends seconds here, then more while the manager resumes
+    # every running project before the port opens.
+    _show_progress("Starting NEXT HMI", lambda: _port_accepting(host, app_port))
+    app = _load_manager_app()
 
     # The backstop that abandons a stalled teardown calls os._exit, which skips
     # everything below — including the re-exec. Hand it the re-exec so a restart
