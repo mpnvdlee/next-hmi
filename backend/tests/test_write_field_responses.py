@@ -12,6 +12,7 @@ import asyncio
 import json
 from typing import Any
 
+import pytest
 from conftest import (
     FakeDatasourceEntry,
     FakeDatasourceManager,
@@ -383,3 +384,29 @@ def test_runtime_write_is_attributed_to_the_signed_in_user() -> None:
 def test_editor_write_is_attributed_to_the_engineer() -> None:
     """The editor's Test-mode preview may be signed in as anyone; the write is the engineer's."""
     assert _audited_write(editor=True) == [("engineer", "device_admin", "variable.write")]
+
+
+# ── Attribution ──────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("scope", [[1], {"a": 1}, 7, "x" * 200])
+def test_a_write_with_a_malformed_scope_is_still_audited_as_guest(scope: Any) -> None:
+    """The scope is only a dict key into the connection's identities; one a
+    list or object raised there, after the write had landed, skipping its
+    audit record."""
+    from core import audit
+
+    ws = FakeWebSocket()
+    ds_entry = FakeDatasourceEntry(
+        ds_type="static", registry={"Tag": {"data_type": "int32", "enabled": True, "writable": True}}
+    )
+    manager = _make_manager(ws, ds_entry=ds_entry)
+    seen: list = []
+    audit.register_listener(seen.append)
+    try:
+        _run_write(manager, _msg(scope=scope))
+    finally:
+        audit.unregister_listener(seen.append)
+
+    assert [(e.actor, e.action) for e in seen] == [("guest", "variable.write")]
+    assert ws.messages[-1]["type"] == "write_response"

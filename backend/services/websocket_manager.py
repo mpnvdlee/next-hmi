@@ -901,7 +901,7 @@ class WebSocketManager:
             )
             return
 
-        scope = msg.get("scope", "")
+        scope = msg.get("scope")
         if toggle:
             outcome, value = await write_service.toggle_value(
                 self._datasource_manager, self._opcua_pool, ds_name, path,
@@ -947,7 +947,7 @@ class WebSocketManager:
             await self._send_result(client_id, "recipe", request_id, None, "not_found")
             return
         await recipe_manager_module.audit_load(
-            result, *self._attributed(client_id, self._session_actor(client_id, msg.get("scope", ""))),
+            result, *self._attributed(client_id, self._session_actor(client_id, msg.get("scope"))),
         )
         await self._send_result(
             client_id, "recipe", request_id, result.model_dump(by_alias=True), None,
@@ -974,8 +974,7 @@ class WebSocketManager:
                 reason = "ambiguous_target" if loaded else "no_loaded_dataset"
                 await self._send_result(client_id, "recipe", request_id, None, reason)
                 return
-        scope = msg.get("scope", "")
-        identity = self._client_users.get(client_id, {}).get(scope) if scope else None
+        identity = self._scope_identity(client_id, msg.get("scope"))
         username, _source = self._attributed(
             client_id, identity.get("username", "") if isinstance(identity, dict) else "",
         )
@@ -1084,14 +1083,25 @@ class WebSocketManager:
         )
         await self._safe_send_json(client_id, payload)
 
-    def _session_actor(self, client_id: str, scope: str) -> str:
+    def _scope_identity(self, client_id: str, scope: object) -> dict[str, Any] | None:
+        """The identity this connection holds for *scope*, or ``None``.
+
+        *scope* comes straight from a message, so anything but a valid scope
+        string holds none: a list or object would otherwise raise as a dict key
+        after the write it attributes had already landed, skipping its audit.
+        """
+        if not _is_valid_scope(scope):
+            return None
+        return self._client_users.get(client_id, {}).get(cast(str, scope))
+
+    def _session_actor(self, client_id: str, scope: object) -> str:
         """Name this connection authenticated as for *scope*, never one it sent.
 
         A connection that never logged in falls back to "guest". That is still a
         fact the server established (this socket presented no credentials), not
         a claim, so it is honest to tag it `ACTOR_SESSION`.
         """
-        return _username(self._client_users.get(client_id, {}).get(scope) if scope else None)
+        return _username(self._scope_identity(client_id, scope))
 
     def _attributed(self, client_id: str, username: str) -> tuple[str, str]:
         """``(actor, actor_source)`` for a write, recipe load or ack on this socket.
