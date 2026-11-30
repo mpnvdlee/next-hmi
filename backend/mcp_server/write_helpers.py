@@ -67,6 +67,40 @@ def _event_payload(
     }
 
 
+async def _audit_change(
+    artifact_type: str, artifact_ids: list[str], summary: str, agent_label: str
+) -> None:
+    """Record who made an MCP write: the credential, not only the label.
+
+    ``agent_label`` is whatever the client sent in ``X-Mcp-Agent``; the token
+    that authenticated the request is what tells two write tokens apart, as
+    API v1 records it. Inside ``use_project``, so a listener files it under the
+    project written.
+    """
+    from core import audit
+
+    from .auth import current_identity
+
+    identity = current_identity()
+    if identity is not None and identity.kind == "token":
+        actor, source = identity.token_name or "MCP client", audit.ACTOR_API
+    else:
+        actor, source = audit.ENGINEER_ACTOR, audit.ACTOR_DEVICE_ADMIN
+    await audit.emit_async(
+        audit.AuditEvent(
+            actor=actor,
+            actor_source=source,
+            action="config.change",
+            subject=f"{artifact_type}:{','.join(artifact_ids)}",
+            detail={
+                "tokenId": identity.token_id if identity is not None else None,
+                "agentLabel": agent_label,
+                "summary": summary,
+            },
+        )
+    )
+
+
 async def emit_change(
     *,
     artifact_type: str,
@@ -88,6 +122,7 @@ async def emit_change(
     """
     agent_label = get_agent_label()
     payload = _event_payload(artifact_type, artifact_ids, summary, diff, agent_label)
+    await _audit_change(artifact_type, artifact_ids, summary, agent_label)
 
     project_id = current_scoped_project_id()
     if project_id is not None:
