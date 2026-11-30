@@ -62,7 +62,7 @@ network.
 **A sign-in sent to a panel name goes to whoever opens that name.** When another
 system signs an operator in on a named panel over the API, every screen opened
 with that `?panel=<name>` receives the sign-in. The name proves nothing about
-which screen it is. See [Panels: sign users in and out](api.md#panels-sign-users-in-and-out).
+which screen it is, so a user admin is never signed in this way. See [Panels: sign users in and out](api.md#panels-sign-users-in-and-out).
 
 ### The manager
 

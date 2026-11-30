@@ -262,7 +262,10 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 The answer is `{ "panel", "username", "groups" }`, and every open screen with
 that name switches to that user at once, as if they had signed in there. A
-wrong username or password answers `401`. Five wrong passwords in a row for one
+wrong username or password answers `401`. A user admin (a member of a group
+under **Users › Settings › User admins**) answers `403`: whoever opens a panel
+name receives its sign-in, so an account that can add users and reset
+passwords signs in on the screen itself. Five wrong passwords in a row for one
 username lock that username for a minute (`429`), on the panel itself as well:
 it is the same lock a sign-in on the screen uses.
 
