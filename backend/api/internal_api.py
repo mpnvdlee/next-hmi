@@ -172,6 +172,14 @@ async def panel_login(body: PanelLoginBody, request: Request) -> dict[str, Any]:
     if authenticated is None:
         raise HTTPException(status_code=401, detail="Invalid username or password")
     identity, doc = authenticated
+    # A panel name proves nothing about which screen holds it: any socket can
+    # claim one and would receive this login. A user admin's would let it
+    # create accounts and reset passwords, so they sign in at the screen.
+    if users_manager.is_user_admin(doc, identity["groups"]):
+        raise HTTPException(
+            status_code=403,
+            detail="A user admin cannot be signed in on a panel by name; sign in on the screen instead",
+        )
     # The hash took a while; the panel's last screen may have closed meanwhile.
     _require_panel(body.panel)
     await websocket_manager.sign_in_panel(body.panel, identity, doc)

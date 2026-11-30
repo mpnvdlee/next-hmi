@@ -36,8 +36,9 @@ from typing import Any, Literal
 from urllib.parse import urlparse
 
 import httpx
+from core import audit
 from core.http_origins import HttpOriginPolicy, http_origin_policy, normalize_origin
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 router = APIRouter(tags=["http-source"])
@@ -108,9 +109,31 @@ def _refuse(url: str, policy: HttpOriginPolicy) -> HttpSourceResponse | None:
     return None
 
 
+def _post_needs_sign_in(request: Request) -> bool:
+    """Whether a ``POST`` through the proxy is refused for want of a sign-in.
+
+    A ``POST`` can change whatever the listed server lets it change, so under
+    ``writesRequireSignIn`` it needs a signed-in screen (its login token in
+    ``X-NextHMI-Session``) or the editor, as a variable write does. A ``GET``
+    is reading and stays open.
+    """
+    from services import users_manager
+    from services.websocket_manager import websocket_manager
+
+    from api.recipe_api import SESSION_HEADER
+
+    if audit.from_editor(request.headers):
+        return False
+    if not users_manager.writes_require_sign_in_now():
+        return False
+    return websocket_manager.session_identity(request.headers.get(SESSION_HEADER)) is None
+
+
 @router.post("/api/http-request", response_model=HttpSourceResponse)
-async def perform_http_request(req: HttpSourceRequest) -> HttpSourceResponse:
+async def perform_http_request(req: HttpSourceRequest, request: Request) -> HttpSourceResponse:
     """Perform one outbound request on behalf of an ``$http`` property source."""
+    if req.method == "POST" and _post_needs_sign_in(request):
+        return HttpSourceResponse(ok=False, status=0, error="sign_in_required")
     policy = http_origin_policy()
     refusal = _refuse(req.url, policy)
     if refusal is not None:

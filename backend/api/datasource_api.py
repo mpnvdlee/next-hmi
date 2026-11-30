@@ -31,6 +31,7 @@ from fastapi import (
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from models.datasource import (
+    EDITOR_VISIBLE,
     CertGenerateBody,
     CertGenerateResult,
     CertInfo,
@@ -43,6 +44,9 @@ from models.datasource import (
     TestConnectionResult,
     TrustCertificateBody,
     TrustCertificateResult,
+    UnrestorableSecretError,
+    redact_settings,
+    restore_secrets,
 )
 from opcua.discovery import discover_endpoints, probe_connection
 from opcua.security import ServerCertificate, generate_self_signed_client_certificate
@@ -377,10 +381,10 @@ async def get_datasource(name: str, include_variables: bool = True) -> dict[str,
     settings — useful when the caller fetches variables separately.
     """
     entry = _require_datasource(name)
+    config = redact_settings(entry.config, EDITOR_VISIBLE)
     if not include_variables:
-        config = {k: v for k, v in entry.config.items() if k != "variables"}
-        return config
-    return entry.config
+        return {k: v for k, v in config.items() if k != "variables"}
+    return config
 
 
 @router.get("/{name}/variables")
@@ -416,6 +420,16 @@ async def put_datasource(name: str, body: DatasourceUpsertBody) -> dict[str, Any
         current = datasource_manager.get(name)
         existing_variables = current.config.get("variables") if current is not None else None
         payload = body.to_storage_dict(name, existing_variables=existing_variables)
+        # The editor read redacted settings; what it sends back unchanged is
+        # the stored secret it never saw.
+        if isinstance(payload.get("settings"), dict):
+            try:
+                payload["settings"] = restore_secrets(
+                    payload["settings"],
+                    current.config.get("settings") if current is not None else None,
+                )
+            except UnrestorableSecretError as exc:
+                raise DatasourceValidationError(str(exc)) from exc
         if payload.get("type") == "static":
             validate_static_data_types(payload.get("variables") or [])
         return payload
@@ -446,7 +460,7 @@ async def put_datasource(name: str, body: DatasourceUpsertBody) -> dict[str, Any
     new_entry = datasource_manager.get(name)
     await _broadcast_var_metadata()
     await _broadcast_current_values(new_entry)
-    return payload
+    return redact_settings(payload, EDITOR_VISIBLE)
 
 
 @router.delete("/{name}", dependencies=[broadcasts("datasource")])

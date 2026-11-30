@@ -1232,6 +1232,88 @@ def _cleanup_owned_container(transfer_id: str, entry: dict[str, Any]) -> None:
         binding.close()
 
 
+# Replace backups kept per project folder, the newest first, the one a replace
+# just made included. Each holds a whole project and nothing else removed them,
+# so repeated replaces by a peer filled the disk.
+_BACKUPS_KEPT = 3
+
+
+def _remove_bound_tree(path: Path) -> None:
+    """Remove the directory *path*, bound to its handle so a swap cannot redirect it."""
+    binding = _bind_staging_directory(path)
+    try:
+        _clear_bound_directory(path, binding)
+        if not _handle_bound_removal_supported():
+            return  # removed by path above
+        parent_binding = _bind_staging_directory(path.parent)
+        try:
+            current = os.stat(path.name, dir_fd=parent_binding.handle, follow_symlinks=False)
+            if (current.st_dev, current.st_ino) != (binding.identity.device, binding.identity.inode):
+                raise ValidationError(f"{path} changed before removal")
+            os.rmdir(path.name, dir_fd=parent_binding.handle)
+        finally:
+            parent_binding.close()
+    finally:
+        binding.close()
+
+
+def _backups_awaiting_recovery() -> set[Path]:
+    """Backups a transfer still in flight, or awaiting an administrator's
+    recovery after a failed rollback, may need: the only copy of the project
+    it replaced. Raises ``ConflictError`` when a journal cannot be read."""
+    needed: set[Path] = set()
+    journals = (_load_receipts()["receipts"], _load_pull_journal()["pulls"])
+    for entries in journals:
+        for entry in entries.values():
+            if not isinstance(entry, dict) or entry.get("status") not in ("active", "recovery_required"):
+                continue
+            raw = entry.get("backupPath")
+            if isinstance(raw, str) and raw:
+                needed.add(Path(raw).absolute())
+    return needed
+
+
+def _prune_replace_backups(root: Path, folder: str, keep: Path, registered: set[Path]) -> None:
+    """Remove all but the newest ``_BACKUPS_KEPT`` replace backups of *folder*.
+
+    Only real directories named ``<folder>.bak-<transferId>`` directly in
+    *root* count; *keep*, the backup just made, any folder registered as a
+    project, and any backup a journal entry still needs always stay, and with
+    a journal unreadable nothing is pruned. Best-effort: a backup that cannot
+    go is logged.
+    """
+    try:
+        needed = _backups_awaiting_recovery()
+    except ConflictError:
+        logger.warning("peer transfer: transfer journal unreadable; old backups kept")
+        return
+    prefix = f"{folder}.bak-"
+    found: list[tuple[int, Path]] = []
+    for child in root.iterdir():
+        if not child.name.startswith(prefix) or not _TRANSFER_ID.fullmatch(child.name[len(prefix):]):
+            continue
+        try:
+            info = child.lstat()
+        except OSError:
+            continue
+        if (
+            stat.S_ISDIR(info.st_mode)
+            and child != keep
+            and child.absolute() not in registered
+            and child.absolute() not in needed
+        ):
+            # A rename updates the inode's change time, so this orders by when
+            # each became a backup.
+            found.append((info.st_ctime_ns, child))
+    found.sort(reverse=True)
+    for _, stale in found[_BACKUPS_KEPT - 1:]:
+        try:
+            _remove_bound_tree(stale)
+            logger.info("peer transfer: removed old replace backup %s", stale.name)
+        except Exception:
+            logger.warning("peer transfer: could not remove old backup %s", stale, exc_info=True)
+
+
 _deferred_cleanups: set[asyncio.Task[None]] = set()
 
 
@@ -2906,6 +2988,11 @@ async def _stage_and_install(
             journal_update(phase="manifest_committed")
             if collision_policy == "replace":
                 delete_thumbnail(destination_project_id)
+                if backup is not None:
+                    registered = {Path(p.path).expanduser().absolute() for p in current.projects}
+                    await asyncio.to_thread(
+                        _prune_replace_backups, root, target.name, backup, registered
+                    )
         except BaseException:
             # Unwinding the install must not skip restoring the backup: if the
             # first rename fails we would otherwise leave the *new* project

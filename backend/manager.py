@@ -65,7 +65,7 @@ from core.manifest import (
 from core.origin_check import OriginCheckMiddleware
 from core.peer_discovery import peer_discovery
 from core.project_packer import max_zip_bytes
-from core.security_headers import FrameAncestorsMiddleware
+from core.security_headers import FrameAncestorsMiddleware, StrictTransportMiddleware
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import (
     FileResponse,
@@ -701,6 +701,7 @@ app.add_middleware(OriginCheckMiddleware)
 # Outside the gate and the proxy, so their documents are covered too; only the
 # body cap added below sits further out, and its 413 is JSON.
 app.add_middleware(FrameAncestorsMiddleware)
+app.add_middleware(StrictTransportMiddleware)
 
 
 @app.get("/api/health", include_in_schema=False)

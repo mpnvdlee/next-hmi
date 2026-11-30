@@ -44,6 +44,7 @@ from core.page_index import (
     root_nodes,
 )
 from core.storage import (
+    NoLiveProjectError,
     active_config_dir,
     read_json,
 )
@@ -96,7 +97,20 @@ _MAX_CONCURRENT_PREFETCHES = 4
 # Runtime sockets one project instance serves at once, far above any plant's
 # panel count. Editor sockets, behind the device-admin session, don't count.
 _MAX_RUNTIME_CONNECTIONS = 500
+# Of those, how many one client address may hold: a panel PC with several tabs
+# open is a handful, so one host cannot take every slot and lock the panels
+# out. Behind a reverse proxy every browser shares the proxy's address unless
+# it forwards the client's (NEXTHMI_FORWARDED_ALLOW_IPS).
+_MAX_RUNTIME_CONNECTIONS_PER_ADDRESS = 64
 _CLOSE_TRY_AGAIN_LATER = 1013
+# Messages one socket may send: a sustained rate and a burst on top. A slider
+# dragged across its range writes a few dozen times a second; past this, the
+# writes, recipe saves and alarm acks of a flood would each reach the PLC or
+# the disk. Excess messages are dropped.
+_MESSAGE_RATE_PER_S = 100.0
+_MESSAGE_BURST = 200.0
+# How much of a malformed message a log line quotes.
+_LOGGED_MESSAGE_CHARS = 200
 # Names this backend process, so a client can tell a reconnect from a restart.
 _BOOT_ID = uuid.uuid4().hex
 # How long a runtime login can be resumed on a new socket after it was last used.
@@ -107,6 +121,9 @@ _SESSION_TTL_S = 12 * 3600
 REASON_INVALID_CREDENTIALS = "invalid_credentials"
 REASON_RATE_LIMITED = "rate_limited"
 REASON_BAD_REQUEST = "bad_request"
+# The project requires a sign-in to change anything (`writesRequireSignIn`) and
+# this connection holds none.
+REASON_SIGN_IN_REQUIRED = "sign_in_required"
 
 
 @dataclass
@@ -166,8 +183,16 @@ class WebSocketManager:
         self._editor_clients: set[str] = set()
         # Runtime connections whose tab named its panel (``?panel=``): client_id -> name.
         self._client_panels: dict[str, str] = {}
+        # Login tokens a panel sign-in issued. Whoever claims a panel name holds
+        # them, so one must never carry a user admin: refresh_identities ends
+        # it when its user is made one later.
+        self._panel_sessions: set[str] = set()
         # Per-client connection timestamps: client_id -> ISO string
         self._client_connected_at: dict[str, str] = {}
+        # Runtime connections' client addresses, for the per-address cap.
+        self._client_addresses: dict[str, str] = {}
+        # Per-client message budget: client_id -> (tokens, refilled at).
+        self._message_budget: dict[str, tuple[float, float]] = {}
         # Priority batch delay per datasource name, beside the entry it was read
         # from: an edited or reloaded datasource is a new entry object, so a
         # stale value is recognised without the datasource side reporting it.
@@ -509,16 +534,29 @@ class WebSocketManager:
         and raises ``WebSocketDisconnect``.
         """
         await websocket.accept()
-        if not editor and len(self._connections) - len(self._editor_clients) >= _MAX_RUNTIME_CONNECTIONS:
-            logger.warning("WS client refused: %d runtime connections open", _MAX_RUNTIME_CONNECTIONS)
-            await websocket.close(
-                code=_CLOSE_TRY_AGAIN_LATER, reason="Too many open connections to this project"
-            )
-            raise WebSocketDisconnect(_CLOSE_TRY_AGAIN_LATER)
+        address = websocket.client.host if websocket.client else ""
+        if not editor:
+            if len(self._connections) - len(self._editor_clients) >= _MAX_RUNTIME_CONNECTIONS:
+                logger.warning("WS client refused: %d runtime connections open", _MAX_RUNTIME_CONNECTIONS)
+                await websocket.close(
+                    code=_CLOSE_TRY_AGAIN_LATER, reason="Too many open connections to this project"
+                )
+                raise WebSocketDisconnect(_CLOSE_TRY_AGAIN_LATER)
+            held = sum(1 for a in self._client_addresses.values() if a == address)
+            if held >= _MAX_RUNTIME_CONNECTIONS_PER_ADDRESS:
+                logger.warning(
+                    "WS client refused: %s already holds %d runtime connections", address, held
+                )
+                await websocket.close(
+                    code=_CLOSE_TRY_AGAIN_LATER, reason="Too many open connections from this address"
+                )
+                raise WebSocketDisconnect(_CLOSE_TRY_AGAIN_LATER)
         client_id = str(uuid.uuid4())
         self._connections[client_id] = websocket
         if editor:
             self._editor_clients.add(client_id)
+        else:
+            self._client_addresses[client_id] = address
         self._client_users[client_id] = {}
         self._client_connected_at[client_id] = datetime.now(UTC).isoformat()
         try:
@@ -566,6 +604,8 @@ class WebSocketManager:
         self._editor_clients.discard(client_id)
         self._client_panels.pop(client_id, None)
         self._client_connected_at.pop(client_id, None)
+        self._client_addresses.pop(client_id, None)
+        self._message_budget.pop(client_id, None)
         # Before its keys are cleared: a context still being applied would
         # otherwise store them again for a socket that is gone.
         if (context := self._contexts.pop(client_id, None)) is not None:
@@ -619,15 +659,53 @@ class WebSocketManager:
 
     # -- Incoming message handling -------------------------------------------
 
+    def _within_message_budget(self, client_id: str) -> bool:
+        """Spend one message of *client_id*'s budget; ``False`` when it is spent."""
+        now = time.monotonic()
+        tokens, at = self._message_budget.get(client_id, (_MESSAGE_BURST, now))
+        tokens = min(_MESSAGE_BURST, tokens + (now - at) * _MESSAGE_RATE_PER_S)
+        if tokens < 1:
+            self._message_budget[client_id] = (tokens, now)
+            return False
+        self._message_budget[client_id] = (tokens - 1, now)
+        return True
+
+    async def _refuse_over_rate(self, client_id: str, raw: str) -> None:
+        """Answer a dropped message that awaits a result with ``rate_limited``,
+        so its action fails at once instead of waiting out the client's timeout."""
+        try:
+            msg = json.loads(raw)
+        except json.JSONDecodeError:
+            return
+        if not isinstance(msg, dict) or not isinstance(request_id := msg.get("requestId"), str):
+            return
+        msg_type = msg.get("type")
+        if msg_type in ("write_field", "toggle_field"):
+            await self._send_write_result(
+                client_id, request_id, str(msg.get("datasource", "")), str(msg.get("path", "")),
+                REASON_RATE_LIMITED,
+            )
+        elif msg_type in ("recipe_load", "recipe_save"):
+            await self._send_result(client_id, "recipe", request_id, None, REASON_RATE_LIMITED)
+        elif msg_type in ("alarm_ack", "alarm_ack_all"):
+            await self._send_ack_result(client_id, request_id, REASON_RATE_LIMITED)
+
     async def handle_message(self, client_id: str, raw: str) -> None:
         if len(raw.encode("utf-8")) > _MAX_WS_MESSAGE_BYTES:
             logger.warning("WS message too large from %s", client_id[:8])
+            return
+        if not self._within_message_budget(client_id):
+            logger.debug("WS message from %s dropped: over its rate", client_id[:8])
+            await self._refuse_over_rate(client_id, raw)
             return
 
         try:
             msg = json.loads(raw)
         except json.JSONDecodeError:
             logger.warning("Invalid JSON from WS client %s", client_id[:8])
+            return
+        if not isinstance(msg, dict):
+            logger.warning("WS message from %s is not an object", client_id[:8])
             return
 
         msg_type = msg.get("type")
@@ -846,7 +924,7 @@ class WebSocketManager:
 
         write_request = write_service.parse_write_request(msg)
         if write_request is None:
-            logger.warning("write_field: missing datasource/path/value in %s", msg)
+            logger.warning("write_field: missing datasource/path/value in %s", _brief(msg))
             ds_name = str(msg.get("datasource", ""))
             path = str(msg.get("path", ""))
             await self._send_write_result(client_id, request_id, ds_name, path, REASON_BAD_REQUEST)
@@ -869,7 +947,7 @@ class WebSocketManager:
 
         target = write_service.parse_toggle_request(msg)
         if target is None:
-            logger.warning("toggle_field: missing datasource/path in %s", msg)
+            logger.warning("toggle_field: missing datasource/path in %s", _brief(msg))
             ds_name = str(msg.get("datasource", ""))
             path = str(msg.get("path", ""))
             await self._send_write_result(client_id, request_id, ds_name, path, REASON_BAD_REQUEST)
@@ -891,17 +969,20 @@ class WebSocketManager:
     ) -> None:
         """Resolve, write (or toggle), audit and respond."""
         request_id = msg.get("requestId")
+        if self._sign_in_missing(client_id, self._scope_identity(client_id, msg.get("scope"))):
+            await self._send_write_result(client_id, request_id, ds_name, path, REASON_SIGN_IN_REQUIRED)
+            return
         registry_path = write_service.registry_path_of(self._datasource_manager, ds_name, path)
 
         entry_data = self._datasource_manager.get_entry(ds_name, registry_path)
         if entry_data is None:
-            logger.warning("%s: unknown %s:%s", msg.get("type"), ds_name, path)
+            logger.warning("%s: unknown %r:%r", msg.get("type"), ds_name, path)
             await self._send_write_result(
                 client_id, request_id, ds_name, path, write_service.REASON_BAD_PATH
             )
             return
 
-        scope = msg.get("scope", "")
+        scope = msg.get("scope")
         if toggle:
             outcome, value = await write_service.toggle_value(
                 self._datasource_manager, self._opcua_pool, ds_name, path,
@@ -932,6 +1013,9 @@ class WebSocketManager:
         if self._recipe_manager is None:
             await self._send_result(client_id, "recipe", request_id, None, "recipes_unavailable")
             return
+        if self._sign_in_missing(client_id, self._scope_identity(client_id, msg.get("scope"))):
+            await self._send_result(client_id, "recipe", request_id, None, REASON_SIGN_IN_REQUIRED)
+            return
         dataset_id = msg.get("datasetId")
         if not isinstance(dataset_id, str) or not dataset_id:
             await self._send_result(client_id, "recipe", request_id, None, REASON_BAD_REQUEST)
@@ -947,7 +1031,7 @@ class WebSocketManager:
             await self._send_result(client_id, "recipe", request_id, None, "not_found")
             return
         await recipe_manager_module.audit_load(
-            result, *self._attributed(client_id, self._session_actor(client_id, msg.get("scope", ""))),
+            result, *self._attributed(client_id, self._session_actor(client_id, msg.get("scope"))),
         )
         await self._send_result(
             client_id, "recipe", request_id, result.model_dump(by_alias=True), None,
@@ -963,6 +1047,10 @@ class WebSocketManager:
         if self._recipe_manager is None:
             await self._send_result(client_id, "recipe", request_id, None, "recipes_unavailable")
             return
+        identity = self._scope_identity(client_id, msg.get("scope"))
+        if self._sign_in_missing(client_id, identity):
+            await self._send_result(client_id, "recipe", request_id, None, REASON_SIGN_IN_REQUIRED)
+            return
         dataset_id = msg.get("datasetId")
         if not isinstance(dataset_id, str) or not dataset_id:
             loaded = self._recipe_manager.get_state()
@@ -974,8 +1062,6 @@ class WebSocketManager:
                 reason = "ambiguous_target" if loaded else "no_loaded_dataset"
                 await self._send_result(client_id, "recipe", request_id, None, reason)
                 return
-        scope = msg.get("scope", "")
-        identity = self._client_users.get(client_id, {}).get(scope) if scope else None
         username, _source = self._attributed(
             client_id, identity.get("username", "") if isinstance(identity, dict) else "",
         )
@@ -1002,6 +1088,9 @@ class WebSocketManager:
         request_id = msg.get("requestId")
         if self._alarm_manager is None:
             await self._send_ack_result(client_id, request_id, "alarms_unavailable")
+            return
+        if self._sign_in_missing(client_id, self._connection_identity(client_id)):
+            await self._send_ack_result(client_id, request_id, REASON_SIGN_IN_REQUIRED)
             return
         actor, actor_source = self._attributed(client_id, self._connection_actor(client_id))
         if msg.get("type") == "alarm_ack_all":
@@ -1084,14 +1173,25 @@ class WebSocketManager:
         )
         await self._safe_send_json(client_id, payload)
 
-    def _session_actor(self, client_id: str, scope: str) -> str:
+    def _scope_identity(self, client_id: str, scope: object) -> dict[str, Any] | None:
+        """The identity this connection holds for *scope*, or ``None``.
+
+        *scope* comes straight from a message, so anything but a valid scope
+        string holds none: a list or object would otherwise raise as a dict key
+        after the write it attributes had already landed, skipping its audit.
+        """
+        if not _is_valid_scope(scope):
+            return None
+        return self._client_users.get(client_id, {}).get(cast(str, scope))
+
+    def _session_actor(self, client_id: str, scope: object) -> str:
         """Name this connection authenticated as for *scope*, never one it sent.
 
         A connection that never logged in falls back to "guest". That is still a
         fact the server established (this socket presented no credentials), not
         a claim, so it is honest to tag it `ACTOR_SESSION`.
         """
-        return _username(self._client_users.get(client_id, {}).get(scope) if scope else None)
+        return _username(self._scope_identity(client_id, scope))
 
     def _attributed(self, client_id: str, username: str) -> tuple[str, str]:
         """``(actor, actor_source)`` for a write, recipe load or ack on this socket.
@@ -1103,6 +1203,31 @@ class WebSocketManager:
             return audit.ENGINEER_ACTOR, audit.ACTOR_DEVICE_ADMIN
         return username, audit.ACTOR_SESSION
 
+    def _sign_in_missing(self, client_id: str, identity: dict[str, Any] | None) -> bool:
+        """Whether the project refuses this change for want of a sign-in.
+
+        Only with ``writesRequireSignIn`` on, and never for the editor, whose
+        socket the device-admin session already gates. A sign-in is a login
+        this server granted (it carries a session token); the auto-login user,
+        which every connection gets without presenting anything, is none.
+        """
+        if client_id in self._editor_clients:
+            return False
+        from services import users_manager
+        try:
+            required = users_manager.writes_require_sign_in_now()
+        except NoLiveProjectError:
+            # Only before a project is bound, when there is nothing to change.
+            return False
+        if not required:
+            return False
+        return not (isinstance(identity, dict) and identity.get("session"))
+
+    def _connection_identity(self, client_id: str) -> dict[str, Any] | None:
+        """The identity this connection established most recently; see
+        ``_connection_actor``."""
+        return next(reversed((self._client_users.get(client_id) or {}).values()), None)
+
     def _connection_actor(self, client_id: str) -> str:
         """Name the identity this connection established most recently.
 
@@ -1112,7 +1237,7 @@ class WebSocketManager:
         latest identity — see ``_apply_and_respond_identity`` — is the screen
         the operator is looking at. "guest" when the socket has none.
         """
-        return _username(next(reversed((self._client_users.get(client_id) or {}).values()), None))
+        return _username(self._connection_identity(client_id))
 
     async def _apply_and_respond_identity(
         self,
@@ -1260,6 +1385,12 @@ class WebSocketManager:
             await self._apply_and_respond_identity(client_id, scope, resumed, doc)
             return
         await self._apply_and_respond_identity(client_id, scope, _auto_login_identity(doc), doc)
+
+    def session_identity(self, token: object) -> dict[str, Any] | None:
+        """Identity for a runtime login token presented outside the socket — a
+        REST call a signed-in screen makes (``X-NextHMI-Session``) — or ``None``."""
+        from services import users_manager
+        return self._resume_session(token, users_manager.load())
 
     def _resume_session(self, token: object, doc: dict) -> dict[str, Any] | None:
         """Identity for a still-valid login token, with the user's current groups."""
@@ -1449,6 +1580,8 @@ class WebSocketManager:
         pairs = self._panel_scopes(panel)
         replaced = {t for c, s in pairs if (t := self._held_token(c, s))}
         signed_in = {**identity, "session": self._start_session(_user(doc, identity["username"]) or identity)}
+        self._panel_sessions = {t for t in self._panel_sessions if t in self._sessions}
+        self._panel_sessions.add(signed_in["session"])
         for client_id, scope in pairs:
             await self._set_in_place(client_id, scope, signed_in, doc)
         await self._reset_sessions(replaced, _auto_login_identity(doc), doc)
@@ -1490,6 +1623,10 @@ class WebSocketManager:
             for token, (username, _expires, mark) in self._sessions.items()
             if username not in users
             or (_credential_mark(users[username]) != mark and token != keep_session)
+            or (
+                token in self._panel_sessions
+                and users_manager.is_user_admin(doc, _groups(users[username]))
+            )
         }
         if keep_session in self._sessions and keep_session not in stale:
             username, expires, _mark = self._sessions[keep_session]
@@ -1591,6 +1728,14 @@ def _user(doc: dict, username: str) -> dict[str, Any] | None:
 
 def _groups(user: dict) -> list[str]:
     return list(user.get("groups", ["guest"]))
+
+
+def _brief(msg: object) -> str:
+    """*msg* for a log line: one line, cut to a length, whatever a client sent."""
+    text = repr(msg)
+    if len(text) > _LOGGED_MESSAGE_CHARS:
+        text = text[:_LOGGED_MESSAGE_CHARS] + f"… ({len(text)} chars)"
+    return text
 
 
 def _is_valid_scope(scope: object) -> bool:

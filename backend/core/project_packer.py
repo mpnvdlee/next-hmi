@@ -45,6 +45,12 @@ logger = logging.getLogger(__name__)
 ProgressCallback = Callable[[int, int], None]
 
 DEFAULT_MAX_ZIP_MB = 500
+# Members one archive may hold, far above any real project. The size cap
+# counts bytes only, so without this a zip of millions of empty entries
+# would make ``zipfile`` build millions of ``ZipInfo`` objects in the manager.
+MAX_ZIP_MEMBERS = 50_000
+# The fixed part of a central-directory entry, before its name and extras.
+_CENTRAL_HEADER_BYTES = 46
 _CHUNK = 64 * 1024
 
 # Where core.project_migrations leaves its pre-migration zips. Defined here
@@ -204,6 +210,32 @@ def _safe_extract_path(destination_resolved: Path, member_name: str) -> Path:
     return candidate
 
 
+def _check_member_count(source: BinaryIO | os.PathLike) -> None:
+    """Refuse an archive with more than ``MAX_ZIP_MEMBERS`` members, read from
+    its end record before ``zipfile`` parses the central directory."""
+    if not hasattr(source, "tell"):
+        with open(source, "rb") as fh:
+            _check_member_count(fh)
+        return
+    start = source.tell()
+    try:
+        # Private but long-standing: the same reader ``ZipFile`` opens with.
+        end_record = zipfile._EndRecData(source)  # type: ignore[attr-defined]
+    except OSError:
+        end_record = None
+    finally:
+        source.seek(start)
+    if not end_record:
+        return  # not a zip; ZipFile says so
+    # zipfile reads entries until it has consumed the central directory's
+    # *size*, whatever count the end record states, so bound both: every
+    # entry takes at least the 46-byte fixed header.
+    entries = end_record[zipfile._ECD_ENTRIES_TOTAL]  # type: ignore[attr-defined]
+    directory_bytes = end_record[zipfile._ECD_SIZE]  # type: ignore[attr-defined]
+    if max(entries, directory_bytes // _CENTRAL_HEADER_BYTES) > MAX_ZIP_MEMBERS:
+        raise UnsafeArchiveError(f"Archive holds more than {MAX_ZIP_MEMBERS} files.")
+
+
 def unpack_project(
     source: BinaryIO,
     destination: Path,
@@ -222,6 +254,7 @@ def unpack_project(
     destination_resolved = destination.resolve()
     max_bytes = max_zip_bytes()
 
+    _check_member_count(source)
     with zipfile.ZipFile(source, "r") as zf:
         infos = zf.infolist()
 
@@ -246,8 +279,15 @@ def unpack_project(
                 _safe_extract_path(destination_resolved, info.filename)
                 continue
             target = _safe_extract_path(destination_resolved, info.filename)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with zf.open(info, "r") as src, target.open("wb") as dst:
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                dst_file = target.open("wb")
+            except OSError as exc:
+                # ``a`` then ``a/b``, or a folder and a file of one name.
+                raise UnsafeArchiveError(
+                    f"Archive member {info.filename!r} clashes with another member: {exc.strerror}"
+                ) from exc
+            with zf.open(info, "r") as src, dst_file as dst:
                 while True:
                     chunk = src.read(_CHUNK)
                     if not chunk:
@@ -256,7 +296,9 @@ def unpack_project(
                     bytes_done += len(chunk)
                     if progress:
                         progress(bytes_done, total_uncompressed)
-            mode = (info.external_attr >> 16) & 0o777
+            # Keep the executable bit a packed script carried; never make a
+            # file writable by group or others on the receiving device.
+            mode = (info.external_attr >> 16) & 0o755
             if mode:
                 with contextlib.suppress(OSError):
                     os.chmod(target, mode)

@@ -8,6 +8,7 @@
 import { useMemo } from 'react';
 import { useRecipeStore } from '../store/recipeStore';
 import { apiJson } from '@shared/utils/api';
+import { sessionHeaders } from '../utils/runtimeSession';
 import type { RecipeConfig, RecipeState, DownloadResult } from '@shared/types/recipe';
 
 /** Reactive recipe config (dataset types with parameters + saved datasets). */
@@ -31,6 +32,7 @@ export function recipeDownload(
     {
       method: 'POST',
       body: { verify: opts?.verify ?? false },
+      headers: sessionHeaders(),
     },
   );
 }
@@ -39,5 +41,6 @@ export function recipeDownload(
 export function recipeUpload(datasetId: string): Promise<RecipeConfig> {
   return apiJson<RecipeConfig>(`/api/recipes/datasets/${encodeURIComponent(datasetId)}/upload`, {
     method: 'POST',
+    headers: sessionHeaders(),
   });
 }

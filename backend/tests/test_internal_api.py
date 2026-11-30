@@ -357,3 +357,80 @@ def test_an_unknown_variable_tool_is_not_found() -> None:
     resp = TestClient(app).post("/api/internal/variables/variables_list", json={"args": {}})
 
     assert resp.status_code == 404
+
+
+@pytest.mark.parametrize(("groups", "status"), [(["admin"], 403), (["operator"], 200)])
+def test_a_panel_login_never_hands_a_user_admin_to_a_panel_name(
+    client: TestClient, monkeypatch, groups, status
+) -> None:
+    """Any socket can claim a panel name and would receive the login, with
+    the account list and user management that come with a user admin."""
+    from conftest import FakeWebSocket
+    from services import users_manager
+    from services.websocket_manager import WebSocketManager
+
+    manager = WebSocketManager()
+    manager._connections["c1"] = ws = FakeWebSocket()
+    manager._client_users["c1"] = {"runtime:x": {"username": "guest", "groups": ["guest"]}}
+    manager._client_panels["c1"] = "line-a"
+    monkeypatch.setattr(internal_api, "websocket_manager", manager)
+    doc = {
+        "settings": {"autoLoginName": "guest"},
+        "groups": [{"id": "guest"}, {"id": "operator"}, {"id": "admin"}],
+        "users": [{"id": "ann", "username": "ann", "groups": groups}],
+    }
+
+    async def authenticate(username, password, address):
+        return {"username": "ann", "groups": groups}, doc
+
+    monkeypatch.setattr(users_manager, "authenticate", authenticate)
+    resp = client.post(
+        "/api/internal/panels/login", json={"panel": "line-a", "username": "ann", "password": "x"}
+    )
+
+    assert resp.status_code == status
+    signed_in = [m["username"] for m in ws.messages if m["type"] == "user_identity"]
+    assert signed_in == ([] if status == 403 else ["ann"])
+
+
+def test_a_panel_login_ends_when_its_user_is_made_a_user_admin(monkeypatch, tmp_path: Path) -> None:
+    """The sign-in refusal would mean little if a regroup later handed the
+    claimed panel name user management anyway."""
+    import asyncio
+    import json
+
+    from conftest import FakeWebSocket
+    from services import users_manager
+    from services.websocket_manager import WebSocketManager
+
+    users_path = tmp_path / "users.json"
+    monkeypatch.setattr(users_manager, "users_path", lambda: users_path)
+
+    def save(groups: list[str]) -> dict:
+        doc = {
+            "settings": {"autoLoginName": "guest"},
+            "groups": [{"id": "guest"}, {"id": "operator"}, {"id": "admin"}],
+            "users": [
+                {"id": "guest", "username": "guest", "groups": ["guest"]},
+                {"id": "ann", "username": "ann", "groups": groups},
+            ],
+        }
+        users_path.write_text(json.dumps(doc))
+        return doc
+
+    doc = save(["operator"])
+    manager = WebSocketManager()
+    manager._connections["c1"] = ws = FakeWebSocket()
+    manager._client_users["c1"] = {"runtime:x": {"username": "guest", "groups": ["guest"]}}
+    manager._client_panels["c1"] = "line-a"
+
+    async def scenario() -> None:
+        await manager.sign_in_panel("line-a", {"username": "ann", "groups": ["operator"]}, doc)
+        save(["admin"])
+        await manager.refresh_identities()
+
+    asyncio.run(scenario())
+
+    assert manager._client_users["c1"]["runtime:x"]["username"] == "guest"
+    assert [m["username"] for m in ws.messages if m["type"] == "user_identity"][-1] == "guest"
+    assert manager._sessions == {}

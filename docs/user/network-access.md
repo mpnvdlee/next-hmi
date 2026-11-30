@@ -47,8 +47,12 @@ Everything under `/runtime/<project>/`, while that project runs:
 | HTTP sources (`$http`) | Have the device send any `GET` or `POST` request, with any path, headers and body, to a server that the project's HTTP sources name or that is on the project's list under **Admin › HTTP sources**. Whatever such a server lets you change, anyone who reaches the panel can change through the device, so list only servers whose every endpoint you would open to the panel. See [Which servers a URL can reach](properties.md#which-servers-a-url-can-reach). |
 | Device info | Learn the address the device sees them connect from, and that address's host name and network-card address when the device can look them up. It only ever looks up the caller's own address. |
 
-**Anyone who can reach the panel can write the writable variables.** There is
-no per-variable list of who may write. To stop someone changing a value, block
+**Anyone who can reach the panel can write the writable variables**, unless the
+project turns on **Require sign-in** (see
+[What the server enforces](users.md#what-the-server-enforces)): then the
+variables, the recipes and the alarm acknowledgements in the table above need a
+signed-in user, and so does an HTTP source's `POST`; only the reading stays open. There is no per-variable list
+of who may write. To stop someone changing a value, block
 or hide the button that writes it for their group (see
 [Gate what a group can see and do](users.md#gate-what-a-group-can-see-and-do)),
 and mark a variable read-only in its datasource when no screen needs to write
@@ -58,7 +62,7 @@ network.
 **A sign-in sent to a panel name goes to whoever opens that name.** When another
 system signs an operator in on a named panel over the API, every screen opened
 with that `?panel=<name>` receives the sign-in. The name proves nothing about
-which screen it is. See [Panels: sign users in and out](api.md#panels-sign-users-in-and-out).
+which screen it is, so a user admin is never signed in this way. See [Panels: sign users in and out](api.md#panels-sign-users-in-and-out).
 
 ### The manager
 

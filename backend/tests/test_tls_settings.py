@@ -840,3 +840,112 @@ def test_a_shutdown_during_the_wait_leaves_the_port_alone(
 
     assert not thread.is_alive()
     assert not redirector_started.is_set()
+
+
+def _handshake(certfile: Path, keyfile: Path, cafile: Path, server_hostname: str) -> None:
+    """Serve *certfile* on loopback and verify it against *cafile*; raises on failure."""
+    server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_ctx.load_cert_chain(str(certfile), str(keyfile))
+    client_ctx = ssl.create_default_context(cafile=str(cafile))
+    listener = socket.create_server(("127.0.0.1", 0))
+    port = listener.getsockname()[1]
+
+    def serve() -> None:
+        conn, _ = listener.accept()
+        try:
+            with server_ctx.wrap_socket(conn, server_side=True):
+                pass
+        except (ssl.SSLError, OSError):
+            pass
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    try:
+        with (
+            socket.create_connection(("127.0.0.1", port)) as raw,
+            client_ctx.wrap_socket(raw, server_hostname=server_hostname),
+        ):
+            pass
+    finally:
+        listener.close()
+        thread.join(timeout=5)
+
+
+def test_generated_certificate_may_vouch_only_for_its_own_names(home: Path) -> None:
+    """Operators trust it as a root on every machine, so a copied key must not
+    mint a certificate those machines would accept for another site."""
+    from cryptography import x509
+
+    tls_settings.generate_self_signed()
+    pair = tls_settings.paths()
+    cert = x509.load_pem_x509_certificate(pair.certfile.read_bytes())
+
+    constraints = cert.extensions.get_extension_for_class(x509.NameConstraints)
+    assert constraints.critical
+    permitted = {str(getattr(t.value, "exploded", t.value)) for t in constraints.value.permitted_subtrees}
+    sans = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+    assert {"localhost"} <= permitted
+    assert {n for n in sans.get_values_for_type(x509.DNSName)} <= permitted
+    assert cert.extensions.get_extension_for_class(x509.BasicConstraints).value.path_length == 0
+
+    # The constraints bind what it signs, not itself: it still verifies.
+    _handshake(pair.certfile, pair.keyfile, pair.certfile, "localhost")
+
+
+@pytest.mark.parametrize(
+    ("hostname", "site", "violation"),
+    [
+        (None, "bank.example", "permitted subtree violation"),
+        # A host named like a top-level domain must not vouch for that TLD's sites.
+        ("app", "mybank.app", "excluded subtree violation"),
+        (None, "evil.localhost", "excluded subtree violation"),
+    ],
+)
+def test_a_certificate_minted_with_the_key_for_another_site_is_refused(
+    home: Path, tmp_path: Path, monkeypatch, hostname, site, violation
+) -> None:
+    import datetime
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    if hostname is not None:
+        monkeypatch.setattr(net, "hostname", lambda: hostname)
+    tls_settings.generate_self_signed()
+    pair = tls_settings.paths()
+    ca_cert = x509.load_pem_x509_certificate(pair.certfile.read_bytes())
+    ca_key = serialization.load_pem_private_key(pair.keyfile.read_bytes(), password=None)
+
+    leaf_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    now = datetime.datetime.now(datetime.UTC)
+    leaf = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, site)]))
+        .issuer_name(ca_cert.subject)
+        .public_key(leaf_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5))
+        .not_valid_after(now + datetime.timedelta(days=30))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName(site)]), critical=False)
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+    chain = tmp_path / "chain.pem"
+    chain.write_bytes(
+        leaf.public_bytes(serialization.Encoding.PEM) + ca_cert.public_bytes(serialization.Encoding.PEM)
+    )
+    leaf_keyfile = tmp_path / "leaf.key"
+    leaf_keyfile.write_bytes(
+        leaf_key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+
+    with pytest.raises(ssl.SSLCertVerificationError, match=violation):
+        _handshake(chain, leaf_keyfile, pair.certfile, site)

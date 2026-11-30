@@ -964,7 +964,7 @@ def test_import_creates_entry_and_extracts(
     src_id = _make_project_folder(source, name="Source")
     payload = _build_zip(source)
 
-    destination = tmp_path / "imported"
+    destination = tmp_path / "Documents" / "imported"
     resp = client.post(
         "/api/projects/import",
         files={"file": ("source.zip", payload, "application/zip")},
@@ -998,7 +998,7 @@ def test_import_rejects_when_id_already_registered(
     )
     payload = _build_zip(source)
 
-    destination = tmp_path / "imported"
+    destination = tmp_path / "Documents" / "imported"
     resp = client.post(
         "/api/projects/import",
         files={"file": ("twin.zip", payload, "application/zip")},
@@ -1006,6 +1006,59 @@ def test_import_rejects_when_id_already_registered(
     )
     assert resp.status_code == 409, resp.text
     assert not destination.exists(), "destination should be cleaned up on conflict"
+
+
+@pytest.mark.parametrize(
+    "where",
+    [
+        # Outside the root: an archive names its own files, so this would plant
+        # them in any empty folder the service account can write.
+        lambda tmp: tmp / ".ssh",
+        lambda tmp: tmp / "elsewhere" / "imported",
+        # Inside the root, but not directly, or hidden.
+        lambda tmp: tmp / "Documents" / "a" / "imported",
+        lambda tmp: tmp / "Documents" / ".hidden",
+        lambda tmp: tmp / "Documents",
+        # A traversal back out of the root.
+        lambda tmp: tmp / "Documents" / ".." / "imported",
+    ],
+)
+def test_import_refuses_a_destination_outside_the_projects_root(
+    client: TestClient, tmp_path: Path, home: Path, where,
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    _make_project_folder(source, name="Source")
+    (source / "authorized_keys").write_text("ssh-ed25519 AAAA attacker")
+    destination = where(tmp_path)
+
+    resp = client.post(
+        "/api/projects/import",
+        files={"file": ("source.zip", _build_zip(source), "application/zip")},
+        data={"destinationPath": str(destination)},
+    )
+
+    assert resp.status_code == 422, resp.text
+    assert "projects root" in resp.json()["detail"]
+    assert not (destination.resolve() / "authorized_keys").exists()
+
+
+def test_import_creates_a_missing_projects_root(
+    client: TestClient, tmp_path: Path, home: Path, documents: Path,
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    _make_project_folder(source, name="Source")
+    documents.rmdir()
+
+    resp = client.post(
+        "/api/projects/import",
+        files={"file": ("source.zip", _build_zip(source), "application/zip")},
+        data={"destinationPath": str(documents / "imported")},
+    )
+
+    assert resp.status_code == 201, resp.text
+    assert (documents / "imported" / "config.json").is_file()
 
 
 def test_import_rejects_non_empty_destination(
@@ -1016,7 +1069,7 @@ def test_import_rejects_non_empty_destination(
     _make_project_folder(source, name="Source")
     payload = _build_zip(source)
 
-    destination = tmp_path / "occupied"
+    destination = tmp_path / "Documents" / "occupied"
     destination.mkdir()
     (destination / "x.txt").write_text("hi")
 
@@ -1032,7 +1085,7 @@ def test_import_rejects_non_empty_destination(
 def test_import_rejects_invalid_zip(
     client: TestClient, tmp_path: Path, home: Path,
 ) -> None:
-    destination = tmp_path / "import-here"
+    destination = tmp_path / "Documents" / "import-here"
     resp = client.post(
         "/api/projects/import",
         files={"file": ("bad.zip", b"not actually a zip", "application/zip")},
@@ -1055,7 +1108,7 @@ def _widget_project_zip(tmp_path: Path) -> bytes:
 def test_import_of_custom_widgets_needs_trust_confirmation(
     client: TestClient, tmp_path: Path, home: Path,
 ) -> None:
-    destination = tmp_path / "imported-widgets"
+    destination = tmp_path / "Documents" / "imported-widgets"
 
     resp = client.post(
         "/api/projects/import",
@@ -1086,14 +1139,14 @@ def test_import_reports_an_id_clash_before_asking_for_trust(
     first = client.post(
         "/api/projects/import",
         files={"file": ("w.zip", payload, "application/zip")},
-        data={"destinationPath": str(tmp_path / "first"), "trustCustomWidgets": "true"},
+        data={"destinationPath": str(tmp_path / "Documents" / "first"), "trustCustomWidgets": "true"},
     )
     assert first.status_code == 201, first.text
 
     again = client.post(
         "/api/projects/import",
         files={"file": ("w.zip", payload, "application/zip")},
-        data={"destinationPath": str(tmp_path / "second")},
+        data={"destinationPath": str(tmp_path / "Documents" / "second")},
     )
 
     assert again.status_code == 409, again.text
@@ -1142,7 +1195,7 @@ def test_import_refuses_a_case_variant_and_suggests_a_free_id(
     client: TestClient, tmp_path: Path, home: Path,
 ) -> None:
     _register_ids(home, tmp_path, "line3", "Line3-2")
-    destination = tmp_path / "imported"
+    destination = tmp_path / "Documents" / "imported"
 
     resp = _import(client, _archive_with_id(tmp_path, "LINE3"), destination)
 
@@ -1164,7 +1217,7 @@ def test_import_registers_the_archive_under_the_suggested_id(
     client: TestClient, tmp_path: Path, home: Path,
 ) -> None:
     _register_ids(home, tmp_path, "line3")
-    destination = tmp_path / "imported"
+    destination = tmp_path / "Documents" / "imported"
 
     resp = _import(client, _archive_with_id(tmp_path, "LINE3"), destination, projectId="LINE3-2")
 
@@ -1179,7 +1232,7 @@ def test_import_registers_the_archive_under_the_suggested_id(
 
 
 def test_import_refuses_an_invalid_project_id(client: TestClient, tmp_path: Path) -> None:
-    destination = tmp_path / "imported"
+    destination = tmp_path / "Documents" / "imported"
 
     resp = _import(client, _archive_with_id(tmp_path, "line3"), destination, projectId="../x")
 
@@ -1228,7 +1281,7 @@ def test_import_of_external_code_needs_trust_confirmation(
     (source / "external-modules.json").write_text(
         '{"imports": {"lodash": "/external-libraries/three/three.js"}}'
     )
-    destination = tmp_path / "imported-libraries"
+    destination = tmp_path / "Documents" / "imported-libraries"
 
     resp = client.post(
         "/api/projects/import",
@@ -1271,7 +1324,7 @@ def test_import_refuses_a_member_whose_name_does_not_say_where_it_lands(
     payload = io.BytesIO(_build_zip(source))
     with zipfile.ZipFile(payload, "a") as archive:
         archive.writestr(member, "export default () => null;")
-    destination = tmp_path / "imported-trick"
+    destination = tmp_path / "Documents" / "imported-trick"
 
     for trust in ("false", "true"):
         resp = client.post(
@@ -1288,7 +1341,7 @@ def test_import_refuses_a_member_whose_name_does_not_say_where_it_lands(
 def test_import_of_custom_widgets_with_trust_confirmation(
     client: TestClient, tmp_path: Path, home: Path,
 ) -> None:
-    destination = tmp_path / "imported-widgets"
+    destination = tmp_path / "Documents" / "imported-widgets"
 
     resp = client.post(
         "/api/projects/import",
@@ -1315,7 +1368,7 @@ def test_import_without_custom_widgets_needs_no_confirmation(
     resp = client.post(
         "/api/projects/import",
         files={"file": ("p.zip", _build_zip(source), "application/zip")},
-        data={"destinationPath": str(tmp_path / "imported-plain")},
+        data={"destinationPath": str(tmp_path / "Documents" / "imported-plain")},
     )
 
     assert resp.status_code == 201, resp.text
@@ -1334,7 +1387,7 @@ def test_import_rejects_component_direct_binding_and_cleans_destination(
         '{"type":"Label","properties":{"text":{"$var":{"path":"PLC:Value"}}}}]}'
     )
     payload = _build_zip(source)
-    destination = tmp_path / "imported-invalid"
+    destination = tmp_path / "Documents" / "imported-invalid"
 
     resp = client.post(
         "/api/projects/import",
@@ -1357,7 +1410,7 @@ def test_import_rejects_malformed_component_without_registration(
     components.mkdir()
     (components / "broken.json").write_text('{"name":')
     payload = _build_zip(source)
-    destination = tmp_path / "imported-malformed"
+    destination = tmp_path / "Documents" / "imported-malformed"
 
     resp = client.post(
         "/api/projects/import",

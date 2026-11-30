@@ -66,6 +66,9 @@ def recipe_client(monkeypatch, live_project_root: Path):
     class _WS:
         async def recompute_priority_subscriptions(self):
             return None
+
+        def session_identity(self, token):
+            return None
     monkeypatch.setattr(recipe_api_module, "websocket_manager", _WS())
 
     test_app = FastAPI()
@@ -205,3 +208,61 @@ def test_rest_upload_rejects_invalid_credentials(recipe_client, monkeypatch):
 
     assert r.status_code == 401
     assert r.json()["detail"] == "invalid_credentials"
+
+
+# ── writesRequireSignIn on the REST routes ────────────────────────────────────
+
+
+@pytest.fixture()
+def sign_in_required(monkeypatch):
+    monkeypatch.setattr(recipe_api_module.users_manager, "writes_require_sign_in_now", lambda: True)
+
+
+@pytest.mark.parametrize("route", ["download", "upload"])
+def test_an_anonymous_recipe_change_is_refused_when_the_project_requires_a_sign_in(
+    recipe_client, sign_in_required, route
+):
+    recipe_client.put("/api/recipes/config", json=_config())
+
+    r = recipe_client.post(f"/api/recipes/datasets/espresso/{route}", json={})
+
+    assert r.status_code == 401
+    assert r.json()["detail"] == "sign_in_required"
+    assert recipe_client.get("/api/recipes/state").json() == {"loaded": {}}
+
+
+def test_a_signed_in_screen_s_token_names_the_operator(recipe_client, sign_in_required, monkeypatch):
+    """The SDK sends the runtime's login token; the route attributes to it."""
+    from core import audit
+
+    monkeypatch.setattr(
+        recipe_api_module.websocket_manager,
+        "session_identity",
+        lambda token: {"username": "anna", "groups": ["operator"]} if token == "tok" else None,
+    )
+    recipe_client.put("/api/recipes/config", json=_config())
+    seen: list = []
+    audit.register_listener(seen.append)
+    try:
+        r = recipe_client.post(
+            "/api/recipes/datasets/espresso/download", json={}, headers={"X-NextHMI-Session": "tok"}
+        )
+        stale = recipe_client.post(
+            "/api/recipes/datasets/espresso/download", json={}, headers={"X-NextHMI-Session": "old"}
+        )
+    finally:
+        audit.unregister_listener(seen.append)
+
+    assert r.status_code == 200
+    assert stale.status_code == 401
+    assert [(e.actor, e.actor_source) for e in seen] == [("anna", "session")]
+
+
+def test_the_editor_needs_no_project_sign_in_on_rest(recipe_client, sign_in_required):
+    recipe_client.put("/api/recipes/config", json=_config())
+
+    r = recipe_client.post(
+        "/api/recipes/datasets/espresso/download", json={}, headers={"x-nexthmi-editor": "1"}
+    )
+
+    assert r.status_code == 200

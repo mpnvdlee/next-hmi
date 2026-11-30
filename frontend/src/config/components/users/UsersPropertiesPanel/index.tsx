@@ -101,6 +101,21 @@ function SettingsPanel({
       </div>
 
       <div className="cfg-section">
+        <div className="cfg-section__title">Changes from the runtime</div>
+        <PropRow label="Require sign-in">
+          <BoolButtonGroup
+            value={settings.writesRequireSignIn === true}
+            onChange={(on) => onChange({ ...settings, writesRequireSignIn: on })}
+          />
+        </PropRow>
+        <p className="cfg-prop-hint">
+          On: the device refuses variable writes, recipe loads and saves, alarm acknowledgements and
+          HTTP POST requests from a screen where nobody signed in, whatever its buttons allow. The
+          auto-login user does not count as signed in. Off: any screen on the network can make them.
+        </p>
+      </div>
+
+      <div className="cfg-section">
         <div className="cfg-section__title">Runtime user management</div>
         <FieldGroup
           label="User admins"

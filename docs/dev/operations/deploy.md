@@ -77,6 +77,28 @@ inline globals script injected by the backend (`services/frontend_serve.py`),
 which would need a per-response nonce, and external libraries loaded from a CDN
 and the WebFrame widget's URLs would each need their sources listed.
 
+### HTTPS: HSTS and the generated certificate
+
+Over HTTPS — the scheme uvicorn sees, after a trusted proxy's
+`X-Forwarded-Proto` — a manager response to a request addressed to port 443
+(no port, or `:443`, in `Host`) carries `Strict-Transport-Security:
+max-age=3600` (`core/security_headers.py`). An hour, renewed by each response,
+keeps a panel in use from being downgraded to plain HTTP while bounding how
+long a browser stays locked out after HTTPS is turned off or the certificate is
+regenerated. HSTS binds every port of the host and a browser upgrading keeps
+the port, so on any other port — the split-port 8443, whose 8000 serves only
+the redirect — it would turn `http://host:8000/` into TLS on 8000; it is not
+sent there.
+
+The generated certificate (`core/tls_settings.py`) is a CA so a panel can trust
+it as a root, with `pathLen:0`, an explicit KeyUsage and a critical
+NameConstraints extension permitting only its own SAN names and addresses —
+and, as DNS constraints do, the names below a dotted one such as
+`<host>.local` — while excluding the subdomains of each single-label name
+(`localhost`, a host named `app`), which would otherwise cover a whole
+top-level domain: a copy of its key cannot mint a certificate a trusting
+machine would accept for any other site.
+
 ### Project files served on the origin
 
 The project's `assets/`, `custom-widgets/` and `external-libraries/` folders and
@@ -88,8 +110,11 @@ without the device's origin, so it cannot act with the device-admin session.
 The policy binds only a document made from the response, so the app's own
 `<img>`, CSS mask, `<video>` and `fetch` of the same file are unaffected.
 `/widget-js` and `/external-libraries` are code by design, run as module
-scripts, so they get no sandbox; `.js` and `.mjs` there are always served as
-`text/javascript`, whatever the platform's MIME table says (see [Custom
+scripts, so their `.js` and `.mjs` files get no sandbox and are always served as
+`text/javascript`, whatever the platform's MIME table says. Every other file on
+those two mounts is sandboxed like an asset: the import trust prompt lists only
+scripts as a project's code, so an `.html` or `.svg` beside them must not run as
+the device's origin (see [Custom
 widgets](../reference/custom-widgets.md#security-editor-access-is-code-execution)).
 
 ## MCP

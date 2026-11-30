@@ -244,7 +244,13 @@ def build_mcp_asgi_app() -> ASGIApp:
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     )
     inner.add_middleware(_LabelMiddleware)
-    return mcp_auth.McpAuthMiddleware(inner)
+    manager = mcp_app.session_manager
+    return mcp_auth.McpAuthMiddleware(
+        inner,
+        # Private in the SDK; without it the per-credential cap is skipped
+        # and only the device-wide MCP_MAX_SESSIONS applies. A test pins it.
+        session_owners=lambda: getattr(manager, "_session_owners", {}),
+    )
 
 
 _session_started = False

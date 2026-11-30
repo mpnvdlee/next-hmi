@@ -12,6 +12,7 @@ import asyncio
 import json
 from typing import Any
 
+import pytest
 from conftest import (
     FakeDatasourceEntry,
     FakeDatasourceManager,
@@ -383,3 +384,89 @@ def test_runtime_write_is_attributed_to_the_signed_in_user() -> None:
 def test_editor_write_is_attributed_to_the_engineer() -> None:
     """The editor's Test-mode preview may be signed in as anyone; the write is the engineer's."""
     assert _audited_write(editor=True) == [("engineer", "device_admin", "variable.write")]
+
+
+# ── Attribution ──────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("scope", [[1], {"a": 1}, 7, "x" * 200])
+def test_a_write_with_a_malformed_scope_is_still_audited_as_guest(scope: Any) -> None:
+    """The scope is only a dict key into the connection's identities; one a
+    list or object raised there, after the write had landed, skipping its
+    audit record."""
+    from core import audit
+
+    ws = FakeWebSocket()
+    ds_entry = FakeDatasourceEntry(
+        ds_type="static", registry={"Tag": {"data_type": "int32", "enabled": True, "writable": True}}
+    )
+    manager = _make_manager(ws, ds_entry=ds_entry)
+    seen: list = []
+    audit.register_listener(seen.append)
+    try:
+        _run_write(manager, _msg(scope=scope))
+    finally:
+        audit.unregister_listener(seen.append)
+
+    assert [(e.actor, e.action) for e in seen] == [("guest", "variable.write")]
+    assert ws.messages[-1]["type"] == "write_response"
+
+
+@pytest.fixture
+def sign_in_required(monkeypatch):
+    from services import users_manager
+
+    monkeypatch.setattr(users_manager, "writes_require_sign_in_now", lambda: True)
+
+
+@pytest.mark.parametrize("message_type", ["write_field", "toggle_field"])
+def test_a_write_needs_a_sign_in_when_the_project_requires_one(sign_in_required, message_type) -> None:
+    ws = FakeWebSocket()
+    ds_entry = FakeDatasourceEntry(
+        ds_type="static", registry={"Tag": {"data_type": "bool", "enabled": True, "writable": True}}
+    )
+    manager = _make_manager(ws, ds_entry=ds_entry)
+    # The auto-login user: what a connection holds without presenting anything.
+    manager._client_users["c1"] = {"runtime:tab1:inst1": {"username": "operator", "groups": ["operator"]}}
+
+    asyncio.run(manager.handle_message("c1", json.dumps(_msg(type=message_type, value=True))))
+
+    assert ws.messages == [
+        {
+            "type": "write_error",
+            "requestId": "req-1",
+            "datasource": "DS",
+            "path": "Tag",
+            "reason": "sign_in_required",
+        },
+    ]
+    assert manager._datasource_manager.get_entry("DS", "Tag").get("value") is None  # type: ignore[union-attr]
+
+
+def test_a_signed_in_write_passes_when_the_project_requires_one(sign_in_required) -> None:
+    ws = FakeWebSocket()
+    ds_entry = FakeDatasourceEntry(
+        ds_type="static", registry={"Tag": {"data_type": "int32", "enabled": True, "writable": True}}
+    )
+    manager = _make_manager(ws, ds_entry=ds_entry)
+    manager._client_users["c1"] = {
+        "runtime:tab1:inst1": {"username": "anna", "groups": ["operator"], "session": "tok"}
+    }
+
+    _run_write(manager, _msg())
+
+    assert ws.messages == [
+        {"type": "write_response", "requestId": "req-1", "datasource": "DS", "path": "Tag"},
+    ]
+
+
+def test_writes_stay_open_while_the_project_does_not_require_a_sign_in() -> None:
+    ws = FakeWebSocket()
+    ds_entry = FakeDatasourceEntry(
+        ds_type="static", registry={"Tag": {"data_type": "int32", "enabled": True, "writable": True}}
+    )
+    manager = _make_manager(ws, ds_entry=ds_entry)
+
+    _run_write(manager, _msg())
+
+    assert ws.messages[-1]["type"] == "write_response"

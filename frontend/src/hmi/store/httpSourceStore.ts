@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { apiJson, errorMessage, isApiError } from '@shared/utils/api';
 import { useHmiStore } from './hmiStore';
+import { sessionHeaders } from '../utils/runtimeSession';
 
 /**
  * Response cache behind the `$http` property source.
@@ -122,6 +123,7 @@ async function runFetch(key: string): Promise<void> {
           headers: spec.headers,
           body: spec.body,
         },
+        headers: spec.method === 'POST' ? sessionHeaders() : undefined,
       },
     );
     if (res.ok) {

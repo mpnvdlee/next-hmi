@@ -84,6 +84,19 @@ describe('DatasourcePropertiesPanel', () => {
     ]);
   });
 
+  it('shows a stored password as unchanged, never as the placeholder text', () => {
+    const config = makeOpcuaClientConfig();
+    Object.assign(config.settings, { username: 'op', password: '<redacted>' });
+
+    render(<DatasourcePropertiesPanel config={config} connected={false} onSave={vi.fn()} />);
+
+    const field = screen.getByPlaceholderText('Unchanged') as HTMLInputElement;
+    expect(field.type).toBe('password');
+    expect(field.value).toBe('');
+    // Signing in over NoSecurity: the editor says the password may travel readable.
+    expect(screen.getByText(/password may cross the network readable/)).toBeInTheDocument();
+  });
+
   describe('LifecycleButtons', () => {
     it('shows Starting… while in flight, then reverts and refreshes status after the 1500ms delay', async () => {
       mockedApiJson.mockResolvedValue(undefined);

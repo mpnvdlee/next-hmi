@@ -510,3 +510,102 @@ def test_manager_binds_through_the_shared_resolver(monkeypatch, tmp_path: Path, 
     assert launcher._run_manager(home, args) == 0
 
     assert served["host"] == net.resolve_bind_host() == expected
+
+
+# ── Sessions per credential ───────────────────────────────────────────────────
+
+
+def _middleware_with(owners: dict, identity: McpIdentity, monkeypatch):
+    """The auth middleware over a recording app, authenticating as *identity*."""
+    import asyncio
+
+    from mcp_server import auth as mcp_auth
+
+    monkeypatch.setattr(mcp_auth, "authenticate", lambda request: identity)
+    seen: list[dict] = []
+
+    async def app(scope, receive, send):
+        seen.append(scope)
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    middleware = mcp_auth.McpAuthMiddleware(app, session_owners=lambda: owners)
+
+    def request(headers: list[tuple[bytes, bytes]]) -> int:
+        statuses: list[int] = []
+
+        async def receive():
+            return {"type": "http.request", "body": b""}
+
+        async def send(message):
+            if message["type"] == "http.response.start":
+                statuses.append(message["status"])
+
+        scope = {"type": "http", "method": "POST", "path": "/", "headers": headers}
+        asyncio.run(middleware(scope, receive, send))
+        return statuses[0]
+
+    return request, seen
+
+
+def test_one_credential_cannot_hold_every_mcp_session(monkeypatch) -> None:
+    from mcp_server import auth as mcp_auth
+
+    monkeypatch.setattr(mcp_auth, "MCP_MAX_SESSIONS_PER_CREDENTIAL", 2)
+    owners = {"s1": {"client_id": "token:a"}, "s2": {"client_id": "token:a"}}
+    reader = McpIdentity(kind="token", access="read", token_id="a", principal="token:a")
+    request, _ = _middleware_with(owners, reader, monkeypatch)
+
+    # A third session for the same token is refused; using a session it holds is not.
+    assert request([]) == 503
+    assert request([(b"mcp-session-id", b"s1")]) == 200
+
+    other = McpIdentity(kind="token", access="read", token_id="b", principal="token:b")
+    request_b, _ = _middleware_with(owners, other, monkeypatch)
+    assert request_b([]) == 200
+
+
+def test_each_mcp_session_is_owned_by_the_credential_that_opened_it(monkeypatch) -> None:
+    """The SDK compares ``scope["user"]`` with a session's creator and answers
+    another credential "Session not found"; the middleware has to set it."""
+    identity = McpIdentity(kind="token", access="write", token_id="a", principal="token:a")
+    request, seen = _middleware_with({}, identity, monkeypatch)
+
+    request([])
+
+    assert seen[0]["user"].access_token.client_id == "token:a"
+
+
+def test_the_sdk_still_records_session_owners() -> None:
+    """The per-credential cap reads this private SDK field; without it the cap
+    silently stops counting."""
+    import inspect
+
+    from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+
+    assert "self._session_owners" in inspect.getsource(StreamableHTTPSessionManager)
+
+
+def test_an_mcp_write_is_audited_with_the_token_not_only_the_label() -> None:
+    import asyncio
+
+    from core import audit
+    from mcp_server.write_helpers import emit_change
+
+    seen: list = []
+    audit.register_listener(seen.append)
+    token = McpIdentity(
+        kind="token", access="write", token_id="tok-1", token_name="CI agent", principal="token:tok-1"
+    )
+    try:
+        with identity_for_tests(token):
+            asyncio.run(
+                emit_change(artifact_type="page", artifact_ids=["main"], summary="edited", diff=None)
+            )
+    finally:
+        audit.unregister_listener(seen.append)
+
+    assert [(e.actor, e.actor_source, e.action, e.subject) for e in seen] == [
+        ("CI agent", "api", "config.change", "page:main")
+    ]
+    assert seen[0].detail["tokenId"] == "tok-1"

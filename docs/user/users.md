@@ -143,13 +143,15 @@ Every change reaches the other panels at once: a deleted user is signed out, a c
 
 ## What the server enforces
 
-The server does not restrict who may write a writable variable. Groups decide what the panel shows and lets an operator press; once a write reaches the server, the only checks are whether the variable is enabled and marked **writable** in its datasource — a disabled variable is refused with `disabled`, a read-only one with `read_only`, for everyone.
+By default the server does not restrict who may write a writable variable. Groups decide what the panel shows and lets an operator press; once a write reaches the server, the only checks are whether the variable is enabled and marked **writable** in its datasource — a disabled variable is refused with `disabled`, a read-only one with `read_only`, for everyone.
+
+**Require sign-in** (**Users › Settings**, under *Changes from the runtime*) adds one server-side check. With it on, the device refuses a variable write, a switch, a recipe load or save, an alarm acknowledgement and an HTTP source's `POST` request from a screen where nobody signed in, with `sign_in_required`, whatever that screen's buttons allow. The auto-login user does not count: it is what every screen gets without typing anything. A sign-in sent to a named panel over the API does count. The editor's Test mode is never refused, since the editor sits behind the device-admin password. Turn it on when the device shares its network with machines that are not panels; leave it off for panels that must work without anyone signing in. It does not tell users apart — any signed-in user may make any of those changes — so blocking buttons per group is still how one user is kept from a setpoint another may change.
 
 So hiding or blocking the button — **Visible** / **Interactable** on the widget — is how a project stops operators changing a value. A setpoint no button writes cannot be changed from the panel.
 
 That holds for anyone who reaches the panel, signed in or not ([What is reachable without a password](network-access.md)), so leave a variable read-only in its datasource when nothing on the screens needs to change it.
 
-Signing in does change the record. A write, a recipe load and an alarm acknowledgement from a button are attributed to the user signed in on that screen, or to `guest` when nobody is. A recipe load from a custom widget's `recipeDownload` carries no sign-in and is always recorded as `guest`. The same actions from the editor's Test mode are recorded as `engineer`, whoever the preview is signed in as: the editor sits behind the device-admin password, not a project user.
+Signing in does change the record. A write, a recipe load and an alarm acknowledgement from a button are attributed to the user signed in on that screen, or to `guest` when nobody is. So is a recipe load or save from a custom widget's `recipeDownload` / `recipeUpload`, which carries the screen's sign-in. The same actions from the editor's Test mode are recorded as `engineer`, whoever the preview is signed in as: the editor sits behind the device-admin password, not a project user.
 
 ## How this relates to the device-admin password
 

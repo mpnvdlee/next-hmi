@@ -42,6 +42,18 @@ advertises itself and never accepts a peer connection — see
   remembered. Forgetting a device's pins (`DELETE /api/manager/peers/trust`)
   also drops the token remembered for its runtimeId — the pin's, and the one
   the request names.
+- **A token is admin-equivalent for the destination's projects.** It lists
+  and downloads every registered project (`GET /peer/projects`,
+  `…/{id}/archive`: `users.json` with its hashes and the datasource files
+  with their PLC credentials travel; `certs/`, `.backups/` and historian
+  databases do not), installs a pushed project with no code-trust prompt —
+  receiving runs code ([custom-widgets.md](custom-widgets.md#security-editor-access-is-code-execution)) —
+  replaces any stopped project (the sender sets `confirmReplace` itself) and
+  starts the project it installed. It reaches no settings, password or token
+  route. A remembered token sits in plaintext (`0600`) on the initiating
+  device, so that device's compromise is this device's project takeover until
+  the pairing is revoked or the password changes; the user guide says so
+  ([projects.md](../../user/projects.md)).
 - **Tokens** expire after 90 days without use: a peer request with an expired
   one is refused and the token pruned. Use is recorded in memory on every
   request and written to `.peer-tokens.json` at most once an hour per token.
@@ -128,7 +140,8 @@ advertises itself and never accepts a peer connection — see
 - **What a peer sends back is bounded.** Every JSON reply is read through a
   4 MB cap and refused above it (an error body is cut to 64 KB); a pull stops
   as soon as the archive passes `max_zip_bytes()` (`NEXTHMI_MAX_PROJECT_ZIP_MB`,
-  the limit a push receiver applies) — at once when `Content-Length` says so —
+  the limit a push receiver applies; an archive of more than 50 000 files is
+  refused as well, `MAX_ZIP_MEMBERS`) — at once when `Content-Length` says so —
   and when the whole download outlasts 11 minutes, and the partial archive is
   deleted either way. mDNS announcements are bounded too: see
   [backend.md](../architecture/backend.md#main-modules).
@@ -221,8 +234,14 @@ resolutions.
   free `<folder>-2`, `<folder>-3`… name.
 - **`replace`** — requires explicit confirmation (`confirmReplace: true`), a
   registered **stopped** destination, and its exact existing target-root
-  folder. The old folder is renamed to a sibling backup before install and
-  restored automatically if the install or manifest write fails.
+  folder. The old folder is renamed to a sibling backup,
+  `<folder>.bak-<transferId>`, before install and restored automatically if
+  the install or manifest write fails. Once a replace commits, all but the
+  three newest backups of that folder, the new one included, are removed
+  (`_prune_replace_backups`): each holds a whole project, so repeated replaces
+  would otherwise fill the disk. Only real directories with that exact name
+  pattern directly in the root count, never one registered as a project, and
+  removal is bound to the directory's handle as staging cleanup is.
 
 In every case the destination folder must be one direct child of the
 manager's configured `defaultProjectsRoot` — no absolute or nested paths.

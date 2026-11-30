@@ -163,4 +163,15 @@ describe('ImportProjectModal', () => {
       undefined,
     );
   });
+
+  it('imports only into a folder directly inside the projects root', async () => {
+    await chooseZip(ZIP);
+
+    fireEvent.change(screen.getByLabelText(/^Project folder/), {
+      target: { value: '../../home/svc/.ssh' },
+    });
+
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+    expect(screen.getByText(/Only a folder name/)).toBeInTheDocument();
+  });
 });

@@ -94,7 +94,7 @@ LAN peer discovery (mDNS) and every peer-transfer surface belong to the manager 
 - `backend/services/write_service.py`
   - shared variable-write path: coerce → static/OPC-UA dispatch → write, with optional verify read-back
   - handles scalars and whole-array values; returns a structured `WriteOutcome` with a reason on failure
-  - single source of truth for authenticated REST writes, `websocket_manager._handle_write_field`, and recipe downloads; it checks `writable`, not who is writing. `write_value` audits nothing: the WebSocket write/toggle and `POST /api/datasources/write` each pass their actor to `audit_write` (the socket's user or `engineer`; the HTTP Basic user), and a recipe download is audited once as `recipe.load` instead
+  - single source of truth for authenticated REST writes, `websocket_manager._handle_write_field`, and recipe downloads; it checks `writable`, not who is writing; the callers refuse an anonymous connection or request first when `users.json` sets `settings.writesRequireSignIn` (`users_manager.writes_require_sign_in`). `write_value` audits nothing: the WebSocket write/toggle and `POST /api/datasources/write` each pass their actor to `audit_write` (the socket's user or `engineer`; the HTTP Basic user), and a recipe download is audited once as `recipe.load` instead
 
 ### OPC-UA write-coercion matrix
 
@@ -280,7 +280,7 @@ nothing about how this build behaves:
 
 | Seam | Core calls it | An `ee` build registers |
 |---|---|---|
-| `core/audit.py` | `emit()` at each attributed operator action — a landed variable write (WebSocket or `POST /api/datasources/write`), a recipe load (WebSocket or REST), an alarm acknowledgement, a login and logout, a user saved or deleted over API v1 — with the actor and where it came from (`actor_source`: `session` for a project user or `guest` on a runtime socket, `device_admin` for `engineer` from the editor, `anonymous` for `guest` on the public REST recipe download, `api` for an API v1 write by a token's name or `admin`, `claimed` for an unchecked name); see [websocket.md](websocket.md) for how the editor is told apart | a listener that records the event (see [Edition Seam](#edition-seam)) |
+| `core/audit.py` | `emit()` at each attributed operator action — a landed variable write (WebSocket or `POST /api/datasources/write`), a recipe load (WebSocket or REST), an alarm acknowledgement, a login and logout, a user saved or deleted over API v1, a project file changed over MCP (`config.change`, `detail.tokenId` naming the token and `detail.agentLabel` the client's own `X-Mcp-Agent` claim) — with the actor and where it came from (`actor_source`: `session` for a project user or `guest` on a runtime socket, `device_admin` for `engineer` from the editor, `anonymous` for `guest` on the public REST recipe download, `api` for an API v1 write by a token's name or `admin`, or an MCP write by its token's name, `claimed` for an unchecked name); see [websocket.md](websocket.md) for how the editor is told apart | a listener that records the event (see [Edition Seam](#edition-seam)) |
 | `core/start_guards.py` | `refusal()` in `Supervisor.start` and `_handle_crash` | a guard that refuses instance starts until the installation is activated by licence |
 
 `start_guards` fails **open**: a guard that raises is logged and skipped, so a
@@ -424,7 +424,7 @@ The backend mounts these static routes in `main.py`:
 - `/external-libraries` -> `<live-project>/external-libraries/`
 - `/assets` -> `<live-project>/assets/`
 
-Every mount but `/builtin-widgets-js` is a `core.security_headers.UserContentFiles`: `nosniff` on every file, and a `sandbox` CSP on `/widgets` and `/assets`, whose files the app never runs as scripts (see [deploy.md](../operations/deploy.md#project-files-served-on-the-origin)).
+Every mount but `/builtin-widgets-js` is a `core.security_headers.UserContentFiles`: `nosniff` on every file, and a `sandbox` CSP on every file the app does not run as a module script — all of `/widgets` and `/assets`, and everything but `.js`/`.mjs` on `/widget-js` and `/external-libraries` (see [deploy.md](../operations/deploy.md#project-files-served-on-the-origin)).
 
 The `/widget-js` route serves compiled `index.js`. Build status is read from `<runtime_home>/.widget-build/.build-status.json` by the widgets listing API. A supervisor-spawned instance gets its own `<runtime_home>/.widget-build/<project-id>/` (and an `instances/<project-id>/` logs folder) through `NEXTHMI_WIDGET_BUILD_DIR` / `NEXTHMI_LOGS_DIR`, so two projects' custom widgets never share a build directory.
 

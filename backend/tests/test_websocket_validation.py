@@ -1138,3 +1138,71 @@ def test_the_instance_marks_only_a_socket_carrying_the_editor_header(tmp_path: P
     )
     assert proc.returncode == 0, f"probe failed:\n{proc.stdout}\n{proc.stderr}"
     assert json.loads(out.read_text(encoding="utf-8")) == {"connections": 2, "editors": 1}
+
+
+# ── writesRequireSignIn ──────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def sign_in_required(monkeypatch):
+    from services import users_manager
+
+    monkeypatch.setattr(users_manager, "writes_require_sign_in_now", lambda: True)
+
+
+_SIGNED_IN = {"username": "anna", "groups": ["operator"], "session": "tok"}
+# What every connection gets without presenting anything: no session token.
+_AUTO_LOGIN = {"username": "operator", "groups": ["operator"]}
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"type": "alarm_ack", "instanceId": "a1", "requestId": "r1"},
+        {"type": "alarm_ack_all", "requestId": "r1"},
+    ],
+)
+def test_an_alarm_ack_needs_a_sign_in_when_the_project_requires_one(sign_in_required, message) -> None:
+    manager, ws, alarms = _ack_manager()
+    manager._client_users["c1"] = {"runtime:t1": _AUTO_LOGIN}
+
+    asyncio.run(manager.handle_message("c1", json.dumps(message)))
+
+    assert alarms.acks == []
+    assert ws.messages == [{"type": "alarm_ack_error", "requestId": "r1", "reason": "sign_in_required"}]
+
+
+def test_a_signed_in_alarm_ack_passes_when_the_project_requires_one(sign_in_required) -> None:
+    manager, _ws, alarms = _ack_manager()
+    manager._client_users["c1"] = {"runtime:t1": _SIGNED_IN}
+
+    asyncio.run(manager.handle_message("c1", json.dumps({"type": "alarm_ack", "instanceId": "a1"})))
+
+    assert alarms.acks == [("a1", "anna", "session")]
+
+
+def test_the_editor_needs_no_project_sign_in(sign_in_required) -> None:
+    manager, _ws, alarms = _ack_manager()
+    manager._editor_clients.add("c1")  # type: ignore[attr-defined]
+
+    asyncio.run(manager.handle_message("c1", json.dumps({"type": "alarm_ack", "instanceId": "a1"})))
+
+    assert alarms.acks == [("a1", "engineer", "device_admin")]
+
+
+@pytest.mark.parametrize("message_type", ["recipe_load", "recipe_save"])
+def test_a_recipe_change_needs_a_sign_in_when_the_project_requires_one(
+    sign_in_required, message_type
+) -> None:
+    manager = WebSocketManager()
+    recipes = _FakeRecipeManager(1)
+    manager.set_recipe_manager(recipes)
+    ws = FakeWebSocket()
+    manager._connections["c1"] = ws  # type: ignore[attr-defined]
+    manager._client_users["c1"] = {"runtime:t1": _AUTO_LOGIN}
+
+    asyncio.run(manager.handle_message("c1", json.dumps(
+        {"type": message_type, "datasetId": "espresso", "scope": "runtime:t1", "requestId": "r1"}
+    )))
+
+    assert ws.messages == [{"type": "recipe_error", "requestId": "r1", "reason": "sign_in_required"}]

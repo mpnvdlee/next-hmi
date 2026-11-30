@@ -28,6 +28,9 @@ export interface UsersSettings {
   autoLoginName: string;
   /** Groups whose members manage users from the runtime; absent = ['admin']. */
   userAdminGroups?: string[];
+  /** The server refuses writes, recipe loads and saves, and alarm acks from a
+   *  screen nobody signed in on; absent = off. */
+  writesRequireSignIn?: boolean;
 }
 
 export interface UsersDocument {

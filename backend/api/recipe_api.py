@@ -69,19 +69,24 @@ def get_recipe_state() -> RecipeStateResponse:
 # ── Download / upload endpoints ───────────────────────────────────────────────
 
 
+# The runtime login token a signed-in screen holds (``user_identity.sessionToken``),
+# sent by the SDK's recipeDownload / recipeUpload.
+SESSION_HEADER = "x-nexthmi-session"
+
+
 async def _caller_username(request: Request, credentials: HTTPBasicCredentials | None) -> str:
-    """Who an upload is attributed to: a project user, or nobody ("").
+    """Who a download or upload is attributed to: a project user, or nobody ("").
 
     This route is on the public runtime allowlist and the instance app has no
-    project-user session — the only verified per-user identity it holds is
-    established by ``login`` over the WebSocket and lives per *connection*
-    (``websocket_manager._client_users``), which a separate REST request cannot
-    be tied back to. Credentials name the caller the way they do on
-    ``POST /api/datasources/write`` — and, as there, credentials that do not
-    authenticate are refused rather than quietly dropped.
+    project-user cookie. A screen signed in over the WebSocket presents its
+    login token in ``X-NextHMI-Session``; an integration sends credentials the
+    way it does on ``POST /api/datasources/write`` — and, as there, credentials
+    that do not authenticate are refused rather than quietly dropped. A token
+    that is no longer valid names nobody.
     """
     if credentials is None:
-        return ""
+        identity = websocket_manager.session_identity(request.headers.get(SESSION_HEADER))
+        return identity["username"] if identity is not None else ""
     authenticated = await users_manager.authenticate(
         credentials.username, credentials.password, request.client.host if request.client else None
     )
@@ -95,26 +100,41 @@ async def _caller_username(request: Request, credentials: HTTPBasicCredentials |
     return identity["username"]
 
 
+def _require_sign_in(username: str) -> None:
+    """Refuse an anonymous change when the project requires a sign-in."""
+    if not username and users_manager.writes_require_sign_in_now():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="sign_in_required",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+
+
 @router.post("/datasets/{dataset_id}/download", response_model=DownloadResult)
 async def download_dataset(
     dataset_id: str,
     request: Request,
     body: DownloadRequest | None = None,
+    credentials: HTTPBasicCredentials | None = Depends(_upload_credentials),
 ) -> DownloadResult:
     """Write a dataset's stored values to their variables (continue on error).
 
-    Audited as ``recipe.load``. The route carries no sign-in, so the actor is
-    ``guest`` — or ``engineer`` when the manager marked the request as coming
-    through the session-gated editor prefix.
+    Audited as ``recipe.load``: ``engineer`` when the manager marked the request
+    as coming through the session-gated editor prefix, else the project user
+    the credentials name, else ``guest`` — which a project with
+    ``writesRequireSignIn`` refuses.
     """
+    if audit.from_editor(request.headers):
+        actor, source = audit.ENGINEER_ACTOR, audit.ACTOR_DEVICE_ADMIN
+    else:
+        username = await _caller_username(request, credentials)
+        _require_sign_in(username)
+        actor, source = (username, audit.ACTOR_SESSION) if username else ("guest", audit.ACTOR_ANONYMOUS)
     verify = body.verify if body is not None else False
     result = await recipe_manager.download(dataset_id, verify=verify)
     if result is None:
         raise RecipeNotFoundError(f"Dataset '{dataset_id}' not found")
-    if audit.from_editor(request.headers):
-        await audit_load(result, audit.ENGINEER_ACTOR, audit.ACTOR_DEVICE_ADMIN)
-    else:
-        await audit_load(result, "guest", audit.ACTOR_ANONYMOUS)
+    await audit_load(result, actor, source)
     return result
 
 
@@ -138,6 +158,7 @@ async def upload_dataset(
         if audit.from_editor(request.headers)
         else await _caller_username(request, credentials)
     )
+    _require_sign_in(username)
     config = await recipe_manager.upload_into(dataset_id, username=username)
     if config is None:
         raise RecipeNotFoundError(f"Dataset '{dataset_id}' not found")

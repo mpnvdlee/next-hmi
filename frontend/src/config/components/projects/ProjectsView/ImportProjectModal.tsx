@@ -2,7 +2,6 @@ import './projectForm.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../ui/Button';
 import ModalShell from '../../ui/ModalShell';
-import DirectoryBrowserModal from './DirectoryBrowserModalLazy';
 import ProjectCodeWarning from './ProjectCodeWarning';
 import {
   describeError,
@@ -20,23 +19,19 @@ interface Props {
   onImported(): void;
 }
 
-function suggestPath(root: string | null, file: File | null): string {
-  if (!root || !file) return '';
-  const base = file.name.replace(/\.nexthmi\.zip$/i, '').replace(/\.zip$/i, '');
-  const slug = slugify(base);
-  if (!slug) return '';
-  return joinPath(root, slug);
+function suggestFolder(file: File | null): string {
+  if (!file) return '';
+  return slugify(file.name.replace(/\.nexthmi\.zip$/i, '').replace(/\.zip$/i, ''));
 }
 
 export default function ImportProjectModal({ defaultRoot, onCancel, onImported }: Props) {
   const importProject = useProjectsStore((s) => s.importProject);
 
   const [file, setFile] = useState<File | null>(null);
-  const [path, setPath] = useState('');
-  const [pathTouched, setPathTouched] = useState(false);
+  const [folder, setFolder] = useState('');
+  const [folderTouched, setFolderTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [browsing, setBrowsing] = useState(false);
   // Set once the server has refused the archive for carrying code.
   const [code, setCode] = useState<ProjectCode | null>(null);
   const [trusted, setTrusted] = useState(false);
@@ -47,16 +42,24 @@ export default function ImportProjectModal({ defaultRoot, onCancel, onImported }
   const [projectId, setProjectId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const suggested = useMemo(() => suggestPath(defaultRoot, file), [defaultRoot, file]);
+  const suggested = useMemo(() => suggestFolder(file), [file]);
   useEffect(() => {
-    if (!pathTouched) setPath(suggested);
-  }, [suggested, pathTouched]);
+    if (!folderTouched) setFolder(suggested);
+  }, [suggested, folderTouched]);
+
+  // An import lands only in a new folder directly inside the projects root:
+  // the archive names its own files, so anywhere else on disk it could plant
+  // them in any empty folder the device's service account can write.
+  const name = folder.trim();
+  // The server refuses the same: a path separator, or a hidden (dot) folder.
+  const badName = /[\\/]/.test(name) || name.startsWith('.');
+  const path = defaultRoot && name && !badName ? joinPath(defaultRoot, name) : '';
 
   const validation = useDestinationPathValidation(path);
 
   const ready =
     !!file &&
-    path.trim().length > 0 &&
+    path.length > 0 &&
     validation?.ok === true &&
     (code === null || trusted) &&
     !submitting;
@@ -69,7 +72,7 @@ export default function ImportProjectModal({ defaultRoot, onCancel, onImported }
     setError(null);
     setSuggestedId(null);
     try {
-      await importProject(file, path.trim(), trusted, id ?? undefined);
+      await importProject(file, path, trusted, id ?? undefined);
       onImported();
     } catch (e) {
       if (e instanceof ProjectCodeUnconfirmedError) setCode(e.projectCode);
@@ -117,44 +120,30 @@ export default function ImportProjectModal({ defaultRoot, onCancel, onImported }
       </label>
 
       <label className="project-form__field">
-        <span className="project-form__label">Destination folder</span>
-        <div className="project-form__row">
-          <input
-            type="text"
-            className="cfg-prop-input cfg-prop-input--tall"
-            value={path}
-            onChange={(e) => {
-              setPath(e.target.value);
-              setPathTouched(true);
-            }}
-            placeholder={defaultRoot ? `${defaultRoot}/…` : '/absolute/path/to/destination'}
-            spellCheck={false}
-            autoCorrect="off"
-          />
-          <Button variant="ghost" disabled={submitting} onClick={() => setBrowsing(true)}>
-            Browse…
-          </Button>
-        </div>
+        <span className="project-form__label">Project folder</span>
+        <input
+          type="text"
+          className="cfg-prop-input cfg-prop-input--tall"
+          value={folder}
+          onChange={(e) => {
+            setFolder(e.target.value);
+            setFolderTouched(true);
+          }}
+          placeholder="folder-name"
+          spellCheck={false}
+          autoCorrect="off"
+        />
         <span className="project-form__hint">
-          Where the imported project will be unpacked. Must be empty or non-existent.
+          A new folder inside {defaultRoot ?? 'the projects root'}, where the project will be
+          unpacked.
         </span>
       </label>
 
-      {browsing && (
-        <DirectoryBrowserModal
-          initialPath={path || defaultRoot}
-          onCancel={() => setBrowsing(false)}
-          onSelect={(picked) => {
-            const base = file
-              ? slugify(file.name.replace(/\.nexthmi\.zip$/i, '').replace(/\.zip$/i, ''))
-              : '';
-            setPath(base ? joinPath(picked, base) : picked);
-            setPathTouched(true);
-            setBrowsing(false);
-          }}
-        />
+      {badName && (
+        <p className="project-form__status project-form__status--error">
+          Only a folder name: no / or \, and not starting with a dot.
+        </p>
       )}
-
       {validation && (
         <p
           className={'project-form__status' + (validation.ok ? '' : ' project-form__status--error')}

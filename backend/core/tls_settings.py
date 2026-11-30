@@ -223,6 +223,34 @@ def _san_entries() -> tuple[list[str], list[str]]:
     return sorted(names), sorted(addresses)
 
 
+def _own_subtrees(names: list[str], addresses: list[str]) -> list[Any]:
+    """The name-constraint subtrees for exactly *names* and *addresses*."""
+    from cryptography import x509
+
+    subtrees: list[Any] = [x509.DNSName(name) for name in names]
+    for address in addresses:
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            continue
+        subtrees.append(x509.IPAddress(ipaddress.ip_network(f"{ip}/{ip.max_prefixlen}")))
+    return subtrees
+
+
+def _foreign_subdomains(names: list[str]) -> list[Any] | None:
+    """Exclude the subdomains of each single-label name.
+
+    A DNS constraint permits a name and every name below it, and a host named
+    ``app`` or ``shop`` is also a top-level domain: its permitted subtree would
+    cover all of ``*.app``. A leading dot excludes the subdomains alone, so the
+    name itself stays permitted. ``localhost`` is single-label too.
+    """
+    from cryptography import x509
+
+    excluded = [x509.DNSName(f".{name}") for name in names if "." not in name]
+    return excluded or None
+
+
 def generate_self_signed(home: Path | None = None) -> dict[str, Any]:
     """Write a fresh self-signed certificate pair, replacing any existing one."""
     from cryptography import x509
@@ -256,7 +284,36 @@ def generate_self_signed(home: Path | None = None) -> dict[str, Any]:
         .not_valid_before(now - datetime.timedelta(minutes=5))
         .not_valid_after(now + datetime.timedelta(days=_VALIDITY_DAYS))
         .add_extension(x509.SubjectAlternativeName(alt), critical=False)
-        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        # A CA so a panel can install it as a trusted root; operators are told
+        # to trust it on every machine. Anyone who copies the key could then
+        # mint a certificate for any site those machines visit, so it may only
+        # ever vouch for its own names and addresses, directly.
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        # Spelled out because strict verifiers refuse a CA with a path length
+        # that does not declare keyCertSign: the first two serve TLS, the
+        # third signs.
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=True,
+                key_encipherment=True,
+                key_cert_sign=True,
+                content_commitment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                crl_sign=False,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
+        .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+        .add_extension(
+            x509.NameConstraints(
+                permitted_subtrees=_own_subtrees(names, addresses),
+                excluded_subtrees=_foreign_subdomains(names),
+            ),
+            critical=True,
+        )
         .sign(key, hashes.SHA256())
     )
 
