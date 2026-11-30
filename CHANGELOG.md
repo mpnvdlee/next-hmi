@@ -13,6 +13,11 @@ heading.
 
 ### Changed
 
+- **The terminal shows NEXT HMI is starting straight away.** The banner now
+  prints before the app loads, followed by a `Starting NEXT HMI...` spinner
+  that reads `done` once the port accepts connections. A cold first start no
+  longer leaves the terminal blank for seconds.
+
 - **A fresh install starts with an empty project list.** The first launch no
   longer creates and starts a `Default-Project`; click **+ New project** to
   create one. Existing installations keep their projects.
