@@ -1147,9 +1147,7 @@ def test_the_instance_marks_only_a_socket_carrying_the_editor_header(tmp_path: P
 def sign_in_required(monkeypatch):
     from services import users_manager
 
-    doc = {"settings": {"autoLoginName": "guest", "writesRequireSignIn": True}, "groups": [], "users": []}
-    monkeypatch.setattr(users_manager, "load", lambda: doc)
-    return doc
+    monkeypatch.setattr(users_manager, "writes_require_sign_in_now", lambda: True)
 
 
 _SIGNED_IN = {"username": "anna", "groups": ["operator"], "session": "tok"}

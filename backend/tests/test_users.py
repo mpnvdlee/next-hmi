@@ -1397,3 +1397,24 @@ def test_editor_user_writes_refresh_held_identities(api_client, monkeypatch):
     assert calls == []  # a refused write changed nothing
     assert api_client.put("/api/users/settings", json={"autoLoginName": "guest"}).status_code == 200
     assert calls == ["refresh"]
+
+
+def test_the_sign_in_flag_follows_a_save_without_rereading_every_call(tmp_path, monkeypatch):
+    from services import users_manager
+
+    path = tmp_path / "users.json"
+    monkeypatch.setattr(users_manager, "users_path", lambda: path)
+    monkeypatch.setattr(users_manager, "_sign_in_flag", None)
+    doc = {"settings": {"autoLoginName": "guest"}, "groups": [], "users": []}
+    path.write_text(json.dumps(doc))
+    reads: list[int] = []
+    real_load = users_manager.load
+    monkeypatch.setattr(users_manager, "load", lambda: reads.append(1) or real_load())
+
+    assert users_manager.writes_require_sign_in_now() is False
+    assert users_manager.writes_require_sign_in_now() is False
+    assert len(reads) == 1
+
+    doc["settings"]["writesRequireSignIn"] = True
+    path.write_text(json.dumps(doc))
+    assert users_manager.writes_require_sign_in_now() is True

@@ -215,8 +215,7 @@ def test_rest_upload_rejects_invalid_credentials(recipe_client, monkeypatch):
 
 @pytest.fixture()
 def sign_in_required(monkeypatch):
-    doc = {"settings": {"autoLoginName": "guest", "writesRequireSignIn": True}, "groups": [], "users": []}
-    monkeypatch.setattr(recipe_api_module.users_manager, "load", lambda: doc)
+    monkeypatch.setattr(recipe_api_module.users_manager, "writes_require_sign_in_now", lambda: True)
 
 
 @pytest.mark.parametrize("route", ["download", "upload"])

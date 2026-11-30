@@ -1257,13 +1257,36 @@ def _remove_bound_tree(path: Path) -> None:
         binding.close()
 
 
+def _backups_awaiting_recovery() -> set[Path]:
+    """Backups a transfer still in flight, or awaiting an administrator's
+    recovery after a failed rollback, may need: the only copy of the project
+    it replaced. Raises ``ConflictError`` when a journal cannot be read."""
+    needed: set[Path] = set()
+    journals = (_load_receipts()["receipts"], _load_pull_journal()["pulls"])
+    for entries in journals:
+        for entry in entries.values():
+            if not isinstance(entry, dict) or entry.get("status") not in ("active", "recovery_required"):
+                continue
+            raw = entry.get("backupPath")
+            if isinstance(raw, str) and raw:
+                needed.add(Path(raw).absolute())
+    return needed
+
+
 def _prune_replace_backups(root: Path, folder: str, keep: Path, registered: set[Path]) -> None:
     """Remove all but the newest ``_BACKUPS_KEPT`` replace backups of *folder*.
 
     Only real directories named ``<folder>.bak-<transferId>`` directly in
-    *root* count; *keep*, the backup just made, and any folder registered as a
-    project always stay. Best-effort: a backup that cannot go is logged.
+    *root* count; *keep*, the backup just made, any folder registered as a
+    project, and any backup a journal entry still needs always stay, and with
+    a journal unreadable nothing is pruned. Best-effort: a backup that cannot
+    go is logged.
     """
+    try:
+        needed = _backups_awaiting_recovery()
+    except ConflictError:
+        logger.warning("peer transfer: transfer journal unreadable; old backups kept")
+        return
     prefix = f"{folder}.bak-"
     found: list[tuple[int, Path]] = []
     for child in root.iterdir():
@@ -1273,7 +1296,12 @@ def _prune_replace_backups(root: Path, folder: str, keep: Path, registered: set[
             info = child.lstat()
         except OSError:
             continue
-        if stat.S_ISDIR(info.st_mode) and child != keep and child.absolute() not in registered:
+        if (
+            stat.S_ISDIR(info.st_mode)
+            and child != keep
+            and child.absolute() not in registered
+            and child.absolute() not in needed
+        ):
             # A rename updates the inode's change time, so this orders by when
             # each became a backup.
             found.append((info.st_ctime_ns, child))

@@ -102,7 +102,7 @@ async def _caller_username(request: Request, credentials: HTTPBasicCredentials |
 
 def _require_sign_in(username: str) -> None:
     """Refuse an anonymous change when the project requires a sign-in."""
-    if not username and users_manager.writes_require_sign_in(users_manager.load()):
+    if not username and users_manager.writes_require_sign_in_now():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="sign_in_required",

@@ -617,6 +617,7 @@ export interface AnchorRect {
 export type ActionResultReason =
   | 'invalid_credentials'
   | 'rate_limited'
+  | 'sign_in_required'
   | 'bad_request'
   | 'bad_path'
   | 'bad_field'

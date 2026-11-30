@@ -268,3 +268,32 @@ def test_a_header_value_httpx_cannot_encode_is_reported_in_the_body(proxy_client
     payload = resp.json()
     assert payload["ok"] is False
     assert payload["status"] == 0
+
+
+@pytest.fixture()
+def sign_in_required(monkeypatch):
+    from services import users_manager
+    from services.websocket_manager import websocket_manager
+
+    monkeypatch.setattr(users_manager, "writes_require_sign_in_now", lambda: True)
+    monkeypatch.setattr(
+        websocket_manager,
+        "session_identity",
+        lambda token: {"username": "anna", "groups": ["operator"]} if token == "tok" else None,
+    )
+
+
+def test_a_post_needs_a_sign_in_when_the_project_requires_one(proxy_client, monkeypatch, sign_in_required):
+    """A POST changes whatever the listed server lets it change."""
+    sent: list[str] = []
+    _stub_transport(monkeypatch, lambda r: sent.append(r.method) or httpx.Response(200, json={}))
+    post = {"url": "https://api.example.com/x", "method": "POST", "body": "{}"}
+
+    refused = proxy_client.post("/api/http-request", json=post)
+    allowed = proxy_client.post("/api/http-request", json=post, headers={"X-NextHMI-Session": "tok"})
+    reading = proxy_client.post("/api/http-request", json={"url": "https://api.example.com/x"})
+
+    assert refused.json()["error"] == "sign_in_required"
+    assert allowed.json()["ok"] is True
+    assert reading.json()["ok"] is True
+    assert sent == ["POST", "GET"]

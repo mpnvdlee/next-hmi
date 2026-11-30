@@ -14,6 +14,14 @@ export function loadSessionToken(): string | undefined {
 }
 
 /** Store the token a `user_identity` carried, or forget it when it carried none. */
+/** Names the operator signed in on this screen to a REST route, so a project
+ *  that requires a sign-in to change anything (`writesRequireSignIn`) accepts
+ *  the call. */
+export function sessionHeaders(): Record<string, string> | undefined {
+  const token = loadSessionToken();
+  return token ? { 'X-NextHMI-Session': token } : undefined;
+}
+
 export function saveSessionToken(token: string | undefined): void {
   try {
     if (token) sessionStorage.setItem(KEY, token);

@@ -8,7 +8,7 @@
 import { useMemo } from 'react';
 import { useRecipeStore } from '../store/recipeStore';
 import { apiJson } from '@shared/utils/api';
-import { loadSessionToken } from '../utils/runtimeSession';
+import { sessionHeaders } from '../utils/runtimeSession';
 import type { RecipeConfig, RecipeState, DownloadResult } from '@shared/types/recipe';
 
 /** Reactive recipe config (dataset types with parameters + saved datasets). */
@@ -20,13 +20,6 @@ export function useRecipeConfig(): RecipeConfig {
 export function useRecipeState(): RecipeState {
   const loaded = useRecipeStore((s) => s.loaded);
   return useMemo(() => ({ loaded }), [loaded]);
-}
-
-/** Names the operator signed in on this screen, so a project that requires a
- *  sign-in to change anything (`writesRequireSignIn`) accepts the call. */
-function sessionHeaders(): Record<string, string> | undefined {
-  const token = loadSessionToken();
-  return token ? { 'X-NextHMI-Session': token } : undefined;
 }
 
 /** Download (write) a saved dataset's values to their variables. */

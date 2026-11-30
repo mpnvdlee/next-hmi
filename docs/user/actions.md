@@ -107,7 +107,9 @@ Inside those handlers the **`$result`** source reads fields of what came back. W
 
 `onSettled` sees the union of both. The `reason` vocabulary is fixed, so you can branch on it with `$compare`:
 
-`invalid_credentials` · `rate_limited` · `bad_request` · `bad_path` · `bad_field` · `invalid_value` · `opcua_unreachable` · `write_failed` · `array_index_out_of_bounds` · `array_state_unavailable` · `value_unavailable` · `read_only` · `disabled` · `forbidden` · `locked` · `invalid` · `not_found` · `wrong_password` · `unavailable` · `timeout` · `disconnected`
+`invalid_credentials` · `rate_limited` · `sign_in_required` · `bad_request` · `bad_path` · `bad_field` · `invalid_value` · `opcua_unreachable` · `write_failed` · `array_index_out_of_bounds` · `array_state_unavailable` · `value_unavailable` · `read_only` · `disabled` · `forbidden` · `locked` · `invalid` · `not_found` · `wrong_password` · `unavailable` · `timeout` · `disconnected`
+
+`sign_in_required` answers a write, a switch or a recipe load or save when the project turns on **Require sign-in** and nobody is signed in on the screen (see [What the server enforces](users.md#what-the-server-enforces)). `rate_limited` also answers any of them sent faster than a screen ever needs (over 100 a second).
 
 A worked pattern — a Start button that confirms, writes, and tells the operator either way:
 

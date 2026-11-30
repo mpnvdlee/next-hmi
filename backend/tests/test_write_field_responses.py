@@ -416,8 +416,7 @@ def test_a_write_with_a_malformed_scope_is_still_audited_as_guest(scope: Any) ->
 def sign_in_required(monkeypatch):
     from services import users_manager
 
-    doc = {"settings": {"autoLoginName": "guest", "writesRequireSignIn": True}, "groups": [], "users": []}
-    monkeypatch.setattr(users_manager, "load", lambda: doc)
+    monkeypatch.setattr(users_manager, "writes_require_sign_in_now", lambda: True)
 
 
 @pytest.mark.parametrize("message_type", ["write_field", "toggle_field"])

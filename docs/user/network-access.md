@@ -51,7 +51,7 @@ Everything under `/runtime/<project>/`, while that project runs:
 project turns on **Require sign-in** (see
 [What the server enforces](users.md#what-the-server-enforces)): then the
 variables, the recipes and the alarm acknowledgements in the table above need a
-signed-in user, and only the reading stays open. There is no per-variable list
+signed-in user, and so does an HTTP source's `POST`; only the reading stays open. There is no per-variable list
 of who may write. To stop someone changing a value, block
 or hide the button that writes it for their group (see
 [Gate what a group can see and do](users.md#gate-what-a-group-can-see-and-do)),

@@ -347,6 +347,29 @@ def admin_groups(doc: dict[str, Any]) -> list[str]:
     return list(groups) if isinstance(groups, list) else list(DEFAULT_ADMIN_GROUPS)
 
 
+_sign_in_flag: tuple[tuple[str, int, int, int], bool] | None = None
+
+
+def writes_require_sign_in_now() -> bool:
+    """``writes_require_sign_in`` of the stored document, without reading it
+    on every call.
+
+    Every runtime write asks; a slider drag asks tens of times a second. The
+    answer is kept until the file's identity, size or modification time moves,
+    so a ``stat`` is all most calls cost, and every save is seen at once.
+    """
+    global _sign_in_flag
+    path = users_path()
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        return writes_require_sign_in(_default_copy())
+    key = (str(path), info.st_ino, info.st_size, info.st_mtime_ns)
+    if _sign_in_flag is None or _sign_in_flag[0] != key:
+        _sign_in_flag = (key, writes_require_sign_in(load()))
+    return _sign_in_flag[1]
+
+
 def writes_require_sign_in(doc: dict[str, Any]) -> bool:
     """Whether the runtime refuses changes from a connection nobody signed in on.
 

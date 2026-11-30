@@ -183,6 +183,10 @@ class WebSocketManager:
         self._editor_clients: set[str] = set()
         # Runtime connections whose tab named its panel (``?panel=``): client_id -> name.
         self._client_panels: dict[str, str] = {}
+        # Login tokens a panel sign-in issued. Whoever claims a panel name holds
+        # them, so one must never carry a user admin: refresh_identities ends
+        # it when its user is made one later.
+        self._panel_sessions: set[str] = set()
         # Per-client connection timestamps: client_id -> ISO string
         self._client_connected_at: dict[str, str] = {}
         # Runtime connections' client addresses, for the per-address cap.
@@ -666,12 +670,33 @@ class WebSocketManager:
         self._message_budget[client_id] = (tokens - 1, now)
         return True
 
+    async def _refuse_over_rate(self, client_id: str, raw: str) -> None:
+        """Answer a dropped message that awaits a result with ``rate_limited``,
+        so its action fails at once instead of waiting out the client's timeout."""
+        try:
+            msg = json.loads(raw)
+        except json.JSONDecodeError:
+            return
+        if not isinstance(msg, dict) or not isinstance(request_id := msg.get("requestId"), str):
+            return
+        msg_type = msg.get("type")
+        if msg_type in ("write_field", "toggle_field"):
+            await self._send_write_result(
+                client_id, request_id, str(msg.get("datasource", "")), str(msg.get("path", "")),
+                REASON_RATE_LIMITED,
+            )
+        elif msg_type in ("recipe_load", "recipe_save"):
+            await self._send_result(client_id, "recipe", request_id, None, REASON_RATE_LIMITED)
+        elif msg_type in ("alarm_ack", "alarm_ack_all"):
+            await self._send_ack_result(client_id, request_id, REASON_RATE_LIMITED)
+
     async def handle_message(self, client_id: str, raw: str) -> None:
         if len(raw.encode("utf-8")) > _MAX_WS_MESSAGE_BYTES:
             logger.warning("WS message too large from %s", client_id[:8])
             return
         if not self._within_message_budget(client_id):
             logger.debug("WS message from %s dropped: over its rate", client_id[:8])
+            await self._refuse_over_rate(client_id, raw)
             return
 
         try:
@@ -1190,11 +1215,11 @@ class WebSocketManager:
             return False
         from services import users_manager
         try:
-            doc = users_manager.load()
+            required = users_manager.writes_require_sign_in_now()
         except NoLiveProjectError:
             # Only before a project is bound, when there is nothing to change.
             return False
-        if not users_manager.writes_require_sign_in(doc):
+        if not required:
             return False
         return not (isinstance(identity, dict) and identity.get("session"))
 
@@ -1555,6 +1580,8 @@ class WebSocketManager:
         pairs = self._panel_scopes(panel)
         replaced = {t for c, s in pairs if (t := self._held_token(c, s))}
         signed_in = {**identity, "session": self._start_session(_user(doc, identity["username"]) or identity)}
+        self._panel_sessions = {t for t in self._panel_sessions if t in self._sessions}
+        self._panel_sessions.add(signed_in["session"])
         for client_id, scope in pairs:
             await self._set_in_place(client_id, scope, signed_in, doc)
         await self._reset_sessions(replaced, _auto_login_identity(doc), doc)
@@ -1596,6 +1623,10 @@ class WebSocketManager:
             for token, (username, _expires, mark) in self._sessions.items()
             if username not in users
             or (_credential_mark(users[username]) != mark and token != keep_session)
+            or (
+                token in self._panel_sessions
+                and users_manager.is_user_admin(doc, _groups(users[username]))
+            )
         }
         if keep_session in self._sessions and keep_session not in stale:
             username, expires, _mark = self._sessions[keep_session]

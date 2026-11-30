@@ -330,6 +330,28 @@ def test_messages_past_a_socket_s_rate_are_dropped(monkeypatch) -> None:
     assert handled == ["a", "a", "a", "b"]
 
 
+def test_a_dropped_message_awaiting_a_result_is_answered_rate_limited(monkeypatch) -> None:
+    """Otherwise its action waits out the client's 10 s timeout."""
+    monkeypatch.setattr(websocket_manager_module, "_MESSAGE_BURST", 1.0)
+    monkeypatch.setattr(websocket_manager_module, "_MESSAGE_RATE_PER_S", 0.0)
+    manager = WebSocketManager()
+    ws = FakeWebSocket()
+    manager._connections["a"] = ws  # type: ignore[assignment]
+    write = {"type": "write_field", "datasource": "DS", "path": "P", "value": 1, "requestId": "r1"}
+
+    async def _run() -> None:
+        await manager.handle_message("a", json.dumps({"type": "logout"}))  # spends the budget
+        await manager.handle_message("a", json.dumps(write))
+        await manager.handle_message("a", json.dumps({"type": "alarm_ack_all", "requestId": "r2"}))
+
+    asyncio.run(_run())
+
+    assert ws.messages == [
+        {"type": "write_error", "requestId": "r1", "datasource": "DS", "path": "P", "reason": "rate_limited"},
+        {"type": "alarm_ack_error", "requestId": "r2", "reason": "rate_limited"},
+    ]
+
+
 @pytest.mark.parametrize("frame", ["1", "[]", '"text"', "null"])
 def test_a_frame_that_is_not_an_object_is_ignored(frame: str) -> None:
     manager = WebSocketManager()
