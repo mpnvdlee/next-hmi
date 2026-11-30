@@ -95,6 +95,39 @@ class FrameAncestorsMiddleware:
         await self._app(scope, receive, send_with_policy)
 
 
+# An hour, renewed by every response: a panel in use keeps refusing a
+# downgrade to plain HTTP, while turning HTTPS off in Settings, or a
+# regenerated certificate a browser has not trusted yet, strands a browser
+# that saw it for an hour at most rather than the web's customary year.
+_HSTS = (b"strict-transport-security", b"max-age=3600")
+
+
+class StrictTransportMiddleware:
+    """Send ``Strict-Transport-Security`` on every response served over HTTPS.
+
+    The scheme is uvicorn's, so behind a terminating proxy it follows a trusted
+    ``X-Forwarded-Proto``. Nothing is sent over plain HTTP, where browsers
+    ignore the header anyway.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope.get("scheme") != "https":
+            await self._app(scope, receive, send)
+            return
+
+        async def send_with_hsts(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = message.setdefault("headers", [])
+                if not any(name.lower() == _HSTS[0] for name, _ in headers):
+                    headers.append(_HSTS)
+            await send(message)
+
+        await self._app(scope, receive, send_with_hsts)
+
+
 class UserContentFiles(StaticFiles):
     """``StaticFiles`` for project content: ``nosniff``, and ``sandbox`` unless it is code.
 

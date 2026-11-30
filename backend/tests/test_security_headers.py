@@ -484,3 +484,33 @@ def test_a_module_script_is_served_as_javascript_without_a_sandbox(
     assert seen["type"] == "text/javascript; charset=utf-8"
     assert seen["nosniff"] == ["nosniff"]
     assert seen["csp"] == []
+
+
+def _hsts_app():
+    from core.security_headers import StrictTransportMiddleware
+    from fastapi import FastAPI
+
+    app = FastAPI()
+
+    @app.get("/x")
+    def x() -> dict:
+        return {}
+
+    app.add_middleware(StrictTransportMiddleware)
+    return app
+
+
+def test_https_responses_tell_the_browser_to_stay_on_https() -> None:
+    from fastapi.testclient import TestClient
+
+    response = TestClient(_hsts_app(), base_url="https://hmi.local").get("/x")
+
+    assert response.headers.get_list("strict-transport-security") == ["max-age=3600"]
+
+
+def test_plain_http_responses_carry_no_hsts() -> None:
+    from fastapi.testclient import TestClient
+
+    response = TestClient(_hsts_app(), base_url="http://hmi.local").get("/x")
+
+    assert "strict-transport-security" not in response.headers

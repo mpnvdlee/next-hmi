@@ -77,6 +77,21 @@ inline globals script injected by the backend (`services/frontend_serve.py`),
 which would need a per-response nonce, and external libraries loaded from a CDN
 and the WebFrame widget's URLs would each need their sources listed.
 
+### HTTPS: HSTS and the generated certificate
+
+Over HTTPS — the scheme uvicorn sees, after a trusted proxy's
+`X-Forwarded-Proto` — every manager response carries
+`Strict-Transport-Security: max-age=3600` (`core/security_headers.py`). An
+hour, renewed by each response, keeps a panel in use from being downgraded to
+plain HTTP while bounding how long a browser stays locked out after HTTPS is
+turned off or the certificate is regenerated.
+
+The generated certificate (`core/tls_settings.py`) is a CA so a panel can trust
+it as a root, with `pathLen:0`, an explicit KeyUsage and a critical
+NameConstraints extension permitting only its own SAN names and addresses: a
+copy of its key cannot mint a certificate a trusting machine would accept for
+any other site.
+
 ### Project files served on the origin
 
 The project's `assets/`, `custom-widgets/` and `external-libraries/` folders and
