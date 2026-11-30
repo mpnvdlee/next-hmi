@@ -6,9 +6,15 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import ConfirmModal from '@config/components/ui/ConfirmModal';
+import {
+  ContextMenu,
+  ContextMenuItem,
+  ContextMenuSeparator,
+} from '@config/components/ui/ContextMenu';
 import ModalShell, { ModalCloseButton } from '@config/components/ui/ModalShell';
 import {
   layoutBounds,
@@ -81,6 +87,23 @@ type Drag =
   | { type: 'resize'; id: string; w0: number; h0: number; p0: Pt; moved: boolean };
 
 const MAX_HISTORY = 100;
+
+const SHORTCUTS: [string, string][] = [
+  ['Select / draw pipe', 'V  P'],
+  ['Pan', 'Space + drag'],
+  ['Undo / redo', 'Ctrl Z  Ctrl Y'],
+  ['Duplicate', 'Ctrl D'],
+  ['Copy / paste', 'Ctrl C  Ctrl V'],
+  ['Rotate / flip', 'Shift R  Shift F'],
+  ['Lock', 'L'],
+  ['Order', '[  ]'],
+  ['Select all', 'Ctrl A'],
+  ['Nudge', 'Arrows'],
+  ['Delete', 'Del'],
+  ['Zoom / fit', 'Wheel  F'],
+  ['More actions', 'Right-click'],
+  ['This list', '?'],
+];
 const hasPorts = (e: FlowEl) => portList(e).length > 0;
 const same = (a: FlowLayout, b: FlowLayout) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
@@ -104,7 +127,8 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
   const [band, setBand] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [temp, setTemp] = useState<string | null>(null);
   const [ghost, setGhost] = useState<{ x: number; y: number; html: string } | null>(null);
-  const [cursor, setCursor] = useState<Pt | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [menu, setMenu] = useState<{ x: number; y: number; kind: 'more' | 'canvas' } | null>(null);
   const [spaceDown, setSpaceDown] = useState(false);
   const [jsonOpen, setJsonOpen] = useState(false);
   const [jsonText, setJsonText] = useState('');
@@ -392,7 +416,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
 
   const onPointerMove = (ev: ReactPointerEvent<SVGSVGElement>) => {
     const [wx, wy] = world(ev.clientX, ev.clientY);
-    setCursor([wx, wy]);
     const g = drag.current;
     if (!g) return;
     const k = viewRef.current.k;
@@ -491,6 +514,29 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     } else if (g.type === 'band') setBand(null);
   };
 
+  /* ---------- menus ---------- */
+
+  const menuAction = (fn: () => void) => () => {
+    setMenu(null);
+    fn();
+  };
+
+  /** Right-click: select what is under the pointer, then offer its actions. */
+  const onContextMenu = (ev: ReactMouseEvent<SVGSVGElement>) => {
+    ev.preventDefault();
+    const t = ev.target as Element;
+    const eg = t.closest('[data-eid]');
+    const pg = t.closest('[data-pid]');
+    if (eg) {
+      const id = eg.getAttribute('data-eid')!;
+      if (!sel.includes(id)) select([id]);
+    } else if (pg) {
+      setSelPipe(pg.getAttribute('data-pid'));
+      setSel([]);
+    } else select([]);
+    setMenu({ x: ev.clientX, y: ev.clientY, kind: 'canvas' });
+  };
+
   /* ---------- keyboard ---------- */
 
   const keyHandler = useRef<(ev: KeyboardEvent) => void>(() => {});
@@ -502,7 +548,9 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     if (other && !other.classList.contains('pf-ed-modal')) return;
     const typing = !!tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
     if (ev.key === 'Escape') {
-      if (jsonOpen) setJsonOpen(false);
+      if (menu) setMenu(null);
+      else if (helpOpen) setHelpOpen(false);
+      else if (jsonOpen) setJsonOpen(false);
       else if (drag.current?.type === 'pipe') {
         drag.current = null;
         setTemp(null);
@@ -536,6 +584,7 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     else if (k === 'l') run('lock');
     else if (ev.key === ']') run('front');
     else if (ev.key === '[') run('back');
+    else if (ev.key === '?') setHelpOpen((o) => !o);
     else if (k === 'v') setTool('select');
     else if (k === 'p') setTool('pipe');
     else if (k === 'h') setTool('pan');
@@ -665,6 +714,39 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     <ModalShell onClose={requestClose} dialogClassName="pf-ed-modal" closeOnEscape={false}>
       <div className="cfg-modal-header">
         <span className="cfg-modal-header__title">Edit process layout</span>
+        <div className="pf-ed-header-actions">
+          <button
+            type="button"
+            className="pf-ed-icon-btn"
+            title="More"
+            aria-label="More"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setMenu({ x: r.left, y: r.bottom + 4, kind: 'more' });
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="cfg-btn cfg-btn--ghost cfg-btn--sm"
+            onClick={requestClose}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="cfg-btn cfg-btn--primary cfg-btn--sm"
+            onClick={() => {
+              onSave(docRef.current);
+              onClose();
+            }}
+          >
+            Save
+          </button>
+        </div>
         <ModalCloseButton onClose={requestClose} />
       </div>
       <div className="pf-ed-toolbar">
@@ -673,7 +755,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
             [
               ['select', 'Select (V)', 'M5 3l14 8-6 2-2 6z'],
               ['pipe', 'Draw pipe (P)', 'M4 18h8V6h8'],
-              ['pan', 'Pan (H or hold Space)', 'M5 12h14M12 5v14M8 8l-3 4 3 4M16 8l3 4-3 4'],
             ] as [Tool, string, string][]
           ).map(([t, title, d]) => (
             <button
@@ -742,9 +823,28 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
           </button>
         </div>
         <span className="pf-ed-spacer" />
-        <button type="button" className="cfg-btn cfg-btn--sm" onClick={openJson}>
-          JSON
+        <button
+          type="button"
+          className={`pf-ed-icon-btn${helpOpen ? ' is-on' : ''}`}
+          title="Keyboard shortcuts (?)"
+          aria-label="Keyboard shortcuts"
+          aria-expanded={helpOpen}
+          onClick={() => setHelpOpen((o) => !o)}
+        >
+          ?
         </button>
+        {helpOpen && (
+          <div className="pf-ed-help" role="dialog" aria-label="Keyboard shortcuts">
+            <ul className="pf-ed-keys">
+              {SHORTCUTS.map(([what, keys]) => (
+                <li key={what}>
+                  {what}
+                  <kbd>{keys}</kbd>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="pf-ed-body">
@@ -760,7 +860,7 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            onPointerLeave={() => setCursor(null)}
+            onContextMenu={onContextMenu}
           >
             <defs>
               <pattern
@@ -782,6 +882,23 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
               <g dangerouslySetInnerHTML={{ __html: scene.pipes }} />
               <g dangerouslySetInnerHTML={{ __html: scene.els }} />
               <g>
+                {doc.els
+                  .filter((e) => e.vars && Object.keys(e.vars).length > 0)
+                  .map((e) => {
+                    const bx = e.x + e.w;
+                    const by = e.y - (e.type === 'mixer' ? 18 : 0);
+                    return (
+                      <g
+                        key={`b-${e.id}`}
+                        className="pf-ed-badge"
+                        transform={`translate(${bx} ${by})`}
+                      >
+                        <title>Bound to live data</title>
+                        <circle r={7} />
+                        <path d="M-3.5,0 H3.5 M-2.5,-2.5 A2.5,2.5 0 0 0 -2.5,2.5 M2.5,-2.5 A2.5,2.5 0 0 1 2.5,2.5" />
+                      </g>
+                    );
+                  })}
                 {sel.map((id) => {
                   const e = byId(id);
                   if (!e) return null;
@@ -837,9 +954,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
               </g>
             </g>
           </svg>
-          <div className="pf-ed-title">
-            {doc.els.length} parts, {doc.pipes.length} pipes
-          </div>
           {doc.els.length === 0 && (
             <div className="pf-ed-empty">
               <p>Drag parts in from the left, or start from a sample.</p>
@@ -848,30 +962,11 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
               </button>
             </div>
           )}
-          <div className="pf-ed-status">
-            {cursor ? `x ${Math.round(cursor[0])}  y ${Math.round(cursor[1])}` : ''}
-          </div>
         </div>
 
         <aside className="pf-ed-right">
           <Inspector doc={doc} sel={sel} selPipe={selPipe} actions={actions} />
         </aside>
-      </div>
-
-      <div className="pf-ed-footer">
-        <button type="button" className="cfg-btn cfg-btn--ghost cfg-btn--sm" onClick={requestClose}>
-          Cancel
-        </button>
-        <button
-          type="button"
-          className="cfg-btn cfg-btn--primary cfg-btn--sm"
-          onClick={() => {
-            onSave(docRef.current);
-            onClose();
-          }}
-        >
-          Save
-        </button>
       </div>
 
       {jsonOpen && (
@@ -915,6 +1010,70 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
           }
           dangerouslySetInnerHTML={{ __html: ghost.html }}
         />
+      )}
+      {menu && (
+        <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)}>
+          {menu.kind === 'more' ? (
+            <>
+              <ContextMenuItem onClick={menuAction(openJson)}>Layout JSON…</ContextMenuItem>
+              <ContextMenuItem onClick={menuAction(loadSample)}>Load sample layout</ContextMenuItem>
+              <ContextMenuItem onClick={menuAction(() => setHelpOpen(true))}>
+                Keyboard shortcuts
+              </ContextMenuItem>
+            </>
+          ) : selPipe ? (
+            <>
+              <ContextMenuItem
+                onClick={menuAction(() =>
+                  actions.patchPipe(selPipe, { reverse: !pipeSel?.reverse }),
+                )}
+              >
+                Reverse direction
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem danger onClick={menuAction(() => run('del'))}>
+                Delete
+              </ContextMenuItem>
+            </>
+          ) : sel.length ? (
+            <>
+              {sel.some((id) => byId(id)?.type === 'sym') && (
+                <>
+                  <ContextMenuItem onClick={menuAction(() => run('rotate'))}>
+                    Rotate
+                  </ContextMenuItem>
+                  <ContextMenuItem onClick={menuAction(() => run('flip'))}>Flip</ContextMenuItem>
+                </>
+              )}
+              <ContextMenuItem onClick={menuAction(() => run('front'))}>
+                Bring to front
+              </ContextMenuItem>
+              <ContextMenuItem onClick={menuAction(() => run('back'))}>
+                Send to back
+              </ContextMenuItem>
+              <ContextMenuItem onClick={menuAction(() => run('lock'))}>
+                {sel.every((id) => byId(id)?.locked) ? 'Unlock' : 'Lock'}
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem onClick={menuAction(() => run('dup'))}>Duplicate</ContextMenuItem>
+              <ContextMenuItem onClick={menuAction(() => run('copy'))}>Copy</ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem danger onClick={menuAction(() => run('del'))}>
+                Delete
+              </ContextMenuItem>
+            </>
+          ) : (
+            <>
+              <ContextMenuItem onClick={menuAction(() => pasteClip())}>Paste</ContextMenuItem>
+              <ContextMenuItem
+                onClick={menuAction(() => select(docRef.current.els.map((e) => e.id)))}
+              >
+                Select all
+              </ContextMenuItem>
+              <ContextMenuItem onClick={menuAction(fitView)}>Fit to screen</ContextMenuItem>
+            </>
+          )}
+        </ContextMenu>
       )}
       {confirmClose && (
         <ConfirmModal

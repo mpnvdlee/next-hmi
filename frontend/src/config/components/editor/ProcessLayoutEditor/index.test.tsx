@@ -6,6 +6,9 @@ import { useVariableStore } from '@hmi/store/variableStore';
 import ProcessLayoutEditor from './index';
 import type { FlowLayout } from '../../../../../widgets/Content/ProcessFlow/model';
 
+/** Parts on the editor canvas. */
+const parts = () => document.querySelectorAll('g[data-eid]').length;
+
 async function openEditor(value: unknown = undefined) {
   const onChange = vi.fn<(v: FlowLayout) => void>();
   const user = userEvent.setup();
@@ -33,14 +36,14 @@ describe('ProcessLayoutEditor', () => {
 
   it('adds a part from the palette and saves the layout', async () => {
     const { onChange, user } = await openEditor();
-    expect(screen.getByText('0 parts, 0 pipes')).toBeInTheDocument();
+    expect(parts()).toBe(0);
 
     // A click without a drag adds the part at the centre of the view.
     const tank = screen.getByRole('button', { name: /Tank$/ });
     fireEvent.pointerDown(tank, { clientX: 5, clientY: 5 });
     fireEvent.pointerUp(document, { clientX: 5, clientY: 5 });
 
-    expect(screen.getByText('1 parts, 0 pipes')).toBeInTheDocument();
+    expect(parts()).toBe(1);
     expect(screen.getByRole('heading', { name: 'TK-101' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -51,11 +54,11 @@ describe('ProcessLayoutEditor', () => {
   it('undoes and redoes an edit', async () => {
     const { user } = await openEditor();
     await user.click(screen.getByRole('button', { name: 'Load sample layout' }));
-    expect(screen.getByText('16 parts, 15 pipes')).toBeInTheDocument();
+    expect(parts()).toBe(16);
     await user.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(screen.getByText('0 parts, 0 pipes')).toBeInTheDocument();
+    expect(parts()).toBe(0);
     await user.click(screen.getByRole('button', { name: 'Redo' }));
-    expect(screen.getByText('16 parts, 15 pipes')).toBeInTheDocument();
+    expect(parts()).toBe(16);
   });
 
   it('edits a part through property rows and keeps fixed values on the part', async () => {

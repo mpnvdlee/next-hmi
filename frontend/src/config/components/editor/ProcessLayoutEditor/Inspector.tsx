@@ -15,6 +15,7 @@ import {
   type FlowLayout,
   type FlowPipe,
 } from '../../../../../widgets/Content/ProcessFlow/model';
+import CollapsibleSection from '@config/components/ui/CollapsibleSection';
 import DataRows from './DataRows';
 import type { AlignKind } from './layoutOps';
 
@@ -127,83 +128,53 @@ const ALIGN: [AlignKind, string, string][] = [
   ['b', 'Align bottom', 'M3 20h18M7 4v12M14 8v8'],
 ];
 
-function ArrangeButtons({ els, actions }: { els: FlowEl[]; actions: InspectorActions }) {
-  const anySym = els.some((e) => e.type === 'sym');
+type RunAction = Parameters<InspectorActions['run']>[0];
+
+const ICONS: Record<RunAction, string> = {
+  rotate: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4',
+  flip: 'M12 3v18M8 7l-5 5 5 5V7zM16 7l5 5-5 5V7z',
+  front: 'M4 14h10v6H4zM10 4h10v10H10z',
+  back: 'M10 4h10v10H10zM4 10h10v10H4z',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  dup: 'M8 8h12v12H8zM4 16V4h12',
+  copy: 'M8 8h12v12H8zM4 16V4h12',
+  del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+};
+
+/** The selection's arrange actions as one compact icon bar. */
+function ActionBar({ els, actions }: { els: FlowEl[]; actions: InspectorActions }) {
+  const locked = els.every((e) => e.locked);
+  const items: [RunAction, string][] = [
+    ...(els.some((e) => e.type === 'sym')
+      ? ([
+          ['rotate', 'Rotate 90° (Shift+R)'],
+          ['flip', 'Flip (Shift+F)'],
+        ] as [RunAction, string][])
+      : []),
+    ['front', 'Bring to front (])'],
+    ['back', 'Send to back ([)'],
+    ['lock', `${locked ? 'Unlock' : 'Lock'} position (L)`],
+    ['dup', 'Duplicate (Ctrl+D)'],
+    ['del', 'Delete (Del)'],
+  ];
   return (
-    <>
-      <div className="pf-ed-btn-row">
-        {anySym && (
-          <>
-            <button
-              type="button"
-              className="cfg-btn cfg-btn--sm"
-              title="Rotate 90° (Shift+R)"
-              onClick={() => actions.run('rotate')}
-            >
-              Rotate
-            </button>
-            <button
-              type="button"
-              className="cfg-btn cfg-btn--sm"
-              title="Mirror (Shift+F)"
-              onClick={() => actions.run('flip')}
-            >
-              Flip
-            </button>
-          </>
-        )}
+    <div className="pf-ed-actions" role="toolbar" aria-label="Arrange">
+      {items.map(([k, title]) => (
         <button
+          key={k}
           type="button"
-          className="cfg-btn cfg-btn--sm"
-          title="Bring to front (])"
-          onClick={() => actions.run('front')}
+          title={title}
+          aria-label={title}
+          aria-pressed={k === 'lock' ? locked : undefined}
+          className={k === 'del' ? 'is-danger' : k === 'lock' && locked ? 'is-on' : undefined}
+          onClick={() => actions.run(k)}
         >
-          To front
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={ICONS[k]} />
+          </svg>
         </button>
-        <button
-          type="button"
-          className="cfg-btn cfg-btn--sm"
-          title="Send to back ([)"
-          onClick={() => actions.run('back')}
-        >
-          To back
-        </button>
-        <button
-          type="button"
-          className="cfg-btn cfg-btn--sm"
-          title="Lock position (L)"
-          onClick={() => actions.run('lock')}
-        >
-          {els.every((e) => e.locked) ? 'Unlock' : 'Lock'}
-        </button>
-      </div>
-      <div className="pf-ed-btn-row">
-        <button
-          type="button"
-          className="cfg-btn cfg-btn--sm"
-          title="Duplicate (Ctrl+D)"
-          onClick={() => actions.run('dup')}
-        >
-          Duplicate
-        </button>
-        <button
-          type="button"
-          className="cfg-btn cfg-btn--sm"
-          title="Copy (Ctrl+C)"
-          onClick={() => actions.run('copy')}
-        >
-          Copy
-        </button>
-        <button
-          type="button"
-          className="cfg-btn cfg-btn--sm cfg-btn--danger"
-          title="Delete (Del)"
-          onClick={() => actions.run('del')}
-        >
-          Delete
-        </button>
-      </div>
-    </>
+      ))}
+    </div>
   );
 }
 
@@ -241,11 +212,9 @@ function PipeInspector({
           onChange={(patch, vars) =>
             actions.patchPipe(p.id, { ...patch, vars } as Partial<FlowPipe>, false)
           }
+          after={{ color: <Swatches value={p.color} onPick={(color) => set({ color })} /> }}
         />
       </div>
-      <Field label="Palette">
-        <Swatches value={p.color} onPick={(color) => set({ color })} />
-      </Field>
       <Field label="Line type">
         <select
           className="cfg-prop-input"
@@ -430,6 +399,7 @@ function ElInspector({
   return (
     <>
       <Head title={elLabel(e)} sub={typeName(e)} />
+      <ActionBar els={[e]} actions={actions} />
       {symProps}
       {t === 'unit' && text('name', 'Name')}
       {t === 'unit' && text('glyph', 'Symbol')}
@@ -456,71 +426,58 @@ function ElInspector({
         </Field>
       )}
       <div className="pf-ed-section pf-ed-data" onBlur={actions.flush}>
-        <h4>Data</h4>
+        <h4>
+          Data
+          <span className="pf-ed-info" title={DATA_HINT} aria-label={DATA_HINT}>
+            i
+          </span>
+        </h4>
         <DataRows
           binds={binds}
           plain={(f) => e[f]}
           vars={e.vars}
           onChange={(patch, vars) => set({ ...patch, vars } as Partial<FlowEl>, false)}
+          after={{ color: <Swatches value={e.color} onPick={(color) => set({ color })} /> }}
         />
-        <span className="pf-ed-hint">
-          Each field takes a fixed value or any property source. The canvas shows sourced fields
-          live; a source with no value yet shows the fixed value. A part with On click actions runs
-          them when clicked; without, clicking switches a part whose Open or Running field is a
-          writable variable.
-        </span>
       </div>
-      {binds.some((b) => b.field === 'color') && (
-        <Field label="Palette">
-          <Swatches value={e.color} onPick={(color) => set({ color })} />
-        </Field>
-      )}
-      <div className="pf-ed-row2">
-        <Field label="X">
-          <NumberInput value={e.x} onChange={(x) => set({ x }, false)} onCommit={actions.flush} />
-        </Field>
-        <Field label="Y">
-          <NumberInput value={e.y} onChange={(y) => set({ y }, false)} onCommit={actions.flush} />
-        </Field>
-      </div>
-      {resizable && (
+      <CollapsibleSection title="Position & size" defaultCollapsed>
         <div className="pf-ed-row2">
-          <Field label="Width">
-            <NumberInput
-              value={e.w}
-              min={minSize}
-              onChange={(w) => set({ w }, false)}
-              onCommit={actions.flush}
-            />
+          <Field label="X">
+            <NumberInput value={e.x} onChange={(x) => set({ x }, false)} onCommit={actions.flush} />
           </Field>
-          <Field label="Height">
-            <NumberInput
-              value={e.h}
-              min={minSize}
-              onChange={(h) => set({ h }, false)}
-              onCommit={actions.flush}
-            />
+          <Field label="Y">
+            <NumberInput value={e.y} onChange={(y) => set({ y }, false)} onCommit={actions.flush} />
           </Field>
         </div>
-      )}
-      <ArrangeButtons els={[e]} actions={actions} />
+        {resizable && (
+          <div className="pf-ed-row2">
+            <Field label="Width">
+              <NumberInput
+                value={e.w}
+                min={minSize}
+                onChange={(w) => set({ w }, false)}
+                onCommit={actions.flush}
+              />
+            </Field>
+            <Field label="Height">
+              <NumberInput
+                value={e.h}
+                min={minSize}
+                onChange={(h) => set({ h }, false)}
+                onCommit={actions.flush}
+              />
+            </Field>
+          </div>
+        )}
+      </CollapsibleSection>
     </>
   );
 }
 
-const SHORTCUTS: [string, string][] = [
-  ['Select / pipe / pan', 'V  P  H'],
-  ['Undo / redo', 'Ctrl Z  Ctrl Y'],
-  ['Duplicate', 'Ctrl D'],
-  ['Copy / paste', 'Ctrl C  Ctrl V'],
-  ['Rotate / flip', 'Shift R  Shift F'],
-  ['Lock', 'L'],
-  ['Order', '[  ]'],
-  ['Select all', 'Ctrl A'],
-  ['Nudge', 'Arrows'],
-  ['Delete', 'Del'],
-  ['Zoom / fit', 'Wheel  F'],
-];
+const DATA_HINT =
+  'Each field takes a fixed value or any property source. The canvas shows sourced fields live; ' +
+  'a source with no value yet shows the fixed value. A part with On click actions runs them when ' +
+  'clicked; without, clicking switches a part whose Open or Running field is a writable variable.';
 
 export default function Inspector({ doc, sel, selPipe, actions }: Props) {
   const pipe = selPipe ? doc.pipes.find((p) => p.id === selPipe) : undefined;
@@ -534,6 +491,7 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
     return (
       <>
         <Head title={`${els.length} parts`} sub="Selection" />
+        <ActionBar els={els} actions={actions} />
         <Field label="Align">
           <div className="pf-ed-align">
             {ALIGN.map(([k, name, d]) => (
@@ -556,19 +514,12 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
             <Swatches onPick={actions.recolor} />
           </Field>
         )}
-        <ArrangeButtons els={els} actions={actions} />
       </>
     );
 
   return (
     <>
-      <Head title="Canvas" sub="Layout" />
-      <dl className="pf-ed-kv">
-        <dt>Parts</dt>
-        <dd>{doc.els.length}</dd>
-        <dt>Pipes</dt>
-        <dd>{doc.pipes.length}</dd>
-      </dl>
+      <Head title="Canvas" sub="Grid" />
       <Field label="Grid size">
         <select
           className="cfg-prop-input"
@@ -596,17 +547,6 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
         />
         Show grid
       </label>
-      <div className="pf-ed-section">
-        <h4>Shortcuts</h4>
-        <ul className="pf-ed-keys">
-          {SHORTCUTS.map(([what, keys]) => (
-            <li key={what}>
-              {what}
-              <kbd>{keys}</kbd>
-            </li>
-          ))}
-        </ul>
-      </div>
     </>
   );
 }

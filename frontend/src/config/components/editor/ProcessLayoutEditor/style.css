@@ -41,6 +41,7 @@
 /* ---------- toolbar ---------- */
 
 .pf-ed-toolbar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -92,6 +93,7 @@
 
 .pf-ed-group svg,
 .pf-ed-align svg,
+.pf-ed-actions svg,
 .pf-ed-pal-head svg {
   width: 15px;
   height: 15px;
@@ -201,10 +203,9 @@
 .pf-ed-sel {
   fill: none;
   stroke: var(--cfg-accent);
-  stroke-opacity: 0.75;
-  stroke-width: 1;
-  stroke-dasharray: 4 3;
+  stroke-width: 1.6;
   pointer-events: none;
+  filter: drop-shadow(0 0 4px var(--cfg-accent-soft));
 }
 
 .pf-ed-handle,
@@ -246,24 +247,6 @@
   pointer-events: none;
 }
 
-.pf-ed-title,
-.pf-ed-status {
-  position: absolute;
-  left: var(--cfg-space-3);
-  pointer-events: none;
-  font-family: var(--cfg-font-mono);
-  font-size: var(--cfg-text-xs);
-  color: var(--cfg-text-muted);
-}
-
-.pf-ed-title {
-  top: var(--cfg-space-2);
-}
-
-.pf-ed-status {
-  bottom: var(--cfg-space-2);
-}
-
 .pf-ed-empty {
   position: absolute;
   inset: 0;
@@ -279,14 +262,6 @@
 
 .pf-ed-empty button {
   pointer-events: auto;
-}
-
-.pf-ed-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--cfg-space-2);
-  padding: var(--cfg-space-3) var(--cfg-space-4);
-  border-top: 1px solid var(--cfg-border);
 }
 
 /* ---------- palette ---------- */
@@ -547,24 +522,6 @@
   border-color: var(--cfg-accent);
 }
 
-.pf-ed-kv {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--cfg-space-1) var(--cfg-space-3);
-  margin: 0 0 var(--cfg-space-3);
-  font-size: var(--cfg-text-sm);
-}
-
-.pf-ed-kv dt {
-  color: var(--cfg-text-muted);
-}
-
-.pf-ed-kv dd {
-  margin: 0;
-  text-align: right;
-  font-family: var(--cfg-font-mono);
-}
-
 .pf-ed-keys {
   list-style: none;
   margin: 0;
@@ -586,6 +543,63 @@
   font-size: var(--cfg-text-xs);
   color: var(--cfg-text);
   white-space: pre;
+}
+
+.pf-ed-actions {
+  display: flex;
+  gap: var(--cfg-space-1);
+  margin: 0 0 var(--cfg-space-3);
+}
+
+.pf-ed-actions button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--cfg-bg-secondary);
+  border: 1px solid var(--cfg-border);
+  border-radius: var(--cfg-radius);
+  color: var(--cfg-text);
+  cursor: pointer;
+}
+
+.pf-ed-actions button:hover {
+  border-color: var(--cfg-accent);
+}
+
+.pf-ed-actions button.is-on {
+  background: var(--cfg-accent-soft);
+  color: var(--cfg-accent);
+}
+
+.pf-ed-actions button.is-danger {
+  margin-left: auto;
+  color: var(--cfg-danger);
+}
+
+.pf-ed-actions button.is-danger:hover {
+  border-color: var(--cfg-danger);
+}
+
+.pf-ed-info {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: var(--cfg-space-1);
+  border: 1px solid var(--cfg-text-muted);
+  border-radius: 50%;
+  font-size: 10px;
+  font-style: italic;
+  font-weight: var(--cfg-fw-bold);
+  color: var(--cfg-text-muted);
+  vertical-align: middle;
+  cursor: help;
+}
+
+.pf-ed-data .pf-ed-swatches {
+  margin: calc(-1 * var(--cfg-space-1)) 0 var(--cfg-space-2);
 }
 
 /* ---------- JSON panel ---------- */
@@ -644,4 +658,73 @@
   display: flex;
   flex-direction: column;
   gap: var(--cfg-space-2);
+}
+
+/* ---------- header, help and badges ---------- */
+
+.pf-ed-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--cfg-space-2);
+  margin-left: auto;
+  margin-right: var(--cfg-space-3);
+}
+
+.pf-ed-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--cfg-surface);
+  border: 1px solid var(--cfg-border);
+  border-radius: var(--cfg-radius);
+  color: var(--cfg-text-muted);
+  font-weight: var(--cfg-fw-bold);
+  cursor: pointer;
+}
+
+.pf-ed-icon-btn:hover,
+.pf-ed-icon-btn.is-on {
+  color: var(--cfg-accent);
+  border-color: var(--cfg-accent);
+}
+
+.pf-ed-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.pf-ed-help {
+  position: absolute;
+  top: calc(100% + var(--cfg-space-1));
+  right: var(--cfg-space-4);
+  z-index: 6;
+  width: 300px;
+  padding: var(--cfg-space-3);
+  background: var(--cfg-surface-raised);
+  border: 1px solid var(--cfg-line-strong);
+  border-radius: var(--cfg-modal-radius);
+  box-shadow: var(--cfg-shadow-lg);
+}
+
+.pf-ed-badge {
+  pointer-events: none;
+}
+
+.pf-ed-badge circle {
+  fill: var(--cfg-accent);
+  stroke: var(--cfg-surface);
+  stroke-width: 1.5;
+}
+
+.pf-ed-badge path {
+  fill: none;
+  stroke: var(--cfg-on-accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
 }

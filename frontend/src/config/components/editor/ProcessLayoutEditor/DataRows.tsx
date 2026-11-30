@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from 'react';
 import SchemaFieldRow from '@config/components/ui/SchemaFieldRow';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
 import type { Bindable } from '../../../../../widgets/Content/ProcessFlow/model';
@@ -11,6 +12,8 @@ interface Props<F extends string> {
   vars: Partial<Record<F, unknown>> | undefined;
   /** `patch` sets plain fields; `vars` replaces the sourced ones. */
   onChange(patch: Partial<Record<F, unknown>>, vars: Partial<Record<F, unknown>> | undefined): void;
+  /** Extra content under a field's row, e.g. colour presets. */
+  after?: Partial<Record<F, ReactNode>>;
 }
 
 /**
@@ -18,7 +21,13 @@ interface Props<F extends string> {
  * as a widget property — static, variable, `$if`, `$formula`, translation, … —
  * and the variable picker.
  */
-export default function DataRows<F extends string>({ binds, plain, vars, onChange }: Props<F>) {
+export default function DataRows<F extends string>({
+  binds,
+  plain,
+  vars,
+  onChange,
+  after,
+}: Props<F>) {
   const openBindingPicker = useEditorDomainStore((s) => s.openBindingPicker);
   return (
     <>
@@ -39,15 +48,17 @@ export default function DataRows<F extends string>({ binds, plain, vars, onChang
           );
         };
         return (
-          <SchemaFieldRow
-            key={b.field}
-            schema={schema}
-            value={vars?.[b.field] ?? plain(b.field)}
-            onChange={change}
-            onOpenPicker={schemaFieldPicker(openBindingPicker, schema, (binding) =>
-              change({ $var: binding }),
-            )}
-          />
+          <Fragment key={b.field}>
+            <SchemaFieldRow
+              schema={schema}
+              value={vars?.[b.field] ?? plain(b.field)}
+              onChange={change}
+              onOpenPicker={schemaFieldPicker(openBindingPicker, schema, (binding) =>
+                change({ $var: binding }),
+              )}
+            />
+            {after?.[b.field]}
+          </Fragment>
         );
       })}
     </>

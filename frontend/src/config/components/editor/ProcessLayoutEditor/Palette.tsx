@@ -86,10 +86,6 @@ export default function Palette({ onGrab }: Props) {
           </div>
         );
       })}
-      <p className="pf-ed-hint">
-        Drag a part onto the canvas or click it to add it at the centre. Drag from a port dot to
-        draw a pipe.
-      </p>
     </div>
   );
 }
