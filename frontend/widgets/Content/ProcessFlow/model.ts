@@ -325,6 +325,9 @@ const portFrac = (port: string) => (port.length > 1 ? parseInt(port.slice(1), 10
 export const portName = (port: string) =>
   PORT_NAMES[port[0]] + (port.length > 1 ? ` ${port.slice(1)}%` : '');
 
+/** Depth of a cylinder's dished head: shallower on a narrow vessel. */
+export const capRy = (w: number): number => Math.min(10, w * 0.12);
+
 export function portList(el: FlowEl): string[] {
   if (el.type === 'label') return [];
   if (el.type === 'sym') {
@@ -361,7 +364,7 @@ export function portPos(el: FlowEl, port: string): Pt {
     let dy = 0; // follow the curved cap of a cylinder
     if (el.type === 'tank' || el.type === 'mixer') {
       const u = 2 * f - 1;
-      dy = 10 * (1 - Math.sqrt(Math.max(0, 1 - u * u)));
+      dy = capRy(w) * (1 - Math.sqrt(Math.max(0, 1 - u * u)));
     }
     return [x + w * f, s === 't' ? y + dy : y + h - dy];
   }

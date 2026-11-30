@@ -20,8 +20,10 @@
   --pf-tag: var(--hmi-text-muted);
   --pf-text: var(--hmi-text);
   --pf-sel: var(--hmi-accent);
-  --pf-glass-hi: color-mix(in srgb, var(--hmi-surface) 35%, transparent);
-  --pf-glass-lo: color-mix(in srgb, var(--hmi-text) 4%, transparent);
+  /* Light and shadow on rounded vessels: material, not theme colour, so they
+     stay black and white under every theme and only their opacity varies. */
+  --pf-shade: black;
+  --pf-shine: white;
 
   display: flex;
   min-width: 0;
@@ -116,17 +118,17 @@
 }
 
 .hmi-process-flow .pf-t-name {
-  font-size: 9px;
+  font-size: 7.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  fill: var(--pf-text);
+  letter-spacing: 0.08em;
+  fill: var(--pf-tag);
   text-anchor: middle;
   pointer-events: none;
 }
 
 .hmi-process-flow .pf-t-lvl {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   fill: var(--pf-text);
   text-anchor: middle;
   pointer-events: none;

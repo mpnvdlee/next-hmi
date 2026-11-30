@@ -2,10 +2,9 @@
 // editor canvas. Every function returns a string; callers mount it with
 // dangerouslySetInnerHTML. User text goes through `esc`.
 import {
+  capRy,
   blocked,
-  colorKey,
   colorVar,
-  COLOR_KEYS,
   isSwitchable,
   isVessel,
   LINE_TYPES,
@@ -89,11 +88,12 @@ export function isFlowing(p: FlowPipe, ctx: DrawCtx): boolean {
   return !!a && !!b && !blocked(a) && !blocked(b);
 }
 
+/** Shared gradients of one drawing. `shade` gives a vertical vessel its
+ *  round: darker flanks, a narrow highlight left of centre. */
 export function defsSvg(uid: string): string {
-  let s = `<linearGradient id="${uid}-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--pf-glass-hi)"/><stop offset=".35" stop-color="var(--pf-glass-hi)" stop-opacity="0"/><stop offset="1" stop-color="var(--pf-glass-lo)"/></linearGradient>`;
-  for (const k of COLOR_KEYS)
-    s += `<linearGradient id="${uid}-lq-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colorVar(k)}" stop-opacity=".5"/><stop offset="1" stop-color="${colorVar(k)}" stop-opacity=".28"/></linearGradient>`;
-  return `<defs>${s}</defs>`;
+  const stop = (o: number, v: string, a: number) =>
+    `<stop offset="${o}" stop-color="var(--pf-${v})" stop-opacity="${a}"/>`;
+  return `<defs><linearGradient id="${uid}-shade" x1="0" y1="0" x2="1" y2="0">${stop(0, 'shade', 0.22)}${stop(0.16, 'shade', 0.04)}${stop(0.26, 'shine', 0.45)}${stop(0.34, 'shine', 0)}${stop(0.7, 'shade', 0.02)}${stop(1, 'shade', 0.26)}</linearGradient><radialGradient id="${uid}-floor">${stop(0, 'shade', 0.18)}${stop(1, 'shade', 0)}</radialGradient></defs>`;
 }
 
 /* ---------- element drawings ---------- */
@@ -108,27 +108,60 @@ function tankSvg(el: FlowEl, ctx: DrawCtx): string {
   const { x, y, w, h } = el;
   const rx = w / 2;
   const cx = x + rx;
-  const ry = 10;
+  const ry = capRy(w);
+  const mixer = el.type === 'mixer';
   const c = colorVar(el.color);
   const lvl = clampPct(Number(el.level) || 0);
-  const ly = y + ry + (h - 2 * ry) * (1 - lvl / 100);
-  const ty = el.type === 'mixer' ? y + h * 0.4 : y + h * 0.6;
+  const span = h - 2 * ry;
+  const levelY = (pct: number) => y + ry + span * (1 - pct / 100);
+  const ly = levelY(lvl);
   const clip = `${ctx.uid}-c-${el.id}`;
-  // Palette colours get the shaded liquid gradient; any other colour a flat tint.
-  const liquid =
-    !el.color || colorKey(el.color, '') ? `url(#${ctx.uid}-lq-${colorKey(el.color)})` : c;
+  const shade = `url(#${ctx.uid}-shade)`;
+  const steel = 'stroke="var(--pf-shaft)" stroke-opacity=".75" stroke-width="1.3"';
   const body = `M${x},${y + ry} A${rx},${ry} 0 0 1 ${x + w},${y + ry} L${x + w},${y + h - ry} A${rx},${ry} 0 0 1 ${x},${y + h - ry} Z`;
-  let s = `<clipPath id="${clip}"><path d="${body}"/></clipPath><path d="${body}" fill="var(--pf-tank-body)" stroke="${c}" stroke-opacity=".7" stroke-width="1.5"/>`;
-  s += `<g clip-path="url(#${clip})"><rect x="${x}" y="${ly}" width="${w}" height="${y + h - ly}" fill="${liquid}"/>`;
-  s += `<ellipse cx="${cx}" cy="${ly}" rx="${rx}" ry="${ry}" fill="${c}" fill-opacity=".55" stroke="${c}" stroke-opacity=".6"/>`;
-  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${ctx.uid}-glass)"/></g>`;
-  s += `<ellipse cx="${cx}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="var(--pf-cap-fill)" stroke="${c}" stroke-opacity=".8" stroke-width="1.2"/>`;
-  if (el.type === 'mixer') {
-    s += `<rect x="${cx - 9}" y="${y - 16}" width="18" height="12" rx="3" fill="var(--pf-motor-bg)" stroke="var(--pf-shaft)" stroke-width="1.2"/><line x1="${cx}" y1="${y - 4}" x2="${cx}" y2="${y + h - 34}" stroke="var(--pf-shaft)" stroke-width="2"/>`;
-    s += `<g class="${ctx.run ? 'pf-paddle' : ''}"><rect x="${cx - 18}" y="${y + h - 38}" width="36" height="5" rx="2" fill="var(--pf-shaft)"/></g>`;
+
+  // Floor shadow, then the shell.
+  let s = `<ellipse cx="${cx}" cy="${y + h + 2}" rx="${rx * 0.95}" ry="${ry * 0.7}" fill="url(#${ctx.uid}-floor)"/>`;
+  s += `<clipPath id="${clip}"><path d="${body}"/></clipPath><path d="${body}" fill="var(--pf-tank-body)"/>`;
+  s += `<g clip-path="url(#${clip})">`;
+  // Liquid: a coloured volume, a lighter surface seen from slightly above.
+  if (lvl > 0) {
+    s += `<rect x="${x}" y="${ly}" width="${w}" height="${y + h - ly}" fill="${c}" fill-opacity=".72"/>`;
+    s += `<ellipse cx="${cx}" cy="${ly}" rx="${rx}" ry="${ry}" fill="${c}" fill-opacity=".9"/>`;
+    s += `<ellipse cx="${cx}" cy="${ly}" rx="${rx}" ry="${ry}" fill="var(--pf-shine)" fill-opacity=".28"/>`;
+    s += `<ellipse cx="${cx - rx * 0.25}" cy="${ly - ry * 0.25}" rx="${rx * 0.45}" ry="${ry * 0.35}" fill="var(--pf-shine)" fill-opacity=".22"/>`;
   }
-  s += `<text class="pf-t-name" x="${cx}" y="${ty}">${esc(el.name)}</text>`;
-  s += `<text class="pf-t-lvl" x="${cx}" y="${ty + 15}">${lvl.toFixed(0)}%</text>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${shade}"/>`;
+  // Level scale along the inner right wall.
+  for (const p of [0, 25, 50, 75, 100]) {
+    const yy = levelY(p);
+    s += `<line x1="${x + w - 2}" y1="${yy}" x2="${x + w - (p % 50 ? 6 : 10)}" y2="${yy}" stroke="var(--pf-shaft)" stroke-opacity=".55" stroke-width="1"/>`;
+  }
+  s += `</g><path d="${body}" fill="none" ${steel}/>`;
+  // Dished top head.
+  s += `<ellipse cx="${cx}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="var(--pf-cap-fill)" ${steel}/>`;
+  s += `<ellipse cx="${cx}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="${shade}"/>`;
+  s += `<ellipse cx="${cx}" cy="${y + ry}" rx="${rx * 0.62}" ry="${ry * 0.55}" fill="none" stroke="var(--pf-shaft)" stroke-opacity=".3"/>`;
+
+  if (mixer) {
+    const motorTop = y - 20;
+    s += `<rect x="${cx - 4}" y="${y - 6}" width="8" height="${ry + 2}" fill="var(--pf-shaft)" fill-opacity=".7"/>`;
+    s += `<rect x="${cx - 12}" y="${motorTop}" width="24" height="15" rx="3" fill="var(--pf-motor-bg)" ${steel}/>`;
+    s += `<rect x="${cx - 12}" y="${motorTop}" width="24" height="15" rx="3" fill="${shade}"/>`;
+    s += `<path d="M${cx - 8},${motorTop + 4} H${cx + 8} M${cx - 8},${motorTop + 7.5} H${cx + 8} M${cx - 8},${motorTop + 11} H${cx + 8}" stroke="var(--pf-shaft)" stroke-opacity=".45" stroke-width="1"/>`;
+    s += `<line x1="${cx}" y1="${y + ry}" x2="${cx}" y2="${y + h - 30}" stroke="var(--pf-shaft)" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += `<g class="${ctx.run ? 'pf-paddle' : ''}"><path d="M${cx - 20},${y + h - 32} H${cx + 20}" stroke="var(--pf-shaft)" stroke-width="4" stroke-linecap="round"/></g>`;
+    s += `<circle cx="${cx}" cy="${y + h - 32}" r="3.2" fill="var(--pf-shaft)"/>`;
+  }
+
+  // Name and level on a quiet plate, so they read at any level.
+  const name = el.name ? String(el.name) : '';
+  const pw = Math.min(w - 12, Math.max(46, name.length * 5.4 + 18));
+  const ph = name ? 31 : 19;
+  const py = y + ry + span * (mixer ? 0.4 : 0.5) - ph / 2;
+  s += `<rect x="${cx - pw / 2}" y="${py}" width="${pw}" height="${ph}" rx="5" fill="var(--pf-part-bg)" fill-opacity=".9" stroke="var(--pf-shaft)" stroke-opacity=".25"/>`;
+  if (name) s += `<text class="pf-t-name" x="${cx}" y="${py + 11.5}">${esc(name)}</text>`;
+  s += `<text class="pf-t-lvl" x="${cx}" y="${py + ph - 6}">${lvl.toFixed(0)}%</text>`;
   return (
     s +
     (el.tag
