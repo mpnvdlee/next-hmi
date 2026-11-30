@@ -714,39 +714,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     <ModalShell onClose={requestClose} dialogClassName="pf-ed-modal" closeOnEscape={false}>
       <div className="cfg-modal-header">
         <span className="cfg-modal-header__title">Edit process layout</span>
-        <div className="pf-ed-header-actions">
-          <button
-            type="button"
-            className="pf-ed-icon-btn"
-            title="More"
-            aria-label="More"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setMenu({ x: r.left, y: r.bottom + 4, kind: 'more' });
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h.01M12 12h.01M19 12h.01" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="cfg-btn cfg-btn--ghost cfg-btn--sm"
-            onClick={requestClose}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="cfg-btn cfg-btn--primary cfg-btn--sm"
-            onClick={() => {
-              onSave(docRef.current);
-              onClose();
-            }}
-          >
-            Save
-          </button>
-        </div>
         <ModalCloseButton onClose={requestClose} />
       </div>
       <div className="pf-ed-toolbar">
@@ -823,16 +790,31 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
           </button>
         </div>
         <span className="pf-ed-spacer" />
-        <button
-          type="button"
-          className={`pf-ed-icon-btn${helpOpen ? ' is-on' : ''}`}
-          title="Keyboard shortcuts (?)"
-          aria-label="Keyboard shortcuts"
-          aria-expanded={helpOpen}
-          onClick={() => setHelpOpen((o) => !o)}
-        >
-          ?
-        </button>
+        <div className="pf-ed-group" role="group" aria-label="More">
+          <button
+            type="button"
+            title="Keyboard shortcuts (?)"
+            aria-label="Keyboard shortcuts"
+            aria-expanded={helpOpen}
+            className={helpOpen ? 'is-on' : undefined}
+            onClick={() => setHelpOpen((o) => !o)}
+          >
+            ?
+          </button>
+          <button
+            type="button"
+            title="More"
+            aria-label="More"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setMenu({ x: r.right - 200, y: r.bottom + 4, kind: 'more' });
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            </svg>
+          </button>
+        </div>
         {helpOpen && (
           <div className="pf-ed-help" role="dialog" aria-label="Keyboard shortcuts">
             <ul className="pf-ed-keys">
@@ -967,6 +949,22 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
         <aside className="pf-ed-right">
           <Inspector doc={doc} sel={sel} selPipe={selPipe} actions={actions} />
         </aside>
+      </div>
+
+      <div className="pf-ed-footer">
+        <button type="button" className="cfg-btn cfg-btn--ghost cfg-btn--sm" onClick={requestClose}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="cfg-btn cfg-btn--primary cfg-btn--sm"
+          onClick={() => {
+            onSave(docRef.current);
+            onClose();
+          }}
+        >
+          Save
+        </button>
       </div>
 
       {jsonOpen && (

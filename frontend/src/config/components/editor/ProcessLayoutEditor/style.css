@@ -129,7 +129,20 @@
 .pf-ed-right {
   min-height: 0;
   overflow: auto;
+}
+
+.pf-ed-left {
   padding: var(--cfg-space-3);
+}
+
+/* Same insets as the properties panel's sections. */
+.pf-ed-insp {
+  padding: 10px 14px;
+}
+
+.pf-ed-insp .cfg-section {
+  padding-inline: 0;
+  border-top: 1px solid var(--cfg-border);
 }
 
 .pf-ed-left {
@@ -369,40 +382,6 @@
 
 /* ---------- inspector ---------- */
 
-.pf-ed-insp-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--cfg-space-2);
-  margin-bottom: var(--cfg-space-3);
-}
-
-.pf-ed-insp-head h3 {
-  margin: 0;
-  font-size: var(--cfg-text-base);
-}
-
-.pf-ed-insp-head span,
-.pf-ed-section h4 {
-  font-family: var(--cfg-font-mono);
-  font-size: var(--cfg-text-xs);
-  color: var(--cfg-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.pf-ed-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cfg-space-1);
-  margin-bottom: var(--cfg-space-3);
-}
-
-.pf-ed-field__label {
-  font-size: var(--cfg-text-xs);
-  font-weight: var(--cfg-fw-bold);
-  color: var(--cfg-text-muted);
-}
-
 .pf-ed-mono {
   font-family: var(--cfg-font-mono);
 }
@@ -413,45 +392,11 @@
   gap: var(--cfg-space-2);
 }
 
-.pf-ed-check {
-  display: flex;
-  align-items: center;
-  gap: var(--cfg-space-2);
-  margin-bottom: var(--cfg-space-2);
-  font-size: var(--cfg-text-sm);
-}
-
 .pf-ed-hint {
   display: block;
   margin: var(--cfg-space-1) 0 0;
   font-size: var(--cfg-text-xs);
   color: var(--cfg-text-muted);
-}
-
-.pf-ed-seg {
-  display: grid;
-  grid-auto-flow: column;
-  gap: 2px;
-  padding: 2px;
-  background: var(--cfg-bg-secondary);
-  border: 1px solid var(--cfg-border);
-  border-radius: var(--cfg-radius);
-}
-
-.pf-ed-seg button {
-  height: 26px;
-  border: 0;
-  background: transparent;
-  border-radius: var(--cfg-radius);
-  color: var(--cfg-text-muted);
-  font-size: var(--cfg-text-sm);
-  font-weight: var(--cfg-fw-bold);
-  cursor: pointer;
-}
-
-.pf-ed-seg button.is-on {
-  background: var(--cfg-accent-soft);
-  color: var(--cfg-accent);
 }
 
 .pf-ed-swatches {
@@ -497,29 +442,10 @@
   border-top: 1px solid var(--cfg-border);
 }
 
-.pf-ed-section h4 {
-  margin: 0 0 var(--cfg-space-2);
-}
-
 .pf-ed-align {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--cfg-space-1);
-}
-
-.pf-ed-align button {
-  height: 28px;
-  display: grid;
-  place-items: center;
-  background: var(--cfg-bg-secondary);
-  border: 1px solid var(--cfg-border);
-  border-radius: var(--cfg-radius);
-  color: var(--cfg-text);
-  cursor: pointer;
-}
-
-.pf-ed-align button:hover {
-  border-color: var(--cfg-accent);
 }
 
 .pf-ed-keys {
@@ -551,35 +477,17 @@
   margin: 0 0 var(--cfg-space-3);
 }
 
-.pf-ed-actions button {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  background: var(--cfg-bg-secondary);
-  border: 1px solid var(--cfg-border);
-  border-radius: var(--cfg-radius);
-  color: var(--cfg-text);
-  cursor: pointer;
-}
-
-.pf-ed-actions button:hover {
-  border-color: var(--cfg-accent);
-}
-
-.pf-ed-actions button.is-on {
+.pf-ed-actions .is-on {
   background: var(--cfg-accent-soft);
   color: var(--cfg-accent);
 }
 
-.pf-ed-actions button.is-danger {
+.pf-ed-actions .is-danger {
   margin-left: auto;
-  color: var(--cfg-danger);
 }
 
-.pf-ed-actions button.is-danger:hover {
-  border-color: var(--cfg-danger);
+.pf-ed-actions .is-danger:hover {
+  color: var(--cfg-danger);
 }
 
 .pf-ed-info {
@@ -662,41 +570,15 @@
 
 /* ---------- header, help and badges ---------- */
 
-.pf-ed-header-actions {
+/* Matches the image editors' footer: Cancel and Save, right-aligned. */
+.pf-ed-footer {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--cfg-space-2);
-  margin-left: auto;
-  margin-right: var(--cfg-space-3);
-}
-
-.pf-ed-icon-btn {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  background: var(--cfg-surface);
-  border: 1px solid var(--cfg-border);
-  border-radius: var(--cfg-radius);
-  color: var(--cfg-text-muted);
-  font-weight: var(--cfg-fw-bold);
-  cursor: pointer;
-}
-
-.pf-ed-icon-btn:hover,
-.pf-ed-icon-btn.is-on {
-  color: var(--cfg-accent);
-  border-color: var(--cfg-accent);
-}
-
-.pf-ed-icon-btn svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
+  padding: var(--cfg-space-3) var(--cfg-space-4);
+  border-top: 1px solid var(--cfg-border);
+  flex-shrink: 0;
 }
 
 .pf-ed-help {

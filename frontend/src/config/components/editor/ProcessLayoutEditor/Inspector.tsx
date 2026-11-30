@@ -15,7 +15,10 @@ import {
   type FlowLayout,
   type FlowPipe,
 } from '../../../../../widgets/Content/ProcessFlow/model';
+import BoolButtonGroup from '@config/components/ui/BoolButtonGroup';
 import CollapsibleSection from '@config/components/ui/CollapsibleSection';
+import PanelHeader from '@config/components/ui/PanelHeader';
+import PropRow from '@config/components/ui/PropRow';
 import DataRows from './DataRows';
 import type { AlignKind } from './layoutOps';
 
@@ -37,12 +40,11 @@ interface Props {
   actions: InspectorActions;
 }
 
-function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="pf-ed-field">
-      <span className="pf-ed-field__label">{label}</span>
+    <PropRow label={label} description={hint}>
       {children}
-    </label>
+    </PropRow>
   );
 }
 
@@ -56,12 +58,12 @@ function Seg<T extends string | number | boolean>({
   onPick(v: T): void;
 }) {
   return (
-    <div className="pf-ed-seg" role="group">
+    <div className="cfg-seg-group" role="group">
       {options.map(([v, label]) => (
         <button
           key={String(v)}
           type="button"
-          className={v === value ? 'is-on' : ''}
+          className={`cfg-seg-btn${v === value ? ' cfg-seg-btn--active' : ''}`}
           aria-pressed={v === value}
           onClick={() => onPick(v)}
         >
@@ -166,7 +168,7 @@ function ActionBar({ els, actions }: { els: FlowEl[]; actions: InspectorActions 
           title={title}
           aria-label={title}
           aria-pressed={k === 'lock' ? locked : undefined}
-          className={k === 'del' ? 'is-danger' : k === 'lock' && locked ? 'is-on' : undefined}
+          className={`cfg-row-action-btn${k === 'del' ? ' is-danger' : k === 'lock' && locked ? ' is-on' : ''}`}
           onClick={() => actions.run(k)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -178,12 +180,13 @@ function ActionBar({ els, actions }: { els: FlowEl[]; actions: InspectorActions 
   );
 }
 
-function Head({ title, sub }: { title: string; sub: string }) {
+/** The app's selection header, then the inspector's padded body. */
+function Panel({ kind, name, children }: { kind: string; name?: string; children: ReactNode }) {
   return (
-    <div className="pf-ed-insp-head">
-      <h3>{title}</h3>
-      <span>{sub}</span>
-    </div>
+    <>
+      <PanelHeader kind={kind} name={name} />
+      <div className="pf-ed-insp">{children}</div>
+    </>
   );
 }
 
@@ -202,8 +205,7 @@ function PipeInspector({
   const set = (patch: Partial<FlowPipe>) => actions.patchPipe(p.id, patch);
   const custom = p.wp?.length ?? 0;
   return (
-    <>
-      <Head title="Pipe" sub={`${elLabel(fa)} → ${elLabel(ta)}`} />
+    <Panel kind="Pipe" name={`${elLabel(fa)} → ${elLabel(ta)}`}>
       <div className="pf-ed-data" onBlur={actions.flush}>
         <DataRows
           binds={PIPE_BINDABLES}
@@ -228,15 +230,10 @@ function PipeInspector({
           ))}
         </select>
       </Field>
-      <label className="pf-ed-check">
-        <input
-          type="checkbox"
-          checked={!!p.arrow}
-          onChange={(e) => set({ arrow: e.target.checked })}
-        />
-        Show flow direction arrow
-      </label>
-      <Field label="Route">
+      <Field label="Direction arrow">
+        <BoolButtonGroup value={!!p.arrow} onChange={(arrow) => set({ arrow })} />
+      </Field>
+      <Field label="Route" hint="Drag the handles on the selected pipe to move its segments.">
         <div className="pf-ed-route">
           <span>
             {custom ? `Custom, ${custom} bend point${custom > 1 ? 's' : ''}` : 'Automatic'}
@@ -251,9 +248,6 @@ function PipeInspector({
             </button>
           )}
         </div>
-        <span className="pf-ed-hint">
-          Drag the handles on the selected pipe to move its segments.
-        </span>
       </Field>
       <Field label="Corners">
         <Seg
@@ -323,7 +317,7 @@ function PipeInspector({
           Delete
         </button>
       </div>
-    </>
+    </Panel>
   );
 }
 
@@ -397,8 +391,7 @@ function ElInspector({
   const minSize = k ? 14 : t === 'unit' ? 36 : 70;
 
   return (
-    <>
-      <Head title={elLabel(e)} sub={typeName(e)} />
+    <Panel kind={typeName(e)} name={elLabel(e)}>
       <ActionBar els={[e]} actions={actions} />
       {symProps}
       {t === 'unit' && text('name', 'Name')}
@@ -426,12 +419,12 @@ function ElInspector({
         </Field>
       )}
       <div className="pf-ed-section pf-ed-data" onBlur={actions.flush}>
-        <h4>
+        <div className="cfg-section__title">
           Data
           <span className="pf-ed-info" title={DATA_HINT} aria-label={DATA_HINT}>
             i
           </span>
-        </h4>
+        </div>
         <DataRows
           binds={binds}
           plain={(f) => e[f]}
@@ -470,7 +463,7 @@ function ElInspector({
           </div>
         )}
       </CollapsibleSection>
-    </>
+    </Panel>
   );
 }
 
@@ -489,8 +482,7 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
 
   if (els.length > 1)
     return (
-      <>
-        <Head title={`${els.length} parts`} sub="Selection" />
+      <Panel kind="Selection" name={`${els.length} parts`}>
         <ActionBar els={els} actions={actions} />
         <Field label="Align">
           <div className="pf-ed-align">
@@ -498,6 +490,7 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
               <button
                 key={k}
                 type="button"
+                className="cfg-row-action-btn"
                 title={name}
                 aria-label={name}
                 onClick={() => actions.align(k)}
@@ -514,12 +507,11 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
             <Swatches onPick={actions.recolor} />
           </Field>
         )}
-      </>
+      </Panel>
     );
 
   return (
-    <>
-      <Head title="Canvas" sub="Grid" />
+    <Panel kind="Canvas">
       <Field label="Grid size">
         <select
           className="cfg-prop-input"
@@ -531,22 +523,18 @@ export default function Inspector({ doc, sel, selPipe, actions }: Props) {
           <option value={40}>40 px</option>
         </select>
       </Field>
-      <label className="pf-ed-check">
-        <input
-          type="checkbox"
-          checked={doc.snap !== false}
-          onChange={(e) => actions.patchCanvas({ snap: e.target.checked })}
+      <Field label="Snap to grid">
+        <BoolButtonGroup
+          value={doc.snap !== false}
+          onChange={(snap) => actions.patchCanvas({ snap })}
         />
-        Snap to grid
-      </label>
-      <label className="pf-ed-check">
-        <input
-          type="checkbox"
-          checked={doc.showGrid !== false}
-          onChange={(e) => actions.patchCanvas({ showGrid: e.target.checked })}
+      </Field>
+      <Field label="Show grid">
+        <BoolButtonGroup
+          value={doc.showGrid !== false}
+          onChange={(showGrid) => actions.patchCanvas({ showGrid })}
         />
-        Show grid
-      </label>
-    </>
+      </Field>
+    </Panel>
   );
 }

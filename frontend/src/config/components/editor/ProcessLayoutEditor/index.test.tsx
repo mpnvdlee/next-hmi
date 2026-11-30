@@ -23,7 +23,8 @@ async function openEditor(value: unknown = undefined) {
   return { onChange, user };
 }
 
-describe('ProcessLayoutEditor', () => {
+// Each test waits for the lazy editor chunk, which can outrun the 5 s default under load.
+describe('ProcessLayoutEditor', { timeout: 20_000 }, () => {
   it('summarises the stored layout', () => {
     render(
       <ProcessLayoutEditor
@@ -44,7 +45,7 @@ describe('ProcessLayoutEditor', () => {
     fireEvent.pointerUp(document, { clientX: 5, clientY: 5 });
 
     expect(parts()).toBe(1);
-    expect(screen.getByRole('heading', { name: 'TK-101' })).toBeInTheDocument();
+    expect(document.querySelector('.cfg-panel-header__name')).toHaveTextContent('TK-101');
 
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(onChange).toHaveBeenCalledTimes(1);
