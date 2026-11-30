@@ -3,12 +3,11 @@ import { SYM_CATS, SYMS } from '../../../../../widgets/Content/ProcessFlow/model
 import { BASIC, itemIcon, type PaletteItem } from './paletteItems';
 
 interface Props {
-  disabled: boolean;
   /** Pointer went down on a tile: the editor tracks the drag from here. */
   onGrab(it: PaletteItem, ev: PointerEvent): void;
 }
 
-export default function Palette({ disabled, onGrab }: Props) {
+export default function Palette({ onGrab }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({
     Basic: true,
@@ -73,7 +72,6 @@ export default function Palette({ disabled, onGrab }: Props) {
                     type="button"
                     className="pf-ed-pal-item"
                     title={`Add ${it.name}`}
-                    disabled={disabled}
                     onPointerDown={(ev) => onGrab(it, ev)}
                   >
                     <span

@@ -1703,3 +1703,63 @@ def test_webframe_url_from_a_source_with_the_sandbox_off_is_a_warning(frame_ctx,
 )
 def test_webframe_settings_that_keep_other_sites_out_are_clean(frame_ctx, properties):
     assert _frame_warnings(properties, frame_ctx) == []
+
+
+# ── Process Flow layouts ─────────────────────────────────────────────────────
+
+_LAYOUT_FIELD = {"type": "process-layout"}
+
+
+def test_process_layout_checks_each_sourced_field(ctx):
+    layout = {
+        "els": [
+            {"id": "t1", "type": "tank", "vars": {"level": {"$var": {"path": "PLC:Missing/Level"}}}},
+            {"id": "v1", "type": "valve", "vars": {"open": {"$var": {"path": "PLC:Motor/Running"}}}},
+        ],
+        "pipes": [{"id": "q1", "vars": {"label": {"$loc": "missing.key"}}}],
+    }
+    report = ValidationReport()
+    _validate_property_value(layout, _LAYOUT_FIELD, ctx, "/p", report)
+    assert report.findings == []
+    found = {(w.code, w.path) for w in report.warnings}
+    assert any(code == "var-unknown" and path.startswith("/p/els/0/vars/level") for code, path in found)
+    assert any(code == "loc-unknown" and path.startswith("/p/pipes/0/vars/label") for code, path in found)
+    assert not any(path.startswith("/p/els/1") for _, path in found)
+
+
+def test_process_layout_field(ctx):
+    layout = {
+        "els": [{"id": "t1", "type": "tank", "vars": {"bogus": {"$var": {"path": "PLC:Motor/Speed"}}}}],
+        "pipes": [{"id": "q1", "vars": {"level": {"$var": {"path": "PLC:Motor/Speed"}}}}],
+    }
+    report = ValidationReport()
+    _validate_property_value(layout, _LAYOUT_FIELD, ctx, "/p", report)
+    codes = [(w.code, w.severity, w.path) for w in report.warnings]
+    assert ("process-layout-field", "warning", "/p/els/0/vars/bogus") in codes
+    assert ("process-layout-field", "warning", "/p/pipes/0/vars/level") in codes
+
+
+def test_process_layout_checks_click_action_targets(ctx):
+    plain = {"els": [{"id": "b1", "type": "label", "onClick": {"onClick": []}}], "pipes": []}
+    report = ValidationReport()
+    _validate_property_value(plain, _LAYOUT_FIELD, ctx, "/p", report)
+    assert report.findings == [] and report.warnings == []
+
+    broken = {
+        "els": [
+            {
+                "id": "b1",
+                "type": "label",
+                "onClick": {
+                    "onClick": [
+                        {"type": "writeDataVariable", "variable": {"$var": {"path": "PLC:Nope"}}, "writeValue": 1}
+                    ]
+                },
+            }
+        ],
+        "pipes": [],
+    }
+    report = ValidationReport()
+    _validate_property_value(broken, _LAYOUT_FIELD, ctx, "/p", report)
+    assert report.findings == []
+    assert any(w.path.startswith("/p/els/0/onClick") for w in report.warnings)

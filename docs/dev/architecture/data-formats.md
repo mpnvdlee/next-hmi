@@ -463,6 +463,35 @@ transforms (`{Round1(1)}`):
 }
 ```
 
+### Process layouts
+
+A **Process Flow** widget's `layout` property (`process-layout` field) is a raw
+object, not a property source. It holds the drawing — `els` (parts), `pipes`
+(between part ports, `from`/`to` = `{ el, port }`, optional bend points `wp`)
+and editor settings (`nextId`, `grid`, `snap`, `showGrid`). Each part and pipe
+keeps its fixed values as plain fields (`level`, `open`, `name`, `color`,
+`visible`, …), which the editor canvas draws, and any sourced value in `vars`,
+keyed by field, in the same form as a widget property:
+
+```json
+{
+  "id": "t1", "type": "tank", "x": 200, "y": 110, "w": 110, "h": 140,
+  "name": "MEDIA 001", "level": 60,
+  "vars": {
+    "level": { "$var": { "path": "PLC:TK101/Level" } },
+    "color": { "$if": { "condition": { "$var": { "path": "PLC:TK101/High" } }, "true": "#d00000", "false": "purple" } }
+  },
+  "onClick": { "onClick": [ { "type": "openDialog", "pageId": "tank-detail" } ] }
+}
+```
+
+The fields a source may drive, and the schema type each is checked as, are
+listed in `frontend/widgets/Content/ProcessFlow/fields.json`, mirrored by
+`PROCESS_LAYOUT_FIELDS` in `backend/core/validation/structure.py`. A part's
+`onClick` is an action map like any `actions` property. The binding walkers
+reach every nested `$var`, so these subscribe and validate like widget
+properties.
+
 ### Stored actions
 
 An action list is a JSON array of action objects, each discriminated by `type`

@@ -1,14 +1,41 @@
 // Process Flow layout model: element and pipe shapes, ports, orthogonal pipe
 // routing. Pure functions with no SDK globals, so the widget bundle and the
 // editor modal (src/config/components/editor/ProcessLayoutEditor) share them.
+import fieldTypes from './fields.json';
 
 export type Pt = [number, number];
 
 export type ElType = 'tank' | 'mixer' | 'valve' | 'pump' | 'node' | 'unit' | 'label' | 'sym';
 
-/** A variable binding as a property value (`{ $var: { path } }`), so the
- *  backend's binding walker subscribes it and the SDK resolvers read it. */
-export type ElVars = { value?: unknown; state?: unknown };
+/** Element fields a property source can drive. */
+export type BindField =
+  | 'level'
+  | 'value'
+  | 'open'
+  | 'on'
+  | 'name'
+  | 'text'
+  | 'tag'
+  | 'unit'
+  | 'color'
+  | 'visible'
+  | 'onClick';
+/** Pipe fields a property source can drive. */
+export type PipeField = 'color' | 'flow' | 'label' | 'visible';
+
+/** Schema type of every bindable field, shared with the backend validator
+ *  (`backend/core/validation/process_layout.py` reads the same file). */
+export const FIELD_TYPES: Record<BindField | PipeField, string> = fieldTypes;
+
+/** Sourced field values — any property source (`$var`, `$if`, `$formula`, …)
+ *  in the same form as a widget property, so the backend's binding walker
+ *  subscribes them and the SDK resolvers evaluate them. A plain value lives on
+ *  the element or pipe itself instead. */
+export type ElVars = Partial<Record<BindField, unknown>>;
+export type PipeVars = Partial<Record<PipeField, unknown>>;
+
+/** An action list per event, as an `actions` property stores it. */
+export type ActionLists = Record<string, unknown[] | undefined>;
 
 export interface FlowEl {
   id: string;
@@ -39,6 +66,8 @@ export interface FlowEl {
   rev?: string;
   /** Id of another element whose state this one mirrors (lamps, gauges, …). */
   bind?: string;
+  visible?: boolean;
+  onClick?: ActionLists;
   vars?: ElVars;
 }
 
@@ -61,6 +90,8 @@ export interface FlowPipe {
   width?: number;
   /** Custom bend points; absent = automatic route. */
   wp?: Pt[];
+  visible?: boolean;
+  vars?: PipeVars;
 }
 
 export interface FlowLayout {
@@ -73,10 +104,16 @@ export interface FlowLayout {
 }
 
 export const COLOR_KEYS = ['purple', 'pink', 'green', 'blue', 'gray', 'amber'] as const;
+/** A CSS colour as a theme token, hex, rgb()/hsl() or name: letters, digits
+ *  and `#(),.%-` only, so it is safe inside an SVG attribute. */
+const CSS_COLOR = /^[#\w\s(),.%-]{1,64}$/;
 export const colorKey = (k: string | undefined, fallback = 'gray'): string =>
   k && (COLOR_KEYS as readonly string[]).includes(k) ? k : fallback;
+/** A palette key (`blue`) as its theme colour; any other safe CSS colour as is. */
 export const colorVar = (k: string | undefined, fallback = 'gray'): string =>
-  `var(--pf-${colorKey(k, fallback)})`;
+  k && !(COLOR_KEYS as readonly string[]).includes(k) && CSS_COLOR.test(k)
+    ? k
+    : `var(--pf-${colorKey(k, fallback)})`;
 
 export const SIZES: Record<Exclude<ElType, 'sym'>, Pt> = {
   tank: [110, 140],
@@ -190,6 +227,51 @@ export function valueField(el: FlowEl): 'level' | 'value' | null {
   const k = symOf(el);
   return k && (k.reads || 'value' in k.defaults) ? 'value' : null;
 }
+export interface Bindable<F extends string = BindField> {
+  field: F;
+  label: string;
+  /** Schema type, as a widget property of this field would declare it. */
+  type: string;
+}
+
+const bind = (field: BindField, label: string): Bindable => ({
+  field,
+  label,
+  type: FIELD_TYPES[field],
+});
+
+/** The fields of `el` a property source can drive, in inspector order. */
+export function bindables(el: FlowEl): Bindable[] {
+  const out: Bindable[] = [];
+  const k = symOf(el);
+  if (el.type === 'label') out.push(bind('name', 'Text'));
+  else if (el.type === 'tank' || el.type === 'mixer') out.push(bind('name', 'Name'));
+  else if (k?.nameLabel) out.push(bind('name', k.nameLabel));
+  if (el.type !== 'label' && !(k && ['HMI controls', 'Annotation'].includes(k.cat)))
+    out.push(bind('tag', 'Tag'));
+  const textProp = k?.props.find((p) => p.k === 'text');
+  if (textProp) out.push(bind('text', textProp.l));
+  const vf = valueField(el);
+  if (vf) out.push(bind(vf, vf === 'level' ? 'Level (%)' : 'Value'));
+  if (k?.props.some((p) => p.k === 'unit')) out.push(bind('unit', 'Unit'));
+  const sf = stateField(el);
+  if (sf) out.push(bind(sf, sf === 'open' ? 'Open' : 'Running / on'));
+  // Plain valves and pumps take their colour from their state.
+  if (el.type !== 'valve' && el.type !== 'pump') out.push(bind('color', 'Color'));
+  out.push(bind('visible', 'Visible'));
+  out.push(bind('onClick', 'On click'));
+  return out;
+}
+
+export const PIPE_BINDABLES: Bindable<PipeField>[] = (
+  [
+    ['color', 'Color'],
+    ['label', 'Label'],
+    ['flow', 'Flow'],
+    ['visible', 'Visible'],
+  ] as [PipeField, string][]
+).map(([field, label]) => ({ field, label, type: FIELD_TYPES[field] }));
+
 export const isVessel = (el: FlowEl | undefined): boolean =>
   !!el && (el.type === 'tank' || el.type === 'mixer');
 /** Valves and pumps (plain or symbol) — what lamps and buttons can link to. */

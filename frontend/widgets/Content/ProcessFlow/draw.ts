@@ -17,6 +17,8 @@ import {
   stateField,
   symDims,
   symOf,
+  type BindField,
+  type PipeField,
   type FlowEl,
   type FlowPipe,
   type SymCtx,
@@ -31,7 +33,9 @@ export interface DrawCtx extends SymCtx {
 }
 
 /** Live values for one element: what bound variables (or a preview) say. */
-export type LiveValues = Partial<Pick<FlowEl, 'level' | 'open' | 'on' | 'value'>>;
+export type LiveValues = Partial<Pick<FlowEl, Exclude<BindField, 'onClick'>>>;
+/** Live values for one pipe. */
+export type PipeLiveValues = Partial<Pick<FlowPipe, PipeField>>;
 
 export function makeCtx(
   els: FlowEl[],
@@ -110,9 +114,12 @@ function tankSvg(el: FlowEl, ctx: DrawCtx): string {
   const ly = y + ry + (h - 2 * ry) * (1 - lvl / 100);
   const ty = el.type === 'mixer' ? y + h * 0.4 : y + h * 0.6;
   const clip = `${ctx.uid}-c-${el.id}`;
+  // Palette colours get the shaded liquid gradient; any other colour a flat tint.
+  const liquid =
+    !el.color || colorKey(el.color, '') ? `url(#${ctx.uid}-lq-${colorKey(el.color)})` : c;
   const body = `M${x},${y + ry} A${rx},${ry} 0 0 1 ${x + w},${y + ry} L${x + w},${y + h - ry} A${rx},${ry} 0 0 1 ${x},${y + h - ry} Z`;
   let s = `<clipPath id="${clip}"><path d="${body}"/></clipPath><path d="${body}" fill="var(--pf-tank-body)" stroke="${c}" stroke-opacity=".7" stroke-width="1.5"/>`;
-  s += `<g clip-path="url(#${clip})"><rect x="${x}" y="${ly}" width="${w}" height="${y + h - ly}" fill="url(#${ctx.uid}-lq-${colorKey(el.color)})"/>`;
+  s += `<g clip-path="url(#${clip})"><rect x="${x}" y="${ly}" width="${w}" height="${y + h - ly}" fill="${liquid}"/>`;
   s += `<ellipse cx="${cx}" cy="${ly}" rx="${rx}" ry="${ry}" fill="${c}" fill-opacity=".55" stroke="${c}" stroke-opacity=".6"/>`;
   s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${ctx.uid}-glass)"/></g>`;
   s += `<ellipse cx="${cx}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="var(--pf-cap-fill)" stroke="${c}" stroke-opacity=".8" stroke-width="1.2"/>`;
@@ -149,8 +156,9 @@ function pumpSvg(el: FlowEl, ctx: DrawCtx): string {
 function nodeSvg(el: FlowEl): string {
   const cx = el.x + el.w / 2;
   const cy = el.y + el.h / 2;
+  const c = colorVar(el.color, 'blue');
   const arrow = el.kind === 'sink' ? 'M0,-6 V5 M-4,1 L0,5 L4,1' : 'M-6,0 H5 M1,-4 L5,0 L1,4';
-  return `<circle cx="${cx}" cy="${cy}" r="15" fill="var(--pf-node-bg)" stroke="var(--pf-blue)" stroke-width="2"/><path transform="translate(${cx} ${cy})" d="${arrow}" fill="none" stroke="var(--pf-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${tagText(el)}`;
+  return `<circle cx="${cx}" cy="${cy}" r="15" fill="var(--pf-node-bg)" stroke="${c}" stroke-width="2"/><path transform="translate(${cx} ${cy})" d="${arrow}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${tagText(el)}`;
 }
 
 function unitSvg(el: FlowEl): string {
@@ -205,7 +213,7 @@ export function elSvg(
   const hit = k?.nohit
     ? ''
     : `<rect x="${el.x - pad}" y="${el.y - top}" width="${el.w + pad * 2}" height="${el.h + top}" fill="transparent"/>`;
-  const cls = `pf-el${clickable ? ' pf-clickable' : ''}${el.locked ? ' pf-locked' : ''}`;
+  const cls = `pf-el${clickable ? ' pf-clickable' : ''}${el.locked ? ' pf-locked' : ''}${el.visible === false ? ' pf-hidden' : ''}`;
   return `<g class="${cls}" data-eid="${el.id}">${hit}${DRAW[el.type](el, ctx)}${ports}</g>`;
 }
 
@@ -224,7 +232,7 @@ export function pipeSvg(p: FlowPipe, ctx: DrawCtx, selected = false): string {
   const c = colorVar(p.color, 'blue');
   const flowing = ctx.run && isFlowing(p, ctx);
   const off = ctx.run && !flowing;
-  let s = `<g class="pf-pipe" data-pid="${p.id}">`;
+  let s = `<g class="pf-pipe${p.visible === false ? ' pf-hidden' : ''}" data-pid="${p.id}">`;
   if (selected)
     s += `<path d="${d}" fill="none" stroke="var(--pf-sel)" stroke-opacity=".3" stroke-width="${wd + 7}" stroke-linejoin="round" stroke-linecap="round"/>`;
   s += `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${off ? 0.35 : 0.9}" stroke-width="${wd}" stroke-linejoin="round" stroke-linecap="round"${lt.dash ? ` stroke-dasharray="${lt.dash}"` : ''}/>`;
@@ -241,13 +249,27 @@ export function pipeSvg(p: FlowPipe, ctx: DrawCtx, selected = false): string {
   return `${s}<path class="pf-pipe-hit" d="${d}"/></g>`;
 }
 
-/** The whole drawing (pipes under parts) without defs. */
-export const sceneSvg = (
+/** The running drawing (pipes under parts) without defs: live values
+ *  applied, hidden parts and pipes left out. */
+export function sceneSvg(
   pipes: FlowPipe[],
   ctx: DrawCtx & { els: FlowEl[] },
   clickable: (el: FlowEl) => boolean = isClickable,
-): string =>
-  pipes.map((p) => pipeSvg(p, ctx)).join('') +
-  drawOrder(ctx.els)
-    .map((e) => elSvg(e, ctx, false, clickable(e)))
-    .join('');
+  pipeLive?: (p: FlowPipe) => PipeLiveValues | undefined,
+): string {
+  const shown = <T extends { visible?: boolean }>(x: T) => x.visible !== false;
+  return (
+    pipes
+      .map((p) => {
+        const o = pipeLive?.(p);
+        return o ? { ...p, ...o } : p;
+      })
+      .filter(shown)
+      .map((p) => pipeSvg(p, ctx))
+      .join('') +
+    drawOrder(ctx.els)
+      .filter(shown)
+      .map((e) => elSvg(e, ctx, false, clickable(e)))
+      .join('')
+  );
+}

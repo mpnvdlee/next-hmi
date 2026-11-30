@@ -21,7 +21,6 @@ import {
   segHandles,
   segmentMoved,
   semiPoints,
-  stateField,
   symOf,
   type FlowEl,
   type FlowLayout,
@@ -34,13 +33,13 @@ import {
   elSvg,
   makeCtx,
   pipeSvg,
-  type LiveValues,
 } from '../../../../../widgets/Content/ProcessFlow/draw';
 import * as ops from './layoutOps';
 import Inspector, { type InspectorActions } from './Inspector';
 import Palette from './Palette';
 import { itemIcon, type PaletteItem } from './paletteItems';
 import { sampleLayout } from './sample';
+import { useLiveLayout } from './useLiveLayout';
 import '../../../../../widgets/Content/ProcessFlow/style.css';
 import './style.css';
 
@@ -101,8 +100,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
   const [sel, setSel] = useState<string[]>([]);
   const [selPipe, setSelPipe] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool>('select');
-  const [running, setRunning] = useState(false);
-  const [preview, setPreview] = useState<Record<string, LiveValues>>({});
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
   const [band, setBand] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [temp, setTemp] = useState<string | null>(null);
@@ -285,31 +282,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     flush,
   };
 
-  const setMode = (runNext: boolean) => {
-    flush();
-    setRunning(runNext);
-    setPreview({});
-    if (runNext) {
-      select([]);
-      if (tool === 'pipe') setTool('select');
-    }
-  };
-
-  /** Run preview: switch a valve, pump or button locally. Never saved. */
-  const toggleInPreview = (id: string) => {
-    const d = docRef.current;
-    const ctx = makeCtx(d.els, true, uid, (el) => preview[el.id]);
-    const e = ctx.byId(id);
-    const f = e && stateField(e);
-    if (!e || !f) return;
-    const nextOn = e[f] === false;
-    const upd: Record<string, LiveValues> = { ...preview, [id]: { ...preview[id], [f]: nextOn } };
-    const target = e.bind ? ctx.byId(e.bind) : undefined;
-    const tf = target && stateField(target);
-    if (symOf(e)?.toggle && target && tf) upd[target.id] = { ...preview[target.id], [tf]: nextOn };
-    setPreview(upd);
-  };
-
   /* ---------- pointer handling ---------- */
 
   const tempPath = (from: PipeEnd, cur: Pt) => {
@@ -344,12 +316,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     };
     if (ev.button === 1 || tool === 'pan' || spaceDown) return startPan();
     const eg = t.closest('[data-eid]');
-
-    if (running) {
-      if (eg) toggleInPreview(eg.getAttribute('data-eid')!);
-      else startPan();
-      return;
-    }
 
     const sg = t.closest('[data-seg]');
     if (sg) {
@@ -530,7 +496,11 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
   const keyHandler = useRef<(ev: KeyboardEvent) => void>(() => {});
   keyHandler.current = (ev: KeyboardEvent) => {
     const tg = ev.target as HTMLElement | null;
-    const typing = !!tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
+    // Keys pressed in another dialog or drawer on top — the variable picker, a
+    // property row's editor — belong to it, not to the drawing.
+    const other = tg?.closest?.('.cfg-modal');
+    if (other && !other.classList.contains('pf-ed-modal')) return;
+    const typing = !!tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
     if (ev.key === 'Escape') {
       if (jsonOpen) setJsonOpen(false);
       else if (drag.current?.type === 'pipe') {
@@ -543,7 +513,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     if (typing || jsonOpen) return;
     const mod = ev.ctrlKey || ev.metaKey;
     const k = ev.key.toLowerCase();
-    const edit = !running;
     if (ev.code === 'Space') {
       setSpaceDown(true);
       ev.preventDefault();
@@ -555,27 +524,26 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
         else undo();
       } else if (k === 'y') redo();
       else if (k === 'c') copySel();
-      else if (k === 'v' && edit) pasteClip();
+      else if (k === 'v') pasteClip();
       else if (k === 'a') select(docRef.current.els.map((e) => e.id));
-      else if (k === 'd' && edit) run('dup');
+      else if (k === 'd') run('dup');
       else return;
       ev.preventDefault();
       return;
     }
-    if (edit && ev.shiftKey && k === 'r') run('rotate');
-    else if (edit && ev.shiftKey && k === 'f') run('flip');
-    else if (edit && k === 'l') run('lock');
-    else if (edit && ev.key === ']') run('front');
-    else if (edit && ev.key === '[') run('back');
+    if (ev.shiftKey && k === 'r') run('rotate');
+    else if (ev.shiftKey && k === 'f') run('flip');
+    else if (k === 'l') run('lock');
+    else if (ev.key === ']') run('front');
+    else if (ev.key === '[') run('back');
     else if (k === 'v') setTool('select');
-    else if (k === 'p' && edit) setTool('pipe');
+    else if (k === 'p') setTool('pipe');
     else if (k === 'h') setTool('pan');
     else if (k === 'f') fitView();
-    else if (k === 'r') setMode(!running);
-    else if (edit && (ev.key === 'Delete' || ev.key === 'Backspace')) {
+    else if (ev.key === 'Delete' || ev.key === 'Backspace') {
       ev.preventDefault();
       run('del');
-    } else if (edit && ev.key.startsWith('Arrow') && sel.length) {
+    } else if (ev.key.startsWith('Arrow') && sel.length) {
       ev.preventDefault();
       const st = ev.shiftKey ? 1 : docRef.current.grid || 10;
       const dx = ev.key === 'ArrowLeft' ? -st : ev.key === 'ArrowRight' ? st : 0;
@@ -599,7 +567,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
   /* ---------- palette drag ---------- */
 
   const grab = (it: PaletteItem, ev: ReactPointerEvent) => {
-    if (running) return;
     ev.preventDefault();
     const sx = ev.clientX;
     const sy = ev.clientY;
@@ -662,15 +629,23 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
 
   /* ---------- render ---------- */
 
+  // The canvas always shows the layout live: every sourced field evaluated
+  // against the current HMI state, flow and motors animated.
+  const { el: liveEl, pipe: livePipe } = useLiveLayout(doc);
   const scene = useMemo(() => {
-    const ctx = makeCtx(doc.els, running, uid, (el) => preview[el.id]);
+    const ctx = makeCtx(doc.els, true, uid, liveEl);
     return {
-      pipes: doc.pipes.map((p) => pipeSvg(p, ctx, p.id === selPipe)).join(''),
+      pipes: doc.pipes
+        .map((p) => {
+          const o = livePipe(p);
+          return pipeSvg(o ? { ...p, ...o } : p, ctx, p.id === selPipe);
+        })
+        .join(''),
       els: drawOrder(ctx.els)
-        .map((e) => elSvg(e, ctx, !running))
+        .map((e) => elSvg(e, ctx, true))
         .join(''),
     };
-  }, [doc, running, preview, selPipe, uid]);
+  }, [doc, liveEl, livePipe, selPipe, uid]);
 
   const byId = (id: string) => doc.els.find((e) => e.id === id);
   const single = sel.length === 1 ? byId(sel[0]) : undefined;
@@ -680,8 +655,7 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
 
   const svgCls = [
     'pf-ed-svg',
-    running && 'pf-run',
-    tool === 'pipe' && !running && 'pf-tool-pipe',
+    tool === 'pipe' && 'pf-tool-pipe',
     (tool === 'pan' || spaceDown) && 'pf-tool-pan',
   ]
     .filter(Boolean)
@@ -709,7 +683,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
               aria-pressed={tool === t}
               title={title}
               aria-label={title}
-              disabled={t === 'pipe' && running}
               onClick={() => setTool(t)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -769,25 +742,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
           </button>
         </div>
         <span className="pf-ed-spacer" />
-        <div className="pf-ed-group" role="group" aria-label="Mode">
-          <button
-            type="button"
-            className={running ? '' : 'is-on'}
-            aria-pressed={!running}
-            onClick={() => setMode(false)}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className={running ? 'is-on' : ''}
-            aria-pressed={running}
-            title="Preview with live flow (R)"
-            onClick={() => setMode(true)}
-          >
-            Run
-          </button>
-        </div>
         <button type="button" className="cfg-btn cfg-btn--sm" onClick={openJson}>
           JSON
         </button>
@@ -795,7 +749,7 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
 
       <div className="pf-ed-body">
         <aside className="pf-ed-left">
-          <Palette disabled={running} onGrab={grab} />
+          <Palette onGrab={grab} />
         </aside>
 
         <div className="pf-ed-stage hmi-process-flow">
@@ -827,62 +781,60 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
             <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
               <g dangerouslySetInnerHTML={{ __html: scene.pipes }} />
               <g dangerouslySetInnerHTML={{ __html: scene.els }} />
-              {!running && (
-                <g>
-                  {sel.map((id) => {
-                    const e = byId(id);
-                    if (!e) return null;
-                    const top = e.type === 'mixer' ? 18 : 0;
-                    return (
-                      <rect
-                        key={id}
-                        className="pf-ed-sel"
-                        x={e.x - 5}
-                        y={e.y - 5 - top}
-                        width={e.w + 10}
-                        height={e.h + 10 + top}
-                        rx={6}
-                      />
-                    );
-                  })}
-                  {single && resizable(single) && (
+              <g>
+                {sel.map((id) => {
+                  const e = byId(id);
+                  if (!e) return null;
+                  const top = e.type === 'mixer' ? 18 : 0;
+                  return (
                     <rect
-                      className="pf-ed-handle"
-                      data-handle="se"
-                      x={single.x + single.w - 4}
-                      y={single.y + single.h - 4}
-                      width={9}
-                      height={9}
-                      rx={2}
+                      key={id}
+                      className="pf-ed-sel"
+                      x={e.x - 5}
+                      y={e.y - 5 - top}
+                      width={e.w + 10}
+                      height={e.h + 10 + top}
+                      rx={6}
                     />
-                  )}
-                  {pipeSel &&
-                    segHandles(pipeSel, byId).map((h) => (
-                      <rect
-                        key={h.i}
-                        className={`pf-ed-seghandle ${h.hor ? 'pf-ed-seghandle--h' : 'pf-ed-seghandle--v'}`}
-                        data-seg={h.i}
-                        data-hor={h.hor ? 1 : 0}
-                        data-pid={pipeSel.id}
-                        x={h.x - (h.hor ? 9 : 4)}
-                        y={h.y - (h.hor ? 4 : 9)}
-                        width={h.hor ? 18 : 8}
-                        height={h.hor ? 8 : 18}
-                        rx={4}
-                      />
-                    ))}
-                  {temp && <path className="pf-ed-temp" d={temp} />}
-                  {band && (
+                  );
+                })}
+                {single && resizable(single) && (
+                  <rect
+                    className="pf-ed-handle"
+                    data-handle="se"
+                    x={single.x + single.w - 4}
+                    y={single.y + single.h - 4}
+                    width={9}
+                    height={9}
+                    rx={2}
+                  />
+                )}
+                {pipeSel &&
+                  segHandles(pipeSel, byId).map((h) => (
                     <rect
-                      className="pf-ed-band"
-                      x={band.x}
-                      y={band.y}
-                      width={band.w}
-                      height={band.h}
+                      key={h.i}
+                      className={`pf-ed-seghandle ${h.hor ? 'pf-ed-seghandle--h' : 'pf-ed-seghandle--v'}`}
+                      data-seg={h.i}
+                      data-hor={h.hor ? 1 : 0}
+                      data-pid={pipeSel.id}
+                      x={h.x - (h.hor ? 9 : 4)}
+                      y={h.y - (h.hor ? 4 : 9)}
+                      width={h.hor ? 18 : 8}
+                      height={h.hor ? 8 : 18}
+                      rx={4}
                     />
-                  )}
-                </g>
-              )}
+                  ))}
+                {temp && <path className="pf-ed-temp" d={temp} />}
+                {band && (
+                  <rect
+                    className="pf-ed-band"
+                    x={band.x}
+                    y={band.y}
+                    width={band.w}
+                    height={band.h}
+                  />
+                )}
+              </g>
             </g>
           </svg>
           <div className="pf-ed-title">
@@ -902,7 +854,7 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
         </div>
 
         <aside className="pf-ed-right">
-          <Inspector doc={doc} sel={sel} selPipe={selPipe} running={running} actions={actions} />
+          <Inspector doc={doc} sel={sel} selPipe={selPipe} actions={actions} />
         </aside>
       </div>
 

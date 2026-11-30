@@ -140,3 +140,10 @@ def test_formula_syntax_matches_frontend_parser() -> None:
     fixture = _load("formulaSyntax.json")
     assert [e for e in fixture["valid"] if not _formula_is_valid(e)] == []
     assert [e for e in fixture["invalid"] if _formula_is_valid(e)] == []
+
+
+def test_process_layout_fields_match_the_widget():
+    widget_fields = (
+        Path(__file__).resolve().parents[2] / "frontend" / "widgets" / "Content" / "ProcessFlow" / "fields.json"
+    )
+    assert json.loads(widget_fields.read_text(encoding="utf-8")) == structure.PROCESS_LAYOUT_FIELDS

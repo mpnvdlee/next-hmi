@@ -1,5 +1,5 @@
 import * as ops from './layoutOps';
-import type { FlowLayout } from '../../../../../widgets/Content/ProcessFlow/model';
+import { bindables, type FlowLayout } from '../../../../../widgets/Content/ProcessFlow/model';
 
 const two = (): FlowLayout => {
   let l = ops.emptyLayout();
@@ -89,5 +89,62 @@ describe('layoutOps', () => {
     const [l, id] = ops.addEl(ops.emptyLayout(), 'label', 0, 0);
     const next = ops.patchEl(l, id, { name: 'A much longer caption' });
     expect(next.els[0].w).toBeGreaterThan(90);
+  });
+});
+
+describe('bindables', () => {
+  const kinds = (l: FlowLayout, id: string) =>
+    bindables(l.els.find((e) => e.id === id)!).map((b) => `${b.field}:${b.type}`);
+
+  it('offers every field a part draws, plus colour, visibility and click actions', () => {
+    let l = ops.emptyLayout();
+    [l] = ops.addEl(l, 'label', 0, 0);
+    [l] = ops.addEl(l, 'tank', 0, 0);
+    [l] = ops.addEl(l, 'valve', 0, 0);
+    [l] = ops.addEl(l, 'sym', 0, 0, 'readout');
+    [l] = ops.addEl(l, 'sym', 0, 0, 'note');
+    [l] = ops.addEl(l, 'sym', 0, 0, 'pump_gear');
+    expect(kinds(l, 'e1')).toEqual([
+      'name:string',
+      'color:color',
+      'visible:boolean',
+      'onClick:actions',
+    ]);
+    expect(kinds(l, 'e2')).toEqual([
+      'name:string',
+      'tag:string',
+      'level:float',
+      'color:color',
+      'visible:boolean',
+      'onClick:actions',
+    ]);
+    // A plain valve takes its colour from its state.
+    expect(kinds(l, 'e3')).toEqual([
+      'tag:string',
+      'open:boolean',
+      'visible:boolean',
+      'onClick:actions',
+    ]);
+    expect(kinds(l, 'e4')).toEqual([
+      'name:string',
+      'value:float',
+      'unit:string',
+      'color:color',
+      'visible:boolean',
+      'onClick:actions',
+    ]);
+    expect(kinds(l, 'e5')).toEqual([
+      'text:string',
+      'color:color',
+      'visible:boolean',
+      'onClick:actions',
+    ]);
+    expect(kinds(l, 'e6')).toEqual([
+      'tag:string',
+      'on:boolean',
+      'color:color',
+      'visible:boolean',
+      'onClick:actions',
+    ]);
   });
 });

@@ -1,14 +1,22 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { act } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { useVariableStore } from '@hmi/store/variableStore';
 import ProcessLayoutEditor from './index';
 import type { FlowLayout } from '../../../../../widgets/Content/ProcessFlow/model';
 
 async function openEditor(value: unknown = undefined) {
   const onChange = vi.fn<(v: FlowLayout) => void>();
   const user = userEvent.setup();
-  render(<ProcessLayoutEditor value={value} onChange={onChange} />);
+  render(
+    <MemoryRouter>
+      <ProcessLayoutEditor value={value} onChange={onChange} />
+    </MemoryRouter>,
+  );
   await user.click(screen.getByRole('button', { name: 'Edit layout…' }));
-  await screen.findByText('Edit process layout');
+  // The editor is a lazy chunk carrying the full properties-row editors.
+  await screen.findByText('Edit process layout', {}, { timeout: 15000 });
   return { onChange, user };
 }
 
@@ -50,7 +58,7 @@ describe('ProcessLayoutEditor', () => {
     expect(screen.getByText('16 parts, 15 pipes')).toBeInTheDocument();
   });
 
-  it('stores a typed variable as a $var binding', async () => {
+  it('edits a part through property rows and keeps fixed values on the part', async () => {
     const { onChange, user } = await openEditor({
       els: [{ id: 'v1', type: 'valve', x: 0, y: 0, w: 30, h: 30, tag: 'V-1', open: true }],
       pipes: [],
@@ -59,12 +67,57 @@ describe('ProcessLayoutEditor', () => {
     fireEvent.pointerDown(el, { clientX: 0, clientY: 0 });
     fireEvent.pointerUp(el, { clientX: 0, clientY: 0 });
 
-    await user.type(screen.getByLabelText('Open variable'), 'PLC:V1/Open');
+    for (const label of ['Tag', 'Open', 'Visible', 'On click'])
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+
+    const tag = screen.getByDisplayValue('V-1');
+    await user.clear(tag);
+    await user.type(tag, 'V-200');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(onChange.mock.calls[0][0].els[0].vars).toEqual({
-      state: { $var: { path: 'PLC:V1/Open' } },
+    const saved = onChange.mock.calls[0][0].els[0];
+    expect(saved.tag).toBe('V-200');
+    expect(saved.vars).toBeUndefined();
+  }, 30000);
+
+  it('draws the canvas live from the current variable values', async () => {
+    useVariableStore.setState({ values: { 'PLC:T1/Level': 37, 'PLC:V1/Open': true } });
+    await openEditor({
+      els: [
+        {
+          id: 't1',
+          type: 'tank',
+          x: 0,
+          y: 0,
+          w: 110,
+          h: 140,
+          name: 'FEED',
+          level: 80,
+          vars: { level: { $var: { path: 'PLC:T1/Level' } } },
+        },
+        {
+          id: 'v1',
+          type: 'valve',
+          x: 200,
+          y: 200,
+          w: 30,
+          h: 30,
+          open: true,
+          vars: { open: { $var: { path: 'PLC:V1/Open' } } },
+        },
+      ],
+      pipes: [{ id: 'q1', from: { el: 't1', port: 'b' }, to: { el: 'v1', port: 'l' }, flow: true }],
     });
-  });
+    expect(screen.getByText('37%')).toBeInTheDocument();
+    expect(document.querySelectorAll('.pf-flow')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
+
+    act(() => {
+      useVariableStore.getState().setScalar('PLC:T1/Level', 64);
+      useVariableStore.getState().setScalar('PLC:V1/Open', false);
+    });
+    expect(screen.getByText('64%')).toBeInTheDocument();
+    expect(document.querySelectorAll('.pf-flow')).toHaveLength(0);
+  }, 30000);
 
   it('asks before discarding unsaved edits', async () => {
     const { onChange, user } = await openEditor();

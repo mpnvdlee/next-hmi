@@ -1,6 +1,20 @@
 /* @jsxRuntime classic */
-import { layoutBounds, readLayout, stateField, valueField, type FlowEl } from './model';
-import { defsSvg, isClickable, makeCtx, sceneSvg, type LiveValues } from './draw';
+import {
+  bindables,
+  layoutBounds,
+  PIPE_BINDABLES,
+  readLayout,
+  stateField,
+  type FlowEl,
+} from './model';
+import {
+  defsSvg,
+  isClickable,
+  makeCtx,
+  sceneSvg,
+  type LiveValues,
+  type PipeLiveValues,
+} from './draw';
 import './symbols';
 
 export const schema = {
@@ -9,7 +23,7 @@ export const schema = {
     label: 'Layout',
     group: 'Drawing',
     description:
-      'Tanks, valves, pumps, symbols and the pipes between them. Parts can bind to variables.',
+      'Tanks, valves, pumps, symbols and the pipes between them. Levels, states and text can bind to variables.',
   },
   animate: {
     type: 'boolean' as const,
@@ -23,71 +37,146 @@ export const schema = {
 export const displayName = 'Process Flow';
 export const category = 'Content & controls';
 export const description =
-  'A process drawing of vessels, valves, pumps and pipes, with levels and states bound to variables.';
+  'A process drawing of vessels, valves, pumps and pipes, with levels, states and text bound to variables.';
 export const icon = { type: 'builtin', name: 'flow-arrow' } as const;
 
 type Writer = ((value: unknown) => void) | undefined;
-
-/** Subscribes one element's bindings. Renders nothing; reports live values up
- *  so pipes can follow the state of the parts at both of their ends. */
-function Feed({
-  el,
-  report,
-  writers,
-}: {
+type Owner = 'el' | 'pipe';
+type Report = (owner: Owner, id: string, field: string, value: unknown) => void;
+interface FeedProps {
   key?: string;
-  el: FlowEl;
-  report: (id: string, live: LiveValues) => void;
-  writers: { current: Record<string, Writer> };
-}) {
-  const vars = el.vars as Record<string, unknown>;
-  const value = usePropNumber(vars, 'value', null);
-  const state = usePropBoolean(vars, 'state', null);
-  const write = useWriteVariable(vars, 'state');
-  const vf = valueField(el);
-  const sf = stateField(el);
+  owner: Owner;
+  id: string;
+  vars: Record<string, unknown>;
+  field: string;
+  report: Report;
+}
 
+// One subscription per sourced field. Each evaluates its source through the
+// resolver for its type — so `$var`, `$if`, `$formula` and every other source
+// work — and renders nothing; the parent applies the values to the drawing, so
+// pipes can follow the parts at both of their ends.
+function useReport({ owner, id, field, report }: FeedProps, value: unknown) {
   useEffect(() => {
-    const live: LiveValues = {};
-    if (vf && value !== null) live[vf] = value;
-    if (sf && state !== null) live[sf] = state;
-    report(el.id, live);
-  }, [el.id, vf, sf, value, state, report]);
-
-  useEffect(() => {
-    const map = writers.current;
-    map[el.id] = write.canWrite ? write : undefined;
-    return () => {
-      delete map[el.id];
-    };
-  }, [el.id, write, writers]);
-
+    report(owner, id, field, value);
+    return () => report(owner, id, field, null);
+  }, [owner, id, field, value, report]);
+}
+function NumberFeed(p: FeedProps) {
+  useReport(p, usePropNumber(p.vars, p.field, null));
   return null;
 }
+function TextFeed(p: FeedProps) {
+  useReport(p, usePropString(p.vars, p.field, null));
+  return null;
+}
+/** A boolean; on a part's Open/Running field also how the operator switches it. */
+function BoolFeed(p: FeedProps & { writers?: { current: Record<string, Writer> } }) {
+  useReport(p, usePropBoolean(p.vars, p.field, null));
+  const write = useWriteVariable(p.vars, p.field);
+  const { writers, id } = p;
+  useEffect(() => {
+    if (!writers) return undefined;
+    const map = writers.current;
+    map[id] = write.canWrite ? write : undefined;
+    return () => {
+      delete map[id];
+    };
+  }, [id, write, writers]);
+  return null;
+}
+
+function feedFor(p: FeedProps, type: string, writers?: { current: Record<string, Writer> }) {
+  if (type === 'float') return <NumberFeed {...p} />;
+  if (type === 'boolean') return <BoolFeed {...p} writers={writers} />;
+  if (type === 'string' || type === 'color') return <TextFeed {...p} />;
+  return null; // actions are read on click, not subscribed
+}
+
+const actionsOf = (el: FlowEl) => el.onClick?.onClick ?? [];
 
 export default function ProcessFlow({ properties, layout }: HmiWidgetProps) {
   const data = useMemo(() => readLayout(properties?.layout), [properties?.layout]);
   const animate = usePropBoolean(properties, 'animate', true);
   const uid = useRef(`pf${Math.random().toString(36).slice(2, 8)}`).current;
-  const [live, setLive] = useState<Record<string, LiveValues>>({});
+  const scope = useHmiScope();
+  const evalCtx = useEvalContext();
+  const [live, setLive] = useState<Record<string, Record<string, unknown>>>({});
   const writers = useRef<Record<string, Writer>>({});
 
-  const report = useCallback(
-    (id: string, values: LiveValues) => setLive((prev) => ({ ...prev, [id]: values })),
+  const report = useCallback<Report>(
+    (owner, id, field, value) =>
+      setLive((prev) => {
+        const key = `${owner}:${id}`;
+        const next = { ...prev[key] };
+        if (value === null) delete next[field];
+        else next[field] = value;
+        return { ...prev, [key]: next };
+      }),
     [],
   );
 
-  const bound = data.els.filter((e) => e.vars && (e.vars.value != null || e.vars.state != null));
-  const ctx = makeCtx(data.els, animate, uid, (el) => live[el.id]);
+  const feeds = [
+    ...data.els.flatMap((el) =>
+      bindables(el)
+        .filter((b) => el.vars?.[b.field] != null)
+        .map((b) =>
+          feedFor(
+            {
+              key: `el:${el.id}:${b.field}`,
+              owner: 'el',
+              id: el.id,
+              vars: el.vars!,
+              field: b.field,
+              report,
+            },
+            b.type,
+            b.field === stateField(el) ? writers : undefined,
+          ),
+        ),
+    ),
+    ...data.pipes.flatMap((p) =>
+      PIPE_BINDABLES.filter((b) => p.vars?.[b.field] != null).map((b) =>
+        feedFor(
+          {
+            key: `pipe:${p.id}:${b.field}`,
+            owner: 'pipe',
+            id: p.id,
+            vars: p.vars!,
+            field: b.field,
+            report,
+          },
+          b.type,
+        ),
+      ),
+    ),
+  ];
+  const ctx = makeCtx(data.els, animate, uid, (el) => live[`el:${el.id}`] as LiveValues);
   const box = layoutBounds(ctx.els);
-  const canSwitch = (el: FlowEl) => isClickable(el) && !!el.vars?.state;
+  const canSwitch = (el: FlowEl) => {
+    const f = stateField(el);
+    return isClickable(el) && !!f && el.vars?.[f] != null;
+  };
+  const clickable = (el: FlowEl) => actionsOf(el).length > 0 || canSwitch(el);
 
+  /** A click runs the part's On click actions; without any, it switches a
+   *  part whose Open/Running source is a writable variable. */
   function handleClick(ev: { target: EventTarget }) {
     const g = (ev.target as Element).closest?.('[data-eid]');
     const el = g && ctx.byId(g.getAttribute('data-eid') ?? '');
-    const f = el && stateField(el);
-    const write = el && writers.current[el.id];
-    if (el && f && write) write(el[f] === false);
+    if (!el) return;
+    const actions = actionsOf(el);
+    if (actions.length) {
+      executeWidgetActions(actions as ComponentAction[], {
+        scope,
+        evalCtx,
+        anchorEl: g as unknown as HTMLElement,
+      });
+      return;
+    }
+    const f = stateField(el);
+    const write = writers.current[el.id];
+    if (f && write) write(el[f] === false);
   }
 
   if (!box) {
@@ -104,9 +193,7 @@ export default function ProcessFlow({ properties, layout }: HmiWidgetProps) {
   const pad = 20;
   return (
     <div className="hmi-component hmi-process-flow" style={selfLayoutStyle(layout)}>
-      {bound.map((el) => (
-        <Feed key={el.id} el={el} report={report} writers={writers} />
-      ))}
+      {feeds}
       <svg
         className={`hmi-process-flow__svg${animate ? ' pf-run' : ''}`}
         viewBox={`${box.x - pad} ${box.y - pad} ${box.w + pad * 2} ${box.h + pad * 2}`}
@@ -114,7 +201,11 @@ export default function ProcessFlow({ properties, layout }: HmiWidgetProps) {
         role="img"
         aria-label="Process flow"
         onClick={handleClick}
-        dangerouslySetInnerHTML={{ __html: defsSvg(uid) + sceneSvg(data.pipes, ctx, canSwitch) }}
+        dangerouslySetInnerHTML={{
+          __html:
+            defsSvg(uid) +
+            sceneSvg(data.pipes, ctx, clickable, (p) => live[`pipe:${p.id}`] as PipeLiveValues),
+        }}
       />
     </div>
   );

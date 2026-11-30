@@ -162,10 +162,6 @@
   cursor: not-allowed;
 }
 
-.pf-ed-svg.pf-run .pf-el.pf-clickable {
-  cursor: pointer;
-}
-
 .pf-ed-svg.pf-tool-pipe {
   cursor: crosshair;
 }
@@ -636,4 +632,16 @@
   .pf-ed-right {
     display: none;
   }
+}
+
+/* A part or pipe whose static Visible is off: still editable, shown faded. */
+.pf-ed-svg .pf-hidden {
+  opacity: 0.35;
+}
+
+/* The data rows are the properties panel's own field groups. */
+.pf-ed-data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cfg-space-2);
 }

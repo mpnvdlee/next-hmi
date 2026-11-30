@@ -284,7 +284,7 @@ The current page's title and icon, or your own override text.
 
 ### Process Flow
 
-A process drawing of vessels, valves, pumps and pipes, with levels and states bound to variables.
+A process drawing of vessels, valves, pumps and pipes, with levels, states and text bound to variables.
 
 | Property | Label | Type |
 |---|---|---|

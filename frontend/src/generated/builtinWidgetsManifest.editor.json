@@ -748,7 +748,7 @@
     }
   },
   "Content/ProcessFlow": {
-    "description": "A process drawing of vessels, valves, pumps and pipes, with levels and states bound to variables.",
+    "description": "A process drawing of vessels, valves, pumps and pipes, with levels, states and text bound to variables.",
     "icon": {
       "type": "builtin",
       "name": "flow-arrow"
@@ -757,7 +757,7 @@
       "layout": {
         "label": "Layout",
         "group": "Drawing",
-        "description": "Tanks, valves, pumps, symbols and the pipes between them. Parts can bind to variables."
+        "description": "Tanks, valves, pumps, symbols and the pipes between them. Levels, states and text can bind to variables."
       },
       "animate": {
         "label": "Animate flow",

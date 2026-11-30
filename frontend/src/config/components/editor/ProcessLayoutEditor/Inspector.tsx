@@ -1,6 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
-import { getPropBinding } from '@hmi/components/layoutUtils';
-import { useVariableStore } from '@hmi/store/variableStore';
+import { type CSSProperties, type ReactNode } from 'react';
 import {
   COLOR_KEYS,
   colorVar,
@@ -10,15 +8,15 @@ import {
   LINE_TYPES,
   portList,
   portName,
-  stateField,
   symOf,
   typeName,
-  valueField,
-  type ElVars,
+  bindables,
+  PIPE_BINDABLES,
   type FlowEl,
   type FlowLayout,
   type FlowPipe,
 } from '../../../../../widgets/Content/ProcessFlow/model';
+import DataRows from './DataRows';
 import type { AlignKind } from './layoutOps';
 
 export interface InspectorActions {
@@ -36,7 +34,6 @@ interface Props {
   doc: FlowLayout;
   sel: string[];
   selPipe: string | null;
-  running: boolean;
   actions: InspectorActions;
 }
 
@@ -117,51 +114,6 @@ function NumberInput({
         if (Number.isFinite(v)) onChange(min != null ? Math.max(min, v) : v);
       }}
     />
-  );
-}
-
-/** A variable picked by its "datasource:path" key, stored as a `$var` binding. */
-function VarField({
-  label,
-  vars,
-  slot,
-  onChange,
-  onCommit,
-}: {
-  label: string;
-  vars: ElVars | undefined;
-  slot: keyof ElVars;
-  onChange(vars: ElVars | undefined): void;
-  onCommit(): void;
-}) {
-  const listId = useId();
-  const keys = useVariableStore((s) => s.varMeta);
-  const current = getPropBinding(vars as Record<string, unknown> | undefined, slot)?.path ?? '';
-  return (
-    <Field label={label}>
-      <input
-        type="text"
-        className="cfg-prop-input pf-ed-mono"
-        list={listId}
-        placeholder="datasource:path"
-        value={current}
-        onBlur={onCommit}
-        onChange={(e) => {
-          const path = e.target.value.trim();
-          const next: ElVars = { ...vars };
-          if (path) next[slot] = { $var: { path } };
-          else delete next[slot];
-          onChange(next.value == null && next.state == null ? undefined : next);
-        }}
-      />
-      <datalist id={listId}>
-        {Object.keys(keys)
-          .slice(0, 500)
-          .map((k) => (
-            <option key={k} value={k} />
-          ))}
-      </datalist>
-    </Field>
   );
 }
 
@@ -282,18 +234,18 @@ function PipeInspector({
   return (
     <>
       <Head title="Pipe" sub={`${elLabel(fa)} → ${elLabel(ta)}`} />
-      <Field label="Color">
-        <Swatches value={p.color} onPick={(color) => set({ color })} />
-      </Field>
-      <Field label="Label">
-        <input
-          type="text"
-          className="cfg-prop-input"
-          placeholder="e.g. 12 l/min"
-          value={p.label ?? ''}
-          onChange={(e) => actions.patchPipe(p.id, { label: e.target.value }, false)}
-          onBlur={actions.flush}
+      <div className="pf-ed-data" onBlur={actions.flush}>
+        <DataRows
+          binds={PIPE_BINDABLES}
+          plain={(f) => p[f]}
+          vars={p.vars}
+          onChange={(patch, vars) =>
+            actions.patchPipe(p.id, { ...patch, vars } as Partial<FlowPipe>, false)
+          }
         />
+      </div>
+      <Field label="Palette">
+        <Swatches value={p.color} onPick={(color) => set({ color })} />
       </Field>
       <Field label="Line type">
         <select
@@ -315,14 +267,6 @@ function PipeInspector({
           onChange={(e) => set({ arrow: e.target.checked })}
         />
         Show flow direction arrow
-      </label>
-      <label className="pf-ed-check">
-        <input
-          type="checkbox"
-          checked={!!p.flow}
-          onChange={(e) => set({ flow: e.target.checked })}
-        />
-        Animate flow while running
       </label>
       <Field label="Route">
         <div className="pf-ed-route">
@@ -443,77 +387,80 @@ function ElInspector({
     </Field>
   );
   const linkable = doc.els.filter((x) => x.id !== e.id && (isVessel(x) || isSwitchable(x)));
-  const sf = stateField(e);
-  const vf = valueField(e);
+  const binds = bindables(e);
+  const bound = new Set<string>(binds.map((b) => b.field));
 
+  // Fields with a data row are edited there; the rest keep their own control.
   const symProps =
-    k?.props.map((p) => {
-      const v = e[p.k];
-      if (p.t === 'text') return text(p.k as 'unit', p.l);
-      if (p.t === 'area')
+    k?.props
+      .filter((p) => !bound.has(p.k))
+      .map((p) => {
+        const v = e[p.k];
+        if (p.t === 'text') return text(p.k as 'unit', p.l);
+        if (p.t === 'area')
+          return (
+            <Field label={p.l} key={p.k}>
+              <textarea
+                className="cfg-prop-input"
+                rows={3}
+                value={(v as string | undefined) ?? ''}
+                onChange={(ev) => set({ [p.k]: ev.target.value }, false)}
+                onBlur={actions.flush}
+              />
+            </Field>
+          );
+        if (p.t === 'range')
+          return (
+            <Field label={`${p.l} · ${Math.round(Number(v ?? 50))}`} key={p.k}>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Number(v ?? 50)}
+                onChange={(ev) => set({ [p.k]: Number(ev.target.value) }, false)}
+                onPointerUp={actions.flush}
+                onKeyUp={actions.flush}
+              />
+            </Field>
+          );
+        if (p.t === 'seg')
+          return (
+            <Field label={p.l} key={p.k}>
+              <Seg
+                value={String(v ?? '')}
+                options={p.opts ?? []}
+                onPick={(nv) => set({ [p.k]: nv })}
+              />
+            </Field>
+          );
+        if (p.t === 'bind')
+          return (
+            <Field label={p.l} key={p.k}>
+              <select
+                className="cfg-prop-input"
+                value={e.bind ?? ''}
+                onChange={(ev) => set({ bind: ev.target.value || undefined })}
+              >
+                <option value="">None</option>
+                {linkable.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {elLabel(x)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          );
         return (
-          <Field label={p.l} key={p.k}>
-            <textarea
-              className="cfg-prop-input"
-              rows={3}
-              value={(v as string | undefined) ?? ''}
-              onChange={(ev) => set({ [p.k]: ev.target.value }, false)}
-              onBlur={actions.flush}
-            />
-          </Field>
-        );
-      if (p.t === 'range')
-        return (
-          <Field label={`${p.l} · ${Math.round(Number(v ?? 50))}`} key={p.k}>
+          <label className="pf-ed-check" key={p.k}>
             <input
-              type="range"
-              min={0}
-              max={100}
-              value={Number(v ?? 50)}
-              onChange={(ev) => set({ [p.k]: Number(ev.target.value) }, false)}
-              onPointerUp={actions.flush}
-              onKeyUp={actions.flush}
+              type="checkbox"
+              checked={!!v}
+              onChange={(ev) => set({ [p.k]: ev.target.checked })}
             />
-          </Field>
+            {p.l}
+          </label>
         );
-      if (p.t === 'seg')
-        return (
-          <Field label={p.l} key={p.k}>
-            <Seg
-              value={String(v ?? '')}
-              options={p.opts ?? []}
-              onPick={(nv) => set({ [p.k]: nv })}
-            />
-          </Field>
-        );
-      if (p.t === 'bind')
-        return (
-          <Field label={p.l} key={p.k}>
-            <select
-              className="cfg-prop-input"
-              value={e.bind ?? ''}
-              onChange={(ev) => set({ bind: ev.target.value || undefined })}
-            >
-              <option value="">None</option>
-              {linkable.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {elLabel(x)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        );
-      return (
-        <label className="pf-ed-check" key={p.k}>
-          <input
-            type="checkbox"
-            checked={!!v}
-            onChange={(ev) => set({ [p.k]: ev.target.checked })}
-          />
-          {p.l}
-        </label>
-      );
-    }) ?? [];
+      }) ?? [];
 
   const resizable = k
     ? k.resize && !((e.rot || 0) % 180)
@@ -523,50 +470,9 @@ function ElInspector({
   return (
     <>
       <Head title={elLabel(e)} sub={typeName(e)} />
-      {k?.nameLabel && text('name', k.nameLabel)}
-      {k && !['HMI controls', 'Annotation'].includes(k.cat) && text('tag', 'Tag')}
       {symProps}
-      {t === 'label' && text('name', 'Text')}
-      {(t === 'tank' || t === 'mixer' || t === 'unit') && text('name', 'Name')}
-      {!k && t !== 'label' && text('tag', 'Tag')}
+      {t === 'unit' && text('name', 'Name')}
       {t === 'unit' && text('glyph', 'Symbol')}
-      {(t === 'tank' || t === 'mixer') && (
-        <Field label={`Level · ${Math.round(e.level ?? 0)}%`}>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={e.level ?? 0}
-            onChange={(ev) => set({ level: Number(ev.target.value) }, false)}
-            onPointerUp={actions.flush}
-            onKeyUp={actions.flush}
-          />
-        </Field>
-      )}
-      {sf === 'open' && (
-        <Field label="State">
-          <Seg
-            value={e.open !== false}
-            options={[
-              [true, 'Open'],
-              [false, 'Closed'],
-            ]}
-            onPick={(open) => set({ open })}
-          />
-        </Field>
-      )}
-      {sf === 'on' && (t === 'pump' || k?.pump) && (
-        <Field label="State">
-          <Seg
-            value={e.on !== false}
-            options={[
-              [true, 'Running'],
-              [false, 'Stopped'],
-            ]}
-            onPick={(on) => set({ on })}
-          />
-        </Field>
-      )}
       {t === 'node' && (
         <Field label="Type">
           <Seg
@@ -589,35 +495,23 @@ function ElInspector({
           />
         </Field>
       )}
-      {(sf || vf) && (
-        <div className="pf-ed-section">
-          <h4>Live data</h4>
-          {vf && (
-            <VarField
-              label={vf === 'level' ? 'Level variable (%)' : 'Value variable'}
-              vars={e.vars}
-              slot="value"
-              onChange={(vars) => set({ vars }, false)}
-              onCommit={actions.flush}
-            />
-          )}
-          {sf && (
-            <VarField
-              label={sf === 'open' ? 'Open variable' : 'Running / on variable'}
-              vars={e.vars}
-              slot="state"
-              onChange={(vars) => set({ vars }, false)}
-              onCommit={actions.flush}
-            />
-          )}
-          <span className="pf-ed-hint">
-            Bound values replace the ones above at runtime. Clicking a part with a writable state
-            variable switches it.
-          </span>
-        </div>
-      )}
-      {(e.color || k) && (
-        <Field label="Color">
+      <div className="pf-ed-section pf-ed-data" onBlur={actions.flush}>
+        <h4>Data</h4>
+        <DataRows
+          binds={binds}
+          plain={(f) => e[f]}
+          vars={e.vars}
+          onChange={(patch, vars) => set({ ...patch, vars } as Partial<FlowEl>, false)}
+        />
+        <span className="pf-ed-hint">
+          Each field takes a fixed value or any property source. The canvas shows sourced fields
+          live; a source with no value yet shows the fixed value. A part with On click actions runs
+          them when clicked; without, clicking switches a part whose Open or Running field is a
+          writable variable.
+        </span>
+      </div>
+      {binds.some((b) => b.field === 'color') && (
+        <Field label="Palette">
           <Swatches value={e.color} onPick={(color) => set({ color })} />
         </Field>
       )}
@@ -666,10 +560,9 @@ const SHORTCUTS: [string, string][] = [
   ['Nudge', 'Arrows'],
   ['Delete', 'Del'],
   ['Zoom / fit', 'Wheel  F'],
-  ['Run preview', 'R'],
 ];
 
-export default function Inspector({ doc, sel, selPipe, running, actions }: Props) {
+export default function Inspector({ doc, sel, selPipe, actions }: Props) {
   const pipe = selPipe ? doc.pipes.find((p) => p.id === selPipe) : undefined;
   if (pipe) return <PipeInspector doc={doc} p={pipe} actions={actions} />;
 
@@ -709,7 +602,7 @@ export default function Inspector({ doc, sel, selPipe, running, actions }: Props
 
   return (
     <>
-      <Head title="Canvas" sub={running ? 'Run preview' : 'Editing'} />
+      <Head title="Canvas" sub="Layout" />
       <dl className="pf-ed-kv">
         <dt>Parts</dt>
         <dd>{doc.els.length}</dd>
@@ -744,22 +637,15 @@ export default function Inspector({ doc, sel, selPipe, running, actions }: Props
         Show grid
       </label>
       <div className="pf-ed-section">
-        <h4>{running ? 'In run preview' : 'Shortcuts'}</h4>
-        {running ? (
-          <span className="pf-ed-hint">
-            Click a valve to open or close it and a pump to start or stop it. Pipes stop flowing
-            when a part on them is off. Nothing you switch here is saved.
-          </span>
-        ) : (
-          <ul className="pf-ed-keys">
-            {SHORTCUTS.map(([what, keys]) => (
-              <li key={what}>
-                {what}
-                <kbd>{keys}</kbd>
-              </li>
-            ))}
-          </ul>
-        )}
+        <h4>Shortcuts</h4>
+        <ul className="pf-ed-keys">
+          {SHORTCUTS.map(([what, keys]) => (
+            <li key={what}>
+              {what}
+              <kbd>{keys}</kbd>
+            </li>
+          ))}
+        </ul>
       </div>
     </>
   );
