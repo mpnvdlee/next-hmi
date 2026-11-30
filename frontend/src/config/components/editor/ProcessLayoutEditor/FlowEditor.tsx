@@ -15,17 +15,7 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from '@config/components/ui/ContextMenu';
-import {
-  ArrowUUpLeft,
-  ArrowUUpRight,
-  CornersOut,
-  Cursor,
-  DotsThree,
-  Minus,
-  Path,
-  Plus,
-  Question,
-} from '@phosphor-icons/react';
+import { CornersOut, Cursor, DotsThree, Minus, Path, Plus, Question } from '@phosphor-icons/react';
 import ModalShell, { ModalCloseButton } from '@config/components/ui/ModalShell';
 import {
   layoutBounds,
@@ -58,6 +48,7 @@ import { itemIcon, type PaletteItem } from './paletteItems';
 import { sampleLayout } from './sample';
 import { useLiveLayout } from './useLiveLayout';
 import '../../../../../widgets/Content/ProcessFlow/style.css';
+import '@config/components/shell/ConfigTopBar/style.css';
 import '@config/components/ui/ConfigWorkspace/style.css';
 import '../LivePreview/style.css';
 import './style.css';
@@ -755,29 +746,6 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
               </button>
             ))}
           </div>
-          <span className="editor-preview-toolbar__label">History</span>
-          <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
-            <button
-              type="button"
-              className={SEG_BTN}
-              title="Undo (Ctrl+Z)"
-              aria-label="Undo"
-              disabled={!past.current.length && !pending.current}
-              onClick={undo}
-            >
-              <ArrowUUpLeft size={16} />
-            </button>
-            <button
-              type="button"
-              className={SEG_BTN}
-              title="Redo (Ctrl+Y)"
-              aria-label="Redo"
-              disabled={!future.current.length}
-              onClick={redo}
-            >
-              <ArrowUUpRight size={16} />
-            </button>
-          </div>
           <span className="editor-preview-toolbar__label">Zoom</span>
           <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
             <button
@@ -811,6 +779,27 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
           </div>
         </div>
         <div className="cfg-workspace__actions">
+          {/* Placed and drawn like undo / redo in the app's top bar. */}
+          <button
+            type="button"
+            className="cfg-header__btn"
+            title="Undo (Ctrl+Z)"
+            aria-label="Undo"
+            disabled={!past.current.length && !pending.current}
+            onClick={undo}
+          >
+            ↶
+          </button>
+          <button
+            type="button"
+            className="cfg-header__btn"
+            title="Redo (Ctrl+Y)"
+            aria-label="Redo"
+            disabled={!future.current.length}
+            onClick={redo}
+          >
+            ↷
+          </button>
           <div className="editor-preview-toolbar__seg cfg-header-control" role="group">
             <button
               type="button"
