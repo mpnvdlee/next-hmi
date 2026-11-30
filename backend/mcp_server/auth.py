@@ -7,12 +7,12 @@ session logic:
 * the same manager device-admin session cookie the dashboard uses — full
   workspace access, since a signed-in operator already has that privilege
   through the dashboard's own project list and per-project MCP toggle; or
-* an MCP bearer token (``core.mcp_tokens``), scoped to exactly one project and
-  to ``read`` or ``write`` access, paired once with the device-admin password
-  the same way peer-transfer tokens are (see ``api.mcp_auth_api``).
+* an MCP bearer token (``core.mcp_tokens``), scoped to ``read`` or ``write``
+  access and covering every project, created from Settings > Tokens or paired
+  once with the device-admin password (see ``api.mcp_auth_api``).
 
 The middleware only decides *whether* a request may reach the MCP tool layer
-at all; per-call project/access authorization happens in
+at all; per-call access authorization happens in
 ``require_mcp_access``, called from ``mcp_server.scoped``'s wrapper — the only
 place that knows which ``project`` argument a given tool call names. The
 identity the middleware authenticates travels from the ASGI layer to that
@@ -26,9 +26,10 @@ still can't write to a project that has MCP writes turned off.
 
 Threat model:
 
-* **Cross-project access** — impossible for a token: it names exactly one
-  project and every tool call re-checks it here, inside the already-resolved
-  ``use_project`` scope.
+* **Cross-project access** — by design: a token reaches every project, as
+  ``docs/dev/reference/mcp.md`` states. What narrows it is its access level,
+  re-checked on every tool call (a ``read`` token cannot write), and each
+  project's ``mcpEnabled`` flag, which refuses writes whatever the token.
 * **Request provenance** — a token is bound to the device-admin password
   generation (``core.manager_auth.credential_generation()``) and stops
   resolving the instant the password changes, independent of the explicit
