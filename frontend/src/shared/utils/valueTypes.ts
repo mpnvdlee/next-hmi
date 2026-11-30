@@ -32,6 +32,7 @@ export const EDITOR_KINDS = [
   'groups',
   'image-indicators',
   'child-positions',
+  'process-layout',
   'menu-items',
   'page-group',
   'slot',

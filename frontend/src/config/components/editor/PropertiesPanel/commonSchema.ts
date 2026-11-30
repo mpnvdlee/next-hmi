@@ -21,6 +21,7 @@ import { acceptedValueTypes, primaryType } from '@shared/utils/valueTypes';
 const MULTI_EXCLUDED_TYPES = new Set([
   'image-indicators',
   'child-positions',
+  'process-layout',
   'menu-items',
   'actions',
   'option-list',

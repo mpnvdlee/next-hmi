@@ -850,6 +850,7 @@ A variable fits a token when its array-ness and base type match exactly — a `f
 | `actions`           | `executeWidgetActions(props[key][event])`  |
 | `groups`            | read `properties.<key>` as `string[]`      |
 | `image-indicators`  | consumed by `ImageIndicators` widget       |
+| `process-layout`    | consumed by `ProcessFlow` widget           |
 | `page-group`        | read `properties.<key>` as `string`        |
 
 ### Field options

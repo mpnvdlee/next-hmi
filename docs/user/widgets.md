@@ -69,3 +69,15 @@ When the URL comes from a variable, a URL parameter or any other source and the 
 > | Outbound target origin, `*` | Sent to any site | Treated as the origin of the URL; a warning |
 > | Allowed inbound origins, `*` or `null` | Every message accepted | Every message ignored until sites are listed; an error |
 > | URL from a variable, sandbox off | No notice | A warning in the panel |
+
+## Draw a process: the Process Flow widget
+
+A **Process Flow** widget holds a whole process drawing — tanks, valves, pumps, P&ID symbols and the pipes between them — in one widget. Its **Layout** row shows how many parts and pipes it holds; **Edit layout…** opens the drawing editor:
+
+- **Add parts** — drag one from the palette on the left onto the canvas, or click it to drop it in the middle. The palette has basic parts (tank, mixer, valve, pump, source / sink, process unit, text label) and some fifty P&ID symbols by category, with a search box.
+- **Draw pipes** — drag from a port dot on one part to a port on another, or pick the pipe tool (**P**) and drag from part to part. Pipes route at right angles on their own; select one and drag its handles to move a segment, and **Reset to auto** to undo that.
+- **Arrange** — move, resize, rotate and flip, align and distribute a multi-selection, lock a part in place, copy, paste and duplicate. **Ctrl Z** / **Ctrl Y** undo and redo; the canvas pans with **Space** or the middle button and zooms with the wheel.
+- **Bind live data** — select a tank to give it a **Level variable**, a valve or pump for an **Open** / **Running** variable, a gauge or instrument for a **Value variable**. At runtime the drawing follows those variables: levels rise and fall, a closed valve or stopped pump stops the flow animation on its pipes, and clicking a part whose state variable is writable switches it.
+- **Run** — previews the drawing with flowing pipes; click valves and pumps to try them out. Nothing switched in the preview is saved.
+
+**Save** stores the drawing on the widget; **Cancel** asks before throwing edits away. **JSON** shows the layout as text to copy elsewhere or paste in.

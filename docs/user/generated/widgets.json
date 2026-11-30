@@ -1034,6 +1034,40 @@
         ]
       },
       {
+        "type": "ProcessFlow",
+        "name": "Process Flow",
+        "description": "A process drawing of vessels, valves, pumps and pipes, with levels and states bound to variables.",
+        "props": [
+          {
+            "key": "layout",
+            "label": "Layout",
+            "type": "process-layout",
+            "group": "Drawing"
+          },
+          {
+            "key": "animate",
+            "label": "Animate flow",
+            "type": "Boolean",
+            "group": "Drawing",
+            "defaultValue": true
+          },
+          {
+            "key": "visible",
+            "label": "Visible",
+            "type": "Boolean",
+            "group": "Visibility",
+            "defaultValue": true
+          },
+          {
+            "key": "interactable",
+            "label": "Interactable",
+            "type": "Boolean",
+            "group": "Visibility",
+            "defaultValue": true
+          }
+        ]
+      },
+      {
         "type": "StatusPill",
         "name": "Status Pill",
         "description": "A tone-colored status pill, with an optional second line and pulsing dot.",

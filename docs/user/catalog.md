@@ -282,6 +282,17 @@ The current page's title and icon, or your own override text.
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |
 
+### Process Flow
+
+A process drawing of vessels, valves, pumps and pipes, with levels and states bound to variables.
+
+| Property | Label | Type |
+|---|---|---|
+| `layout` | Layout | `process-layout` |
+| `animate` | Animate flow | `Boolean` |
+| `visible` | Visible | `Boolean` |
+| `interactable` | Interactable | `Boolean` |
+
 ### Status Pill
 
 A tone-colored status pill, with an optional second line and pulsing dot.

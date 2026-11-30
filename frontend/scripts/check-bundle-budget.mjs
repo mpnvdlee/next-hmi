@@ -66,7 +66,16 @@ const ICON_CHUNK_GZIP_BUDGET = 100 * 1024;
 // unrelated CSS tweak to any built-in.
 const BUILTIN_WIDGET_RAW_BUDGET = 32 * 1024;
 const BUILTIN_WIDGET_GZIP_BUDGET = 10 * 1024;
-const BUILTIN_WIDGETS_TREE_GZIP_BUDGET = 119 * 1024;
+const BUILTIN_WIDGETS_TREE_GZIP_BUDGET = 136 * 1024;
+// Named per-widget exceptions, each with its own cap — the same move as the
+// chart chunk above. ProcessFlow carries a P&ID symbol library of some fifty
+// drawings (vessels, valves, movers, instruments, HMI controls) that the
+// process editor shares with it; splitting the library would leave saved
+// layouts with parts the runtime cannot draw. Its cost lands only on pages
+// that place one.
+const BUILTIN_WIDGET_EXCEPTIONS = {
+  'Content/ProcessFlow': { raw: 60 * 1024, gzip: 17 * 1024 },
+};
 
 const ROUTE_BUDGETS_GZIP = {
   manager: 150 * 1024,
@@ -200,9 +209,13 @@ for (const name of readdirSync(builtinWidgetsDir).filter((f) => f.endsWith('.jso
 for (const widget of builtinWidgets) {
   const { raw, gzip } = builtinWidgetSizes(widget);
   builtinWidgetsTreeGzip += gzip;
-  if (raw > BUILTIN_WIDGET_RAW_BUDGET || gzip > BUILTIN_WIDGET_GZIP_BUDGET) {
+  const cap = BUILTIN_WIDGET_EXCEPTIONS[widget] ?? {
+    raw: BUILTIN_WIDGET_RAW_BUDGET,
+    gzip: BUILTIN_WIDGET_GZIP_BUDGET,
+  };
+  if (raw > cap.raw || gzip > cap.gzip) {
     failures.push(
-      `builtin-widgets-js/${widget}: ${fmtKb(raw)} raw / ${fmtKb(gzip)} gzip exceeds the ${fmtKb(BUILTIN_WIDGET_RAW_BUDGET)} raw / ${fmtKb(BUILTIN_WIDGET_GZIP_BUDGET)} gzip per-widget budget`,
+      `builtin-widgets-js/${widget}: ${fmtKb(raw)} raw / ${fmtKb(gzip)} gzip exceeds the ${fmtKb(cap.raw)} raw / ${fmtKb(cap.gzip)} gzip per-widget budget`,
     );
   }
 }
