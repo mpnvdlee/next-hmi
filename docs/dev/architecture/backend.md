@@ -424,7 +424,7 @@ The backend mounts these static routes in `main.py`:
 - `/external-libraries` -> `<live-project>/external-libraries/`
 - `/assets` -> `<live-project>/assets/`
 
-Every mount but `/builtin-widgets-js` is a `core.security_headers.UserContentFiles`: `nosniff` on every file, and a `sandbox` CSP on `/widgets` and `/assets`, whose files the app never runs as scripts (see [deploy.md](../operations/deploy.md#project-files-served-on-the-origin)).
+Every mount but `/builtin-widgets-js` is a `core.security_headers.UserContentFiles`: `nosniff` on every file, and a `sandbox` CSP on every file the app does not run as a module script — all of `/widgets` and `/assets`, and everything but `.js`/`.mjs` on `/widget-js` and `/external-libraries` (see [deploy.md](../operations/deploy.md#project-files-served-on-the-origin)).
 
 The `/widget-js` route serves compiled `index.js`. Build status is read from `<runtime_home>/.widget-build/.build-status.json` by the widgets listing API. A supervisor-spawned instance gets its own `<runtime_home>/.widget-build/<project-id>/` (and an `instances/<project-id>/` logs folder) through `NEXTHMI_WIDGET_BUILD_DIR` / `NEXTHMI_LOGS_DIR`, so two projects' custom widgets never share a build directory.
 

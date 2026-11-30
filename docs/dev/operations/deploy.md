@@ -88,8 +88,11 @@ without the device's origin, so it cannot act with the device-admin session.
 The policy binds only a document made from the response, so the app's own
 `<img>`, CSS mask, `<video>` and `fetch` of the same file are unaffected.
 `/widget-js` and `/external-libraries` are code by design, run as module
-scripts, so they get no sandbox; `.js` and `.mjs` there are always served as
-`text/javascript`, whatever the platform's MIME table says (see [Custom
+scripts, so their `.js` and `.mjs` files get no sandbox and are always served as
+`text/javascript`, whatever the platform's MIME table says. Every other file on
+those two mounts is sandboxed like an asset: the import trust prompt lists only
+scripts as a project's code, so an `.html` or `.svg` beside them must not run as
+the device's origin (see [Custom
 widgets](../reference/custom-widgets.md#security-editor-access-is-code-execution)).
 
 ## MCP

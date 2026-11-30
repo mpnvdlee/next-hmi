@@ -323,6 +323,10 @@ assets = storage.active_assets_dir()
 (storage.active_custom_widgets_dir() / "Probe" / "style.css").write_text("a{}", encoding="utf-8")
 (storage.active_external_libraries_dir() / "lib").mkdir(parents=True, exist_ok=True)
 (storage.active_external_libraries_dir() / "lib" / "index.mjs").write_text("export {};", encoding="utf-8")
+(storage.active_external_libraries_dir() / "lib" / "help.html").write_text("<script>alert(1)</script>", encoding="utf-8")
+(storage.active_external_libraries_dir() / "lib" / "logo.svg").write_text(
+    '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', encoding="utf-8"
+)
 
 manager.supervisor.port_for = lambda project_id: 65000
 manager._proxy_client = httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app))
@@ -349,6 +353,8 @@ result = {
     "widget_css": seen(browser.get("/runtime/ghost/widgets/Probe/style.css")),
     "widget_js": seen(browser.get("/runtime/ghost/widget-js/Probe/index.js")),
     "library": seen(browser.get("/runtime/ghost/external-libraries/lib/index.mjs")),
+    "library_html": seen(browser.get("/runtime/ghost/external-libraries/lib/help.html")),
+    "library_svg": seen(browser.get("/runtime/ghost/external-libraries/lib/logo.svg")),
 }
 browser.post(
     "/api/manager/auth/setup",
@@ -436,7 +442,17 @@ def test_a_listed_site_may_frame_every_document(served: dict, document: str) -> 
     assert seen["xfo"] == []
 
 
-@pytest.mark.parametrize(("file", "type_"), [("svg", "image/svg+xml"), ("html", "text/html")])
+@pytest.mark.parametrize(
+    ("file", "type_"),
+    [
+        ("svg", "image/svg+xml"),
+        ("html", "text/html"),
+        # The code mount runs its module scripts; a document beside them is not
+        # code the import trust prompt lists, so it must not run as this origin.
+        ("library_html", "text/html"),
+        ("library_svg", "image/svg+xml"),
+    ],
+)
 def test_an_asset_opened_as_a_document_runs_no_script(served: dict, file: str, type_: str) -> None:
     seen = served[file]
 

@@ -18,10 +18,14 @@ share, and an instance opened on its own loopback port is covered too.
 **User content.** ``assets``, ``custom-widgets`` and ``external-libraries`` are
 project files anyone with editor or MCP write access can fill, served on this
 origin. :class:`UserContentFiles` marks them ``nosniff``, and adds
-``Content-Security-Policy: sandbox`` where the app never runs them as scripts:
-an ``.html`` or ``.svg`` opened straight from there renders without script and
-without this origin. The policy binds only a document made from the response,
-so an image, mask, video or ``fetch`` of the same file is unaffected.
+``Content-Security-Policy: sandbox`` to every file the app does not run as a
+module script: an ``.html`` or ``.svg`` opened straight from there renders
+without script and without this origin. On the code mounts (``widget-js``,
+``external-libraries``) only ``.js`` and ``.mjs`` go without it; the import
+trust prompt lists only those as a project's code, so a document beside them
+must not run as this origin either. The policy binds only a document made from
+the response, so an image, mask, video, stylesheet or ``fetch`` of the same file
+is unaffected.
 """
 
 from __future__ import annotations
@@ -92,11 +96,15 @@ class FrameAncestorsMiddleware:
 
 
 class UserContentFiles(StaticFiles):
-    """``StaticFiles`` for project content: ``nosniff``, and ``sandbox`` unless it is code."""
+    """``StaticFiles`` for project content: ``nosniff``, and ``sandbox`` unless it is code.
+
+    *sandbox* false marks a code mount, whose module scripts run unsandboxed;
+    every other file there is sandboxed all the same.
+    """
 
     def __init__(self, *, sandbox: bool, **kwargs) -> None:
         super().__init__(**kwargs)
-        self._headers = _SANDBOXED if sandbox else _NOSNIFF
+        self._code_mount = not sandbox
 
     def file_response(
         self,
@@ -106,8 +114,8 @@ class UserContentFiles(StaticFiles):
         status_code: int = 200,
     ) -> Response:
         response = super().file_response(full_path, stat_result, scope, status_code)
-        response.headers.update(self._headers)
         is_javascript = Path(full_path).suffix.lower() in _JAVASCRIPT_SUFFIXES
+        response.headers.update(_NOSNIFF if self._code_mount and is_javascript else _SANDBOXED)
         # A 304 carries no content type to correct.
         if is_javascript and "content-type" in response.headers:
             response.headers["content-type"] = "text/javascript; charset=utf-8"
