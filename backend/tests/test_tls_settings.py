@@ -892,8 +892,17 @@ def test_generated_certificate_may_vouch_only_for_its_own_names(home: Path) -> N
     _handshake(pair.certfile, pair.keyfile, pair.certfile, "localhost")
 
 
+@pytest.mark.parametrize(
+    ("hostname", "site", "violation"),
+    [
+        (None, "bank.example", "permitted subtree violation"),
+        # A host named like a top-level domain must not vouch for that TLD's sites.
+        ("app", "mybank.app", "excluded subtree violation"),
+        (None, "evil.localhost", "excluded subtree violation"),
+    ],
+)
 def test_a_certificate_minted_with_the_key_for_another_site_is_refused(
-    home: Path, tmp_path: Path
+    home: Path, tmp_path: Path, monkeypatch, hostname, site, violation
 ) -> None:
     import datetime
 
@@ -902,6 +911,8 @@ def test_a_certificate_minted_with_the_key_for_another_site_is_refused(
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.x509.oid import NameOID
 
+    if hostname is not None:
+        monkeypatch.setattr(net, "hostname", lambda: hostname)
     tls_settings.generate_self_signed()
     pair = tls_settings.paths()
     ca_cert = x509.load_pem_x509_certificate(pair.certfile.read_bytes())
@@ -911,13 +922,13 @@ def test_a_certificate_minted_with_the_key_for_another_site_is_refused(
     now = datetime.datetime.now(datetime.UTC)
     leaf = (
         x509.CertificateBuilder()
-        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "bank.example")]))
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, site)]))
         .issuer_name(ca_cert.subject)
         .public_key(leaf_key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(now - datetime.timedelta(minutes=5))
         .not_valid_after(now + datetime.timedelta(days=30))
-        .add_extension(x509.SubjectAlternativeName([x509.DNSName("bank.example")]), critical=False)
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName(site)]), critical=False)
         .add_extension(
             x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False
         )
@@ -936,5 +947,5 @@ def test_a_certificate_minted_with_the_key_for_another_site_is_refused(
         )
     )
 
-    with pytest.raises(ssl.SSLCertVerificationError, match="permitted subtree violation"):
-        _handshake(chain, leaf_keyfile, pair.certfile, "bank.example")
+    with pytest.raises(ssl.SSLCertVerificationError, match=violation):
+        _handshake(chain, leaf_keyfile, pair.certfile, site)

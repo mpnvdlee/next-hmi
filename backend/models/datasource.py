@@ -38,37 +38,71 @@ def _is_secret_setting(key: str) -> bool:
     return key == "password" or key.endswith(("_password", "private_key"))
 
 
-def _redact_setting(key: str, value: Any) -> Any:
-    if value and _is_secret_setting(key):
+# Settings a client may see as written: the private key's file *path*, which
+# the editor shows and edits. MCP agents get it redacted as before.
+EDITOR_VISIBLE = frozenset({"client_private_key"})
+
+
+def _redact_setting(key: str, value: Any, visible: frozenset[str] = frozenset()) -> Any:
+    if value and _is_secret_setting(key) and key not in visible:
         return REDACTED
     if isinstance(value, str):
         return _URL_PASSWORD.sub(rf"\g<1>{REDACTED}@", value)
     return value
 
 
-def redact_settings(doc: Any) -> Any:
-    """*doc* with every secret in its ``settings`` replaced by ``REDACTED``."""
+def redact_settings(doc: Any, visible: frozenset[str] = frozenset()) -> Any:
+    """*doc* with every secret in its ``settings`` replaced by ``REDACTED``,
+    except the keys in *visible*."""
     settings = doc.get("settings") if isinstance(doc, dict) else None
     if not isinstance(settings, dict):
         return doc
-    redacted = {key: _redact_setting(key, value) for key, value in settings.items()}
+    redacted = {key: _redact_setting(key, value, visible) for key, value in settings.items()}
     return {**doc, "settings": redacted}
 
 
+class UnrestorableSecretError(ValueError):
+    """A setting still carries the ``REDACTED`` marker and there is no stored
+    secret to put in its place: saving it would write the marker to disk."""
+
+
 def restore_secrets(settings: dict[str, Any], stored: Any) -> dict[str, Any]:
-    """*settings* with each value that is exactly the redacted form of the
-    stored one put back: a client that read the redacted settings and saved
-    them unchanged keeps the secrets it never saw. A changed or cleared value
-    is the client's own."""
-    if not isinstance(stored, dict):
-        return settings
+    """*settings* with the stored secrets put back where a client left the marker.
+
+    A client that read redacted settings sends the marker back for each secret
+    it did not touch: a value that is exactly the marker, or a URL that still
+    carries ``:<redacted>@`` after the host or port was edited, gets the stored
+    secret. A changed or cleared value is the client's own. A marker with no
+    stored secret behind it raises ``UnrestorableSecretError`` rather than
+    reaching disk.
+    """
+    stored = stored if isinstance(stored, dict) else {}
     restored = dict(settings)
     for key, value in settings.items():
+        if not isinstance(value, str) or REDACTED not in value:
+            continue
         old = stored.get(key)
-        hidden = _redact_setting(key, old)
-        if hidden != old and value == hidden:
+        if value == REDACTED and _is_secret_setting(key) and old:
             restored[key] = old
+            continue
+        stored_password = _url_password(old)
+        if stored_password is not None and f":{REDACTED}@" in value:
+            restored[key] = value.replace(f":{REDACTED}@", f":{stored_password}@", 1)
+            if REDACTED not in restored[key]:
+                continue
+        raise UnrestorableSecretError(
+            f"Setting '{key}' still holds the {REDACTED} placeholder, and no stored secret "
+            "can take its place; type the password again."
+        )
     return restored
+
+
+def _url_password(value: Any) -> str | None:
+    """The password in a ``scheme://user:password@host`` URL, or ``None``."""
+    if not isinstance(value, str):
+        return None
+    match = re.search(r"://[^/?#:]*:([^/?#]*)@", value)
+    return match.group(1) if match else None
 
 
 class DatasourceUpsertBody(BaseModel):

@@ -1445,3 +1445,40 @@ def test_a_new_or_cleared_secret_replaces_the_stored_one(ds_client):
     stored = _stored_settings(manager)
     assert stored["password"] == "new-pass"
     assert stored["client_private_key_password"] == ""
+
+
+def test_editing_a_url_that_hides_its_password_keeps_the_password(ds_client):
+    client, manager = ds_client
+    manager.save("plc1", {"name": "plc1", "type": "static", "settings": dict(_SECRET_SETTINGS), "variables": []})
+
+    client.put(
+        "/api/datasources/plc1",
+        json={"type": "static", "settings": {**_SECRET_SETTINGS, "server_url": "opc.tcp://op:<redacted>@plc:4841"}},
+    )
+
+    assert _stored_settings(manager)["server_url"] == "opc.tcp://op:urlpw@plc:4841"
+
+
+def test_a_placeholder_with_nothing_stored_behind_it_is_refused(ds_client):
+    """Saving it would write the marker to disk as the password."""
+    client, manager = ds_client
+
+    resp = client.put(
+        "/api/datasources/fresh",
+        json={"type": "static", "settings": {"password": "<redacted>"}},
+    )
+
+    assert resp.status_code == 422
+    assert manager.get("fresh") is None
+
+
+def test_the_editor_sees_the_private_key_path(ds_client):
+    client, manager = ds_client
+    manager.save(
+        "plc1",
+        {"name": "plc1", "type": "static", "settings": {"client_private_key": "certs/k.pem"}, "variables": []},
+    )
+
+    settings = client.get("/api/datasources/plc1").json()["settings"]
+
+    assert settings["client_private_key"] == "certs/k.pem"

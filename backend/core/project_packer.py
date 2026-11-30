@@ -49,6 +49,8 @@ DEFAULT_MAX_ZIP_MB = 500
 # counts bytes only, so without this a zip of millions of empty entries
 # would make ``zipfile`` build millions of ``ZipInfo`` objects in the manager.
 MAX_ZIP_MEMBERS = 50_000
+# The fixed part of a central-directory entry, before its name and extras.
+_CENTRAL_HEADER_BYTES = 46
 _CHUNK = 64 * 1024
 
 # Where core.project_migrations leaves its pre-migration zips. Defined here
@@ -223,7 +225,14 @@ def _check_member_count(source: BinaryIO | os.PathLike) -> None:
         end_record = None
     finally:
         source.seek(start)
-    if end_record and end_record[zipfile._ECD_ENTRIES_TOTAL] > MAX_ZIP_MEMBERS:  # type: ignore[attr-defined]
+    if not end_record:
+        return  # not a zip; ZipFile says so
+    # zipfile reads entries until it has consumed the central directory's
+    # *size*, whatever count the end record states, so bound both: every
+    # entry takes at least the 46-byte fixed header.
+    entries = end_record[zipfile._ECD_ENTRIES_TOTAL]  # type: ignore[attr-defined]
+    directory_bytes = end_record[zipfile._ECD_SIZE]  # type: ignore[attr-defined]
+    if max(entries, directory_bytes // _CENTRAL_HEADER_BYTES) > MAX_ZIP_MEMBERS:
         raise UnsafeArchiveError(f"Archive holds more than {MAX_ZIP_MEMBERS} files.")
 
 

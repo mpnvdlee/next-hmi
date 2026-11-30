@@ -237,6 +237,20 @@ def _own_subtrees(names: list[str], addresses: list[str]) -> list[Any]:
     return subtrees
 
 
+def _foreign_subdomains(names: list[str]) -> list[Any] | None:
+    """Exclude the subdomains of each single-label name.
+
+    A DNS constraint permits a name and every name below it, and a host named
+    ``app`` or ``shop`` is also a top-level domain: its permitted subtree would
+    cover all of ``*.app``. A leading dot excludes the subdomains alone, so the
+    name itself stays permitted. ``localhost`` is single-label too.
+    """
+    from cryptography import x509
+
+    excluded = [x509.DNSName(f".{name}") for name in names if "." not in name]
+    return excluded or None
+
+
 def generate_self_signed(home: Path | None = None) -> dict[str, Any]:
     """Write a fresh self-signed certificate pair, replacing any existing one."""
     from cryptography import x509
@@ -294,7 +308,10 @@ def generate_self_signed(home: Path | None = None) -> dict[str, Any]:
         )
         .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
         .add_extension(
-            x509.NameConstraints(permitted_subtrees=_own_subtrees(names, addresses), excluded_subtrees=None),
+            x509.NameConstraints(
+                permitted_subtrees=_own_subtrees(names, addresses),
+                excluded_subtrees=_foreign_subdomains(names),
+            ),
             critical=True,
         )
         .sign(key, hashes.SHA256())

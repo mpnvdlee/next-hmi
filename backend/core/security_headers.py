@@ -102,19 +102,30 @@ class FrameAncestorsMiddleware:
 _HSTS = (b"strict-transport-security", b"max-age=3600")
 
 
-class StrictTransportMiddleware:
-    """Send ``Strict-Transport-Security`` on every response served over HTTPS.
+def _host_port(scope: Scope) -> str | None:
+    """The port the browser addressed, from ``Host``; ``None`` when it named none."""
+    host = next((v for k, v in scope.get("headers", []) if k == b"host"), b"").decode("latin-1")
+    host = host.rsplit("]", 1)[-1]  # an IPv6 literal's colons are not a port
+    return host.rsplit(":", 1)[1] if ":" in host else None
 
-    The scheme is uvicorn's, so behind a terminating proxy it follows a trusted
-    ``X-Forwarded-Proto``. Nothing is sent over plain HTTP, where browsers
-    ignore the header anyway.
+
+class StrictTransportMiddleware:
+    """Send ``Strict-Transport-Security`` on HTTPS responses on the default port.
+
+    HSTS binds the whole host, every port, and a browser upgrading
+    ``http://host:8000/`` keeps the port: it would try TLS on 8000, where the
+    split-port setup serves only the redirect to 8443, and on any other
+    plain-HTTP service on the host. Only on 443 does the upgrade land where
+    HTTPS is (``http://host/`` becomes ``https://host/``). The scheme is
+    uvicorn's, so behind a terminating proxy it follows a trusted
+    ``X-Forwarded-Proto``; a proxy on 443 is the deployment this serves.
     """
 
     def __init__(self, app: ASGIApp) -> None:
         self._app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or scope.get("scheme") != "https":
+        if scope["type"] != "http" or scope.get("scheme") != "https" or _host_port(scope) not in (None, "443"):
             await self._app(scope, receive, send)
             return
 

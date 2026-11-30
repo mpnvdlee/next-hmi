@@ -80,17 +80,24 @@ and the WebFrame widget's URLs would each need their sources listed.
 ### HTTPS: HSTS and the generated certificate
 
 Over HTTPS — the scheme uvicorn sees, after a trusted proxy's
-`X-Forwarded-Proto` — every manager response carries
-`Strict-Transport-Security: max-age=3600` (`core/security_headers.py`). An
-hour, renewed by each response, keeps a panel in use from being downgraded to
-plain HTTP while bounding how long a browser stays locked out after HTTPS is
-turned off or the certificate is regenerated.
+`X-Forwarded-Proto` — a manager response to a request addressed to port 443
+(no port, or `:443`, in `Host`) carries `Strict-Transport-Security:
+max-age=3600` (`core/security_headers.py`). An hour, renewed by each response,
+keeps a panel in use from being downgraded to plain HTTP while bounding how
+long a browser stays locked out after HTTPS is turned off or the certificate is
+regenerated. HSTS binds every port of the host and a browser upgrading keeps
+the port, so on any other port — the split-port 8443, whose 8000 serves only
+the redirect — it would turn `http://host:8000/` into TLS on 8000; it is not
+sent there.
 
 The generated certificate (`core/tls_settings.py`) is a CA so a panel can trust
 it as a root, with `pathLen:0`, an explicit KeyUsage and a critical
-NameConstraints extension permitting only its own SAN names and addresses: a
-copy of its key cannot mint a certificate a trusting machine would accept for
-any other site.
+NameConstraints extension permitting only its own SAN names and addresses —
+and, as DNS constraints do, the names below a dotted one such as
+`<host>.local` — while excluding the subdomains of each single-label name
+(`localhost`, a host named `app`), which would otherwise cover a whole
+top-level domain: a copy of its key cannot mint a certificate a trusting
+machine would accept for any other site.
 
 ### Project files served on the origin
 

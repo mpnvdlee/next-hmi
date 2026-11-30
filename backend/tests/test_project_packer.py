@@ -491,3 +491,17 @@ def test_unpack_refuses_an_archive_with_too_many_members(tmp_path: Path, monkeyp
 def test_unpack_refuses_a_file_and_a_folder_of_one_name(tmp_path: Path) -> None:
     with pytest.raises(UnsafeArchiveError, match="clashes"):
         unpack_project(_zip_of(["a", "a/b"]), tmp_path / "dest")
+
+
+def test_a_forged_member_count_does_not_get_past_the_cap(tmp_path: Path, monkeypatch) -> None:
+    """zipfile parses the central directory by its size, not the end record's
+    count, so a count patched down must not let more members through."""
+    import struct
+
+    monkeypatch.setattr(project_packer, "MAX_ZIP_MEMBERS", 4)
+    raw = bytearray(_zip_of(["a", "b", "c", "d", "e"]).getvalue())
+    end = raw.rfind(b"PK\x05\x06")
+    struct.pack_into("<HH", raw, end + 8, 1, 1)  # entries on disk, entries total
+
+    with pytest.raises(UnsafeArchiveError, match="more than 4 files"):
+        unpack_project(io.BytesIO(bytes(raw)), tmp_path / "dest")

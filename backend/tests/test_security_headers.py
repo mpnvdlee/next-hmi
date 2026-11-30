@@ -500,12 +500,25 @@ def _hsts_app():
     return app
 
 
-def test_https_responses_tell_the_browser_to_stay_on_https() -> None:
+# The test client cannot parse a bracketed IPv6 URL, so the host goes in the header.
+@pytest.mark.parametrize("host", ["hmi.local", "hmi.local:443", "[fe80::1]"])
+def test_https_responses_on_the_default_port_tell_the_browser_to_stay_on_https(host) -> None:
     from fastapi.testclient import TestClient
 
-    response = TestClient(_hsts_app(), base_url="https://hmi.local").get("/x")
+    response = TestClient(_hsts_app(), base_url="https://hmi.local").get("/x", headers={"host": host})
 
     assert response.headers.get_list("strict-transport-security") == ["max-age=3600"]
+
+
+@pytest.mark.parametrize("host", ["hmi.local:8443", "[fe80::1]:8443"])
+def test_https_on_another_port_carries_no_hsts(host) -> None:
+    """HSTS binds every port of the host and keeps the port when upgrading:
+    http://host:8000/, the split-port redirector, would become TLS on 8000."""
+    from fastapi.testclient import TestClient
+
+    response = TestClient(_hsts_app(), base_url="https://hmi.local").get("/x", headers={"host": host})
+
+    assert "strict-transport-security" not in response.headers
 
 
 def test_plain_http_responses_carry_no_hsts() -> None:
