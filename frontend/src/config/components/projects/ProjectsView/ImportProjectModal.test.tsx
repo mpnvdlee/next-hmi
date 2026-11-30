@@ -172,5 +172,6 @@ describe('ImportProjectModal', () => {
     });
 
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+    expect(screen.getByText(/Only a folder name/)).toBeInTheDocument();
   });
 });

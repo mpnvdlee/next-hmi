@@ -109,9 +109,9 @@ function SettingsPanel({
           />
         </PropRow>
         <p className="cfg-prop-hint">
-          On: the device refuses variable writes, recipe loads and saves, and alarm acknowledgements
-          from a screen where nobody signed in, whatever its buttons allow. The auto-login user does
-          not count as signed in. Off: any screen on the network can make them.
+          On: the device refuses variable writes, recipe loads and saves, alarm acknowledgements and
+          HTTP POST requests from a screen where nobody signed in, whatever its buttons allow. The
+          auto-login user does not count as signed in. Off: any screen on the network can make them.
         </p>
       </div>
 

@@ -51,7 +51,9 @@ export default function ImportProjectModal({ defaultRoot, onCancel, onImported }
   // the archive names its own files, so anywhere else on disk it could plant
   // them in any empty folder the device's service account can write.
   const name = folder.trim();
-  const path = defaultRoot && name && !/[\\/]/.test(name) ? joinPath(defaultRoot, name) : '';
+  // The server refuses the same: a path separator, or a hidden (dot) folder.
+  const badName = /[\\/]/.test(name) || name.startsWith('.');
+  const path = defaultRoot && name && !badName ? joinPath(defaultRoot, name) : '';
 
   const validation = useDestinationPathValidation(path);
 
@@ -137,6 +139,11 @@ export default function ImportProjectModal({ defaultRoot, onCancel, onImported }
         </span>
       </label>
 
+      {badName && (
+        <p className="project-form__status project-form__status--error">
+          Only a folder name: no / or \, and not starting with a dot.
+        </p>
+      )}
       {validation && (
         <p
           className={'project-form__status' + (validation.ok ? '' : ' project-form__status--error')}
