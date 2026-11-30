@@ -256,7 +256,9 @@ def unpack_project(
                     bytes_done += len(chunk)
                     if progress:
                         progress(bytes_done, total_uncompressed)
-            mode = (info.external_attr >> 16) & 0o777
+            # Keep the executable bit a packed script carried; never make a
+            # file writable by group or others on the receiving device.
+            mode = (info.external_attr >> 16) & 0o755
             if mode:
                 with contextlib.suppress(OSError):
                     os.chmod(target, mode)

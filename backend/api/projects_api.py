@@ -268,8 +268,21 @@ def _move_runtime_state(old_id: str, new_id: str) -> None:
 
 
 def _prepare_import_destination(raw_path: str) -> Path:
-    """Resolve, validate, and create an empty archive extraction target."""
+    """Resolve, validate, and create an empty archive extraction target.
+
+    Only a new folder directly inside the projects root, as peer transfer
+    installs (``manager_peers_api._target_in_root``). An archive names its own
+    files and folders, so an import anywhere else on disk would plant them
+    wherever the service account can write — an empty ``~/.ssh`` or a startup
+    folder — rather than create a project.
+    """
     target = _resolve_path(raw_path)
+    root = default_projects_root(load_manifest())
+    if target.parent != root or target.name.startswith("."):
+        raise ValidationError(
+            f"An imported project goes into a new folder directly inside the projects root ({root})."
+        )
+    _ensure_default_root_ready(target)
     _validate_destination(target, must_be_empty=True)
     if target.exists() and read_project_metadata(target) is not None:
         raise ConflictError(

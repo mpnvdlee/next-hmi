@@ -446,3 +446,21 @@ def test_unpack_rejects_project_without_users(tmp_path: Path) -> None:
     dest = tmp_path / "dest"
     with pytest.raises(UnsafeArchiveError, match=r"users\.json"):
         unpack_project(buf, dest)
+
+
+def test_unpack_never_makes_a_file_group_or_world_writable(tmp_path: Path) -> None:
+    if sys.platform == "win32":
+        pytest.skip("POSIX mode bits not preserved on Windows")
+    src = tmp_path / "src"
+    _make_project(src)
+    shared = src / "shared.txt"
+    shared.write_text("x")
+    os.chmod(shared, 0o777)
+
+    buf = io.BytesIO()
+    pack_project(src, buf)
+    buf.seek(0)
+    dest = tmp_path / "dest"
+    unpack_project(buf, dest)
+
+    assert (dest / "shared.txt").stat().st_mode & 0o777 == 0o755
