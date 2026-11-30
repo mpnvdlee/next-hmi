@@ -37,6 +37,7 @@ from mcp_server.tools import (
 from mcp_server.tools import (
     variables as variables_tools,
 )
+from models.datasource import REDACTED
 
 
 @pytest.fixture(autouse=True)
@@ -545,7 +546,7 @@ def test_datasources_get_redacts_plc_credentials():
     _write_plc_datasource()
     doc = datasources_tools.datasources_get("PLC")
     for key in _PLC_SECRETS:
-        assert doc["settings"][key] == datasources_tools.REDACTED
+        assert doc["settings"][key] == REDACTED
     for secret in _PLC_SECRETS.values():
         assert secret not in json.dumps(doc)
     assert doc["settings"]["username"] == "operator"

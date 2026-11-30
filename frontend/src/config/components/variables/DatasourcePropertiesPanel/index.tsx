@@ -26,7 +26,12 @@ import type {
   TestServerSettings,
   TreeNode,
 } from '@shared/types/datasource';
-import { isFolder, isOpcuaClientSettings, isTestServerSettings } from '@shared/types/datasource';
+import {
+  isFolder,
+  isOpcuaClientSettings,
+  isTestServerSettings,
+  REDACTED_SECRET,
+} from '@shared/types/datasource';
 import { apiJson } from '@shared/utils/api';
 
 interface Props {
@@ -299,10 +304,17 @@ function OpcuaClientFields({
         <input
           className="cfg-prop-input"
           type="password"
-          value={settings.password ?? ''}
+          value={settings.password === REDACTED_SECRET ? '' : (settings.password ?? '')}
+          placeholder={settings.password === REDACTED_SECRET ? 'Unchanged' : undefined}
           onChange={(e) => onChange('password', e.target.value)}
         />
       </PropRow>
+      {settings.username && !secureEnabled && (
+        <p className="cfg-prop-hint">
+          Without a security policy the password may cross the network readable, depending on the
+          server. Choose a security policy below to encrypt it.
+        </p>
+      )}
       <PropRow label="Security Policy">
         <Select value={securityPolicy} onChange={(v) => onChange('security_policy', v)}>
           <option value="NoSecurity">No Security</option>
@@ -356,9 +368,15 @@ function OpcuaClientFields({
           className="cfg-prop-input"
           type="password"
           disabled={!secureEnabled}
-          value={settings.client_private_key_password ?? ''}
+          value={
+            settings.client_private_key_password === REDACTED_SECRET
+              ? ''
+              : (settings.client_private_key_password ?? '')
+          }
           onChange={(e) => onChange('client_private_key_password', e.target.value)}
-          placeholder="Optional"
+          placeholder={
+            settings.client_private_key_password === REDACTED_SECRET ? 'Unchanged' : 'Optional'
+          }
         />
       </PropRow>
       <PropRow label="Server Certificate">

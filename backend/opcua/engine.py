@@ -792,6 +792,16 @@ class DatasourceOpcuaEngine:
         if username:
             client.set_user(username)
             client.set_password(password)
+            if str(self._config.get("security_policy") or "NoSecurity") == "NoSecurity":
+                # Whether the password then crosses readable depends on the
+                # token policy the server offers, which some servers leave
+                # unencrypted; a secure channel settles it.
+                logger.warning(
+                    "OPC-UA %s: signing in as %r without a security policy; the password may"
+                    " cross the network readable — choose a security policy",
+                    self.datasource_name,
+                    username,
+                )
         connect_timeout_s = float(self._config.get("connect_timeout_s", 10.0))
         await asyncio.wait_for(client.connect(), timeout=connect_timeout_s)
         self._client = client

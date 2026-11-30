@@ -258,3 +258,8 @@ export function defaultDatasource(type: DatasourceType, name: string): Datasourc
     variables: [],
   };
 }
+
+/** What the server sends in place of a stored datasource secret (a password,
+ *  a key password, the password in a server URL). Sending it back unchanged
+ *  keeps the stored value. */
+export const REDACTED_SECRET = '<redacted>';

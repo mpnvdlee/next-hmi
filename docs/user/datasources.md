@@ -76,6 +76,13 @@ the tree.
    reconnects. **Not now** folds the card to one line with a **Review
    certificate** button, and changes nothing.
 
+**A saved password stays on the device.** The editor shows the **Password**
+and **Private Key Password** fields as *Unchanged* rather than sending the
+password back to the browser; type a new one to replace it. Signing in with a
+username under **No Security** shows a warning: depending on the server, the
+password may then cross the network readable, so choose a security policy
+when the PLC offers one.
+
 **The username and password are sent only after you trust the certificate.**
 Until then a datasource that signs in with a username does not connect, and
 the card says the connection waits for you. A machine on the network posing as

@@ -112,7 +112,7 @@ max 500). MCP resources are not exposed; clients that only surface tools
 
 ### Datasources (read-only over MCP)
 - `datasources_list(cursor?, limit?)` — datasource summaries
-- `datasources_get(name)` — full datasource config (settings + variable tree). Credentials in `settings` — `password`, any `*_password` and `client_private_key` — read as `"<redacted>"` when set and `""` when not, and the password in a URL setting reads the same way (`opc.tcp://user:<redacted>@plc:4840`; the user and host stay), so a read-scoped token never carries PLC credentials away. No MCP tool writes `settings`, so the marker cannot be written back; the variable tools rewrite the file from disk and leave the stored secrets as they are.
+- `datasources_get(name)` — full datasource config (settings + variable tree). Credentials in `settings` — `password`, any `*_password` and `client_private_key` — read as `"<redacted>"` when set and `""` when not, and the password in a URL setting reads the same way (`opc.tcp://user:<redacted>@plc:4840`; the user and host stay), so a read-scoped token never carries PLC credentials away. The editor's `GET /api/datasources/{name}` redacts the same way (`models.datasource.redact_settings`). No MCP tool writes `settings`, so the marker cannot be written back; the variable tools rewrite the file from disk and leave the stored secrets as they are.
 - Datasource lifecycle (create / update settings / delete) is intentionally **not** exposed — manage from the UI editor or the REST API.
 
 ### Variables (semantic helpers only, no full-tree PUT)

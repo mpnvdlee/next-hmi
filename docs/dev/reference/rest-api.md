@@ -264,11 +264,11 @@ Base prefix: `/api/datasources`. Datasource types supported (`models/datasource.
   - `error` is a user-facing reason the datasource is not running (or `null`). For an `opcua-test-server` it carries the start failure — e.g. a port already in use — captured when the server can't bind. For an `opcua-client` it carries the reason the last connect attempt failed (`DatasourceOpcuaEngine.error`), cleared on the next successful connect. Either way the editor shows it as an error status dot + message instead of the backend aborting startup.
   - `server_certificate_status` is `trusted`, `untrusted` or `changed` once a secured `opcua-client` endpoint has presented a certificate, else `null` — see [Server certificate](#server-certificate).
 - `GET /api/datasources/{name}`
-  - Returns the full datasource config (settings + variables).
+  - Returns the full datasource config (settings + variables), its secrets redacted as `datasources_get` redacts them over MCP ([mcp.md](mcp.md)): `password`, any `*_password` and `client_private_key` read `"<redacted>"` when set, and the password in a URL setting reads `opc.tcp://user:<redacted>@plc:4840` (`models.datasource.redact_settings`). The PLC credentials stay on the device.
   - Query: `include_variables=true|false` (default `true`). When `false`, the `variables` key is stripped from the response.
   - `404` if the datasource doesn't exist.
 - `PUT /api/datasources/{name}`
-  - Upserts a datasource. Body shape (`DatasourceUpsertBody`):
+  - Upserts a datasource. A `settings` value that is exactly the redacted form of the stored one keeps the stored secret (`restore_secrets`), so the editor saves what it read without ever holding the password; any other value, `""` included, replaces it. The response is redacted like `GET`. Body shape (`DatasourceUpsertBody`):
 
     ```json
     {

@@ -1386,3 +1386,62 @@ async def test_a_cancelled_save_still_applies_what_it_wrote(
 
     assert replaced is not None
     assert replaced.config == cancelled
+
+
+# ── Secrets never go back to the browser ─────────────────────────────────────
+
+
+_SECRET_SETTINGS = {
+    "server_url": "opc.tcp://op:urlpw@plc:4840",
+    "username": "op",
+    "password": "plc-pass",
+    "client_private_key_password": "key-pass",
+}
+
+
+def _stored_settings(manager) -> dict:
+    return manager.get("plc1").config["settings"]
+
+
+def test_get_datasource_redacts_its_secrets(ds_client):
+    client, manager = ds_client
+    manager.save("plc1", {"name": "plc1", "type": "static", "settings": dict(_SECRET_SETTINGS), "variables": []})
+
+    for query in ("", "?include_variables=false"):
+        settings = client.get(f"/api/datasources/plc1{query}").json()["settings"]
+        assert settings["password"] == "<redacted>"
+        assert settings["client_private_key_password"] == "<redacted>"
+        assert settings["server_url"] == "opc.tcp://op:<redacted>@plc:4840"
+        assert settings["username"] == "op"
+
+
+def test_saving_the_redacted_settings_back_keeps_the_secrets(ds_client):
+    client, manager = ds_client
+    manager.save("plc1", {"name": "plc1", "type": "static", "settings": dict(_SECRET_SETTINGS), "variables": []})
+    read = client.get("/api/datasources/plc1?include_variables=false").json()
+
+    resp = client.put(
+        "/api/datasources/plc1",
+        json={"type": "static", "settings": {**read["settings"], "username": "op2"}},
+    )
+
+    assert resp.status_code == 200
+    assert resp.json()["settings"]["password"] == "<redacted>"
+    assert _stored_settings(manager) == {**_SECRET_SETTINGS, "username": "op2"}
+
+
+def test_a_new_or_cleared_secret_replaces_the_stored_one(ds_client):
+    client, manager = ds_client
+    manager.save("plc1", {"name": "plc1", "type": "static", "settings": dict(_SECRET_SETTINGS), "variables": []})
+
+    client.put(
+        "/api/datasources/plc1",
+        json={
+            "type": "static",
+            "settings": {**_SECRET_SETTINGS, "password": "new-pass", "client_private_key_password": ""},
+        },
+    )
+
+    stored = _stored_settings(manager)
+    assert stored["password"] == "new-pass"
+    assert stored["client_private_key_password"] == ""

@@ -10,6 +10,7 @@ marking its ``[0]``, ``[1]``, … children as array elements.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,6 +19,56 @@ DatasourceType = Literal["opcua-client", "static", "opcua-test-server"]
 
 
 # ── Request models ────────────────────────────────────────────────────────────
+
+
+# Stands in for a set secret wherever settings leave the device's disk for a
+# client: an MCP agent, or the editor. A client can tell a password is
+# configured without carrying it away; an unset one stays "". A save that
+# sends the marker back keeps the stored value (``restore_secrets``).
+REDACTED = "<redacted>"
+
+# The password of a URL carrying credentials, ``scheme://user:password@host``,
+# which asyncua logs in with. It runs to the authority's last "@", as URL
+# parsers read it; the user and host stay readable.
+_URL_PASSWORD = re.compile(r"(://[^/?#:]*:)[^/?#]*@")
+
+
+def _is_secret_setting(key: str) -> bool:
+    key = key.lower()
+    return key == "password" or key.endswith(("_password", "private_key"))
+
+
+def _redact_setting(key: str, value: Any) -> Any:
+    if value and _is_secret_setting(key):
+        return REDACTED
+    if isinstance(value, str):
+        return _URL_PASSWORD.sub(rf"\g<1>{REDACTED}@", value)
+    return value
+
+
+def redact_settings(doc: Any) -> Any:
+    """*doc* with every secret in its ``settings`` replaced by ``REDACTED``."""
+    settings = doc.get("settings") if isinstance(doc, dict) else None
+    if not isinstance(settings, dict):
+        return doc
+    redacted = {key: _redact_setting(key, value) for key, value in settings.items()}
+    return {**doc, "settings": redacted}
+
+
+def restore_secrets(settings: dict[str, Any], stored: Any) -> dict[str, Any]:
+    """*settings* with each value that is exactly the redacted form of the
+    stored one put back: a client that read the redacted settings and saved
+    them unchanged keeps the secrets it never saw. A changed or cleared value
+    is the client's own."""
+    if not isinstance(stored, dict):
+        return settings
+    restored = dict(settings)
+    for key, value in settings.items():
+        old = stored.get(key)
+        hidden = _redact_setting(key, old)
+        if hidden != old and value == hidden:
+            restored[key] = old
+    return restored
 
 
 class DatasourceUpsertBody(BaseModel):
