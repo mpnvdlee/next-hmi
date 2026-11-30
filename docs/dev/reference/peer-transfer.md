@@ -128,7 +128,8 @@ advertises itself and never accepts a peer connection — see
 - **What a peer sends back is bounded.** Every JSON reply is read through a
   4 MB cap and refused above it (an error body is cut to 64 KB); a pull stops
   as soon as the archive passes `max_zip_bytes()` (`NEXTHMI_MAX_PROJECT_ZIP_MB`,
-  the limit a push receiver applies) — at once when `Content-Length` says so —
+  the limit a push receiver applies; an archive of more than 50 000 files is
+  refused as well, `MAX_ZIP_MEMBERS`) — at once when `Content-Length` says so —
   and when the whole download outlasts 11 minutes, and the partial archive is
   deleted either way. mDNS announcements are bounded too: see
   [backend.md](../architecture/backend.md#main-modules).
@@ -221,8 +222,14 @@ resolutions.
   free `<folder>-2`, `<folder>-3`… name.
 - **`replace`** — requires explicit confirmation (`confirmReplace: true`), a
   registered **stopped** destination, and its exact existing target-root
-  folder. The old folder is renamed to a sibling backup before install and
-  restored automatically if the install or manifest write fails.
+  folder. The old folder is renamed to a sibling backup,
+  `<folder>.bak-<transferId>`, before install and restored automatically if
+  the install or manifest write fails. Once a replace commits, all but the
+  three newest backups of that folder, the new one included, are removed
+  (`_prune_replace_backups`): each holds a whole project, so repeated replaces
+  would otherwise fill the disk. Only real directories with that exact name
+  pattern directly in the root count, never one registered as a project, and
+  removal is bound to the directory's handle as staging cleanup is.
 
 In every case the destination folder must be one direct child of the
 manager's configured `defaultProjectsRoot` — no absolute or nested paths.

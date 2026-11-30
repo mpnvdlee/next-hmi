@@ -45,6 +45,10 @@ logger = logging.getLogger(__name__)
 ProgressCallback = Callable[[int, int], None]
 
 DEFAULT_MAX_ZIP_MB = 500
+# Members one archive may hold, far above any real project. The size cap
+# counts bytes only, so without this a zip of millions of empty entries
+# would make ``zipfile`` build millions of ``ZipInfo`` objects in the manager.
+MAX_ZIP_MEMBERS = 50_000
 _CHUNK = 64 * 1024
 
 # Where core.project_migrations leaves its pre-migration zips. Defined here
@@ -204,6 +208,25 @@ def _safe_extract_path(destination_resolved: Path, member_name: str) -> Path:
     return candidate
 
 
+def _check_member_count(source: BinaryIO | os.PathLike) -> None:
+    """Refuse an archive with more than ``MAX_ZIP_MEMBERS`` members, read from
+    its end record before ``zipfile`` parses the central directory."""
+    if not hasattr(source, "tell"):
+        with open(source, "rb") as fh:
+            _check_member_count(fh)
+        return
+    start = source.tell()
+    try:
+        # Private but long-standing: the same reader ``ZipFile`` opens with.
+        end_record = zipfile._EndRecData(source)  # type: ignore[attr-defined]
+    except OSError:
+        end_record = None
+    finally:
+        source.seek(start)
+    if end_record and end_record[zipfile._ECD_ENTRIES_TOTAL] > MAX_ZIP_MEMBERS:  # type: ignore[attr-defined]
+        raise UnsafeArchiveError(f"Archive holds more than {MAX_ZIP_MEMBERS} files.")
+
+
 def unpack_project(
     source: BinaryIO,
     destination: Path,
@@ -222,6 +245,7 @@ def unpack_project(
     destination_resolved = destination.resolve()
     max_bytes = max_zip_bytes()
 
+    _check_member_count(source)
     with zipfile.ZipFile(source, "r") as zf:
         infos = zf.infolist()
 
@@ -246,8 +270,15 @@ def unpack_project(
                 _safe_extract_path(destination_resolved, info.filename)
                 continue
             target = _safe_extract_path(destination_resolved, info.filename)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with zf.open(info, "r") as src, target.open("wb") as dst:
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                dst_file = target.open("wb")
+            except OSError as exc:
+                # ``a`` then ``a/b``, or a folder and a file of one name.
+                raise UnsafeArchiveError(
+                    f"Archive member {info.filename!r} clashes with another member: {exc.strerror}"
+                ) from exc
+            with zf.open(info, "r") as src, dst_file as dst:
                 while True:
                     chunk = src.read(_CHUNK)
                     if not chunk:

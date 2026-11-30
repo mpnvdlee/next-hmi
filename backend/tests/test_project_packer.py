@@ -6,6 +6,7 @@ Covers the standalone packer functions; endpoint coverage lives in
 from __future__ import annotations
 
 import io
+import json
 import os
 import stat
 import sys
@@ -13,6 +14,7 @@ import zipfile
 from pathlib import Path
 
 import core.component_validation as component_validation_module
+import core.project_packer as project_packer
 import pytest
 from core import manifest as manifest_mod
 from core.component_validation import (
@@ -464,3 +466,28 @@ def test_unpack_never_makes_a_file_group_or_world_writable(tmp_path: Path) -> No
     unpack_project(buf, dest)
 
     assert (dest / "shared.txt").stat().st_mode & 0o777 == 0o755
+
+
+def _zip_of(names: list[str]) -> io.BytesIO:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("config.json", json.dumps({"project": {"id": "p", "name": "P"}}))
+        zf.writestr("users.json", "{}")
+        for name in names:
+            zf.writestr(name, "x")
+    buf.seek(0)
+    return buf
+
+
+def test_unpack_refuses_an_archive_with_too_many_members(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(project_packer, "MAX_ZIP_MEMBERS", 4)
+
+    with pytest.raises(UnsafeArchiveError, match="more than 4 files"):
+        unpack_project(_zip_of(["a", "b", "c"]), tmp_path / "dest")
+
+    assert not any((tmp_path / "dest").iterdir())
+
+
+def test_unpack_refuses_a_file_and_a_folder_of_one_name(tmp_path: Path) -> None:
+    with pytest.raises(UnsafeArchiveError, match="clashes"):
+        unpack_project(_zip_of(["a", "a/b"]), tmp_path / "dest")
