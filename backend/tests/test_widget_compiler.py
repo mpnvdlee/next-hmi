@@ -7,6 +7,7 @@ skip — local dev should `npm install` once in frontend/ to satisfy this.
 """
 import json
 import shutil
+import stat
 import sys
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
@@ -1022,6 +1023,28 @@ async def test_publish_builtin_widgets_assets_copies_only_what_a_browser_fetches
     assert not (publish_dir / "Gone").exists()
 
     assert build.is_dir()
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX permission bits")
+async def test_published_builtin_widgets_are_readable_by_other_users(
+    widget_workspace, tmp_path
+):
+    """The Docker image compiles as root and serves as an unprivileged user.
+    The atomic writers leave build output 0600, so a publish that carries that
+    mode over truncates every module the browser fetches."""
+    src = widget_workspace["src"]
+    _write_widget(src, "Layout/Box", GOOD_WIDGET)
+
+    manifest_path = tmp_path / "builtinWidgetsManifest.json"
+    publish_dir = tmp_path / "public" / "builtin-widgets-js"
+    await widget_compiler.compile_all()
+    widget_compiler.regenerate_widget_schemas()
+    widget_compiler.generate_builtin_widgets_manifest(manifest_path)
+    assert widget_compiler.publish_builtin_widgets_assets(publish_dir, manifest_path=manifest_path)
+
+    for name in ("Layout/Box/index.js", "manifest.json", "manifest.editor.json"):
+        assert (publish_dir / name).stat().st_mode & stat.S_IROTH, name
 
 
 @pytest.mark.asyncio
