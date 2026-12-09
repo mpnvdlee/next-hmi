@@ -70,6 +70,7 @@ Which release writes which format, and which releases open a project it saved:
 | 1.1.0 | 11 | 1.1.0 or later |
 | 1.2.0 | 12 | 1.2.0 or later |
 | 1.3.0 | 12 | 1.2.0 or later |
+| 1.3.1 | 12 | 1.2.0 or later |
 
 A project's format is in its `config.json`: `project.formatVersion`, with `project.minAppVersion`, the oldest release that opens it.
 
