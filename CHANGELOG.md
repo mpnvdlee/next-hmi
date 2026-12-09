@@ -9,6 +9,19 @@ project file format ships only in a release whose minor or major number moves.
 Breaking changes are always called out under a **Changed** or **Removed**
 heading.
 
+## [1.3.1] - 2026-12-09
+
+Fixes the Docker image, which showed no built-in widgets. The project file
+format is unchanged.
+
+### Fixed
+
+- **Docker: the editor and runtime show every built-in widget again.** The
+  image shipped the built-in widget modules readable by root only, while the
+  app runs as an unprivileged user, so every container and widget on a page
+  showed as a warning placeholder. The modules are now published
+  world-readable.
+
 ## [1.3.0] - 2026-11-13
 
 Keeps pace with large OPC-UA servers and shuts out what should not reach the
@@ -2003,6 +2016,7 @@ below ships in the initial open-source build.
   shipped loose (replaceable) in binary builds, with the LGPL texts and a
   written source offer bundled alongside.
 
+[1.3.1]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.1
 [1.3.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.0
 [1.2.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.2.0
 [1.1.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.1.0
