@@ -38,6 +38,12 @@ heading.
 
 ### Fixed
 
+- **Docker: the editor and runtime show every built-in widget again.** The
+  image shipped the built-in widget modules readable by root only, while the
+  app runs as an unprivileged user, so every container and widget on a page
+  showed as a warning placeholder. The modules are now published
+  world-readable.
+
 - **A page opens with the values the server already holds.** A page asked for
   its values only once it had been built and drawn, so with background sync
   on a widget whose Visible reads a hidden tag still showed for a frame or

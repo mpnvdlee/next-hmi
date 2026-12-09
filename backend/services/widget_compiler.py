@@ -1128,7 +1128,10 @@ def publish_builtin_widgets_assets(
                 continue
             dest = publish_dir / key
             dest.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(compiled, dest / "index.js")
+            # copyfile, not copy2: the atomic writers leave build output 0600,
+            # and the Docker image compiles as root but serves as an
+            # unprivileged user, who then cannot read a mode-preserving copy.
+            shutil.copyfile(compiled, dest / "index.js")
             stylesheet = source.parent / "style.css"
             if stylesheet.is_file():
                 shutil.copy2(stylesheet, dest / "style.css")
@@ -1140,12 +1143,12 @@ def publish_builtin_widgets_assets(
             published += 1
         if manifest_path is not None and manifest_path.is_file():
             published_manifest = publish_dir / "manifest.json"
-            shutil.copy2(manifest_path, published_manifest)
+            shutil.copyfile(manifest_path, published_manifest)
             # Both halves travel: a packaged runtime has no `src/`, and config
             # validation there still has to see whole schemas.
             editor_source = editor_manifest_path(manifest_path)
             if editor_source.is_file():
-                shutil.copy2(editor_source, editor_manifest_path(published_manifest))
+                shutil.copyfile(editor_source, editor_manifest_path(published_manifest))
         logger.info("Published %d built-in widget(s): %s", published, publish_dir)
         return complete
     except OSError as err:
