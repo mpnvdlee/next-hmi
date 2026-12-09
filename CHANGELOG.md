@@ -38,12 +38,6 @@ heading.
 
 ### Fixed
 
-- **Docker: the editor and runtime show every built-in widget again.** The
-  image shipped the built-in widget modules readable by root only, while the
-  app runs as an unprivileged user, so every container and widget on a page
-  showed as a warning placeholder. The modules are now published
-  world-readable.
-
 - **A page opens with the values the server already holds.** A page asked for
   its values only once it had been built and drawn, so with background sync
   on a widget whose Visible reads a hidden tag still showed for a frame or
@@ -67,6 +61,19 @@ heading.
   search every folder was forced open and a click on its arrow did nothing.
   The arrows work during a search now; a new search opens every folder again,
   and clearing it restores the tree as it was.
+
+## [1.3.1] - 2026-12-09
+
+Fixes the Docker image, which showed no built-in widgets. The project file
+format is unchanged.
+
+### Fixed
+
+- **Docker: the editor and runtime show every built-in widget again.** The
+  image shipped the built-in widget modules readable by root only, while the
+  app runs as an unprivileged user, so every container and widget on a page
+  showed as a warning placeholder. The modules are now published
+  world-readable.
 
 ## [1.3.0] - 2026-11-13
 
@@ -2062,6 +2069,7 @@ below ships in the initial open-source build.
   shipped loose (replaceable) in binary builds, with the LGPL texts and a
   written source offer bundled alongside.
 
+[1.3.1]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.1
 [1.3.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.0
 [1.2.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.2.0
 [1.1.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.1.0
