@@ -73,7 +73,10 @@ export default function ValueInputSeeder({
         owned.current.delete(seed.slot);
       } else if (owned.current.has(seed.slot)) {
         return;
-      } else if (put.current.has(seed.slot) && !Object.is(values[key], put.current.get(seed.slot))) {
+      } else if (
+        put.current.has(seed.slot) &&
+        !Object.is(values[key], put.current.get(seed.slot))
+      ) {
         owned.current.add(seed.slot);
         return;
       }
