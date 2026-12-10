@@ -38,6 +38,12 @@ heading.
 
 ### Fixed
 
+- **An AI agent can edit a page that uses one of the project's own widgets.**
+  Over MCP and `/api/v1`, every write to such a page was refused with
+  *unknown widget type*, because the manager checked it against its own
+  widget list, which holds no project's custom widgets. Writes are now checked
+  against the widgets the project compiled when it last ran.
+
 - **A page opens with the values the server already holds.** A page asked for
   its values only once it had been built and drawn, so with background sync
   on a widget whose Visible reads a hidden tag still showed for a frame or
