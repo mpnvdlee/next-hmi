@@ -169,7 +169,7 @@ They are ordinary instructions, not privileged calls — the agent still works t
 | Connection refused on `8443` | HTTPS was never turned on, so nothing listens there. Use the `8000` HTTP endpoint, or enable [HTTPS](install.md#https) first. |
 | Host name doesn't resolve at all | `hmi.local` needs mDNS on the *client* — Bonjour on Windows, `avahi` on Linux. Use the IP address or a `hosts` entry instead. |
 | Client cannot connect at all, no HTTP status | Usually the redirect or the certificate: HTTPS moves the app to `8443`, and a generated self-signed certificate isn't trusted by default. See the endpoint table above. |
-| Agent claims a widget type doesn't exist | The widget-schema manifest can lag by one save cycle after a custom widget is edited. Re-save the widget and let the agent re-read the schemas. |
+| Agent claims a widget type doesn't exist | Writes are checked against the custom widgets the project compiled when it last ran, so a project that has never been started knows none yet: start it once. After a custom widget is edited, the manifest can also lag by one save cycle. Re-save the widget and let the agent re-read the schemas. |
 
 ## Before you enable it
 

@@ -92,6 +92,11 @@ def widget_build_dir() -> Path:
     return runtime_home_path() / WIDGET_BUILD_SUBDIR
 
 
+def project_widget_build_dir(project_id: str) -> Path:
+    """Where the manager's supervisor points a project instance's widget build."""
+    return widget_build_dir() / project_id
+
+
 def thumbnails_dir() -> Path:
     return runtime_home_path() / THUMBNAILS_SUBDIR
 

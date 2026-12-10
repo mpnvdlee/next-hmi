@@ -308,7 +308,7 @@ class Supervisor:
         # custom widgets don't collide in the shared widget-build dir, and each
         # child's nexthmi.log lands beside the supervisor-captured process.log.
         env["NEXTHMI_WIDGET_BUILD_DIR"] = str(
-            runtime_home.widget_build_dir() / instance.project_id
+            runtime_home.project_widget_build_dir(instance.project_id)
         )
         env["NEXTHMI_LOGS_DIR"] = str(log_dir)
         # In the environment, never in ``args``: any local user can read a

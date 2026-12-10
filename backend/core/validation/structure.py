@@ -26,6 +26,7 @@ from core.page_index import (
     root_nodes,
 )
 from core.page_index import collect_page_ids as _index_collect_page_ids
+from core.runtime_home import project_widget_build_dir
 from core.storage import (
     WIDGET_BUILD_DIR,
     active_components_dir,
@@ -34,6 +35,7 @@ from core.storage import (
     active_images_dir,
     active_translations_dir,
     active_videos_dir,
+    current_scoped_project_id,
     read_csv,
     read_json,
 )
@@ -44,6 +46,21 @@ from .ids import is_valid_page_id
 from .report import ValidationReport
 
 WIDGET_SCHEMAS_PATH = WIDGET_BUILD_DIR / "widget-schemas.json"
+
+
+def widget_schemas_path() -> Path:
+    """The compiled custom-widget manifest for the project being validated.
+
+    A pinned instance reads its own build dir. The manager serves every project
+    over MCP and /api/v1 inside ``use_project``, and its own build dir holds no
+    project's custom widgets: each instance compiles into the per-project dir
+    the supervisor hands it.
+    """
+    project_id = current_scoped_project_id()
+    if project_id is None:
+        return WIDGET_SCHEMAS_PATH
+    return project_widget_build_dir(project_id) / "widget-schemas.json"
+
 
 # Property-source keys that may appear at any property value.
 PROPERTY_SOURCE_KEYS = frozenset({
@@ -357,7 +374,7 @@ def _warn_unknown_property(report: ValidationReport, path: str, key: str, target
 
 
 _EMPTY_MANIFEST: dict = {"version": 2, "builtin": {}, "custom": {}}
-_manifest_cache: tuple[tuple[int, CatalogVersion], dict] | None = None
+_manifest_cache: tuple[tuple[Path, int, CatalogVersion], dict] | None = None
 
 
 def load_widget_manifest() -> dict:
@@ -379,24 +396,28 @@ def load_widget_manifest() -> dict:
     entry for a widget that has since moved to the built-in catalog. Letting
     that stale row win would shadow the shipped widget with an older schema.
 
-    Cached on both inputs' mtimes — every page-write validation reads this, so
-    the built-in catalog and its version come back from one call rather than
-    re-resolving the manifest path and re-stat'ing both halves per lookup.
+    The compiled half is the active project's (``widget_schemas_path``).
+
+    Cached on that path and both inputs' mtimes — every page-write validation
+    reads this, so the built-in catalog and its version come back from one call
+    rather than re-resolving the manifest path and re-stat'ing both halves per
+    lookup.
     """
     global _manifest_cache
     builtin_widgets_version, builtin_widgets_entries = builtin_widgets_catalog()
+    schemas_path = widget_schemas_path()
     try:
-        mtime = WIDGET_SCHEMAS_PATH.stat().st_mtime_ns
+        mtime = schemas_path.stat().st_mtime_ns
     except FileNotFoundError:
         mtime = 0
-    key = (mtime, builtin_widgets_version)
+    key = (schemas_path, mtime, builtin_widgets_version)
     if _manifest_cache is not None and _manifest_cache[0] == key:
         return _manifest_cache[1]
 
     manifest: dict = _EMPTY_MANIFEST
     if mtime:
         try:
-            raw = json.loads(WIDGET_SCHEMAS_PATH.read_text(encoding="utf-8"))
+            raw = json.loads(schemas_path.read_text(encoding="utf-8"))
         except Exception:
             raw = None
         if isinstance(raw, dict) and raw.get("version") == _EMPTY_MANIFEST["version"]:
