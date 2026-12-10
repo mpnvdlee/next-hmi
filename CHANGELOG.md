@@ -13,6 +13,14 @@ heading.
 
 ### Changed
 
+- **A component's Value input follows what the page passes.** A status
+  text, a formatted reading, a colour chosen by a condition or a
+  translation given to a component stayed as it was when the page opened,
+  and the warnings pill flagged each one. It now updates live and follows a
+  language switch, until something inside the component writes the input;
+  from then on the value is the instance's own. A dialog still reads its
+  Values once, as it opens.
+
 - **The terminal shows NEXT HMI is starting straight away.** The banner now
   prints before the app loads, followed by a `Starting NEXT HMI...` spinner
   that reads `done` once the port accepts connections. A cold first start no

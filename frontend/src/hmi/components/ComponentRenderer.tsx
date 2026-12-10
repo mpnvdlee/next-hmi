@@ -34,8 +34,9 @@ function ComponentRenderer({
     [properties, declared],
   );
   const seeds = useMemo(() => valueInputSeeds(declared, supplied), [declared, supplied]);
-  // Each Value input is this instance's own state, read once from what the
-  // page passes; the seeder reads it outside the scope published below.
+  // Each Value input is this instance's own state, following what the page
+  // passes until something inside writes it; the seeder reads it outside the
+  // scope published below.
   const [locals, seeder] = useValueInputs(seeds);
   const contextValue = useMemo(
     () => ({ properties: { ...supplied, ...locals } }),

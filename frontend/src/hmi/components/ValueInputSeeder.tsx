@@ -23,13 +23,15 @@ function dropSlots(keys: string[]): void {
 }
 
 /**
- * Reads each slot once, when it first appears, in the surrounding context —
- * the instance's page, or the dialog the opener's values were passed into. A
- * source that reads a variable whose value has not arrived yet waits for it,
- * so an instance mounted with its page does not latch the empty store of the
- * first paint. A different source (an author editing the instance) or a new
- * `generation` (a navigation passing it again) reads again; a live change of
- * the same source does not.
+ * Fills each slot from its source, in the surrounding context — the
+ * instance's page, or the dialog the opener's values were passed into — and
+ * keeps it following that source (a variable ticking, the language switching)
+ * until something inside the frame writes the slot: from then on the slot is
+ * the frame's own. A source that reads a variable whose value has not arrived
+ * yet waits for it, so an instance mounted with its page does not latch the
+ * empty store of the first paint. A different source (an author editing the
+ * instance) or a new `generation` (a navigation passing it again) reads again
+ * and follows again.
  */
 export default function ValueInputSeeder({
   frame,
@@ -39,16 +41,23 @@ export default function ValueInputSeeder({
   seeds: readonly ValueInputSeed[];
 }) {
   const evalCtx = useEvalContext();
-  // slot -> the source it was read from, once it has been read.
+  // slot -> the source it was last read from.
   const seeded = useRef(new Map<string, string>());
+  // slot -> what this frame last put there. Anything else in the store means
+  // something inside the frame wrote the slot.
+  const put = useRef(new Map<string, unknown>());
+  // Slots written inside the frame, which no longer follow their source.
+  const owned = useRef(new Set<string>());
   // Every slot this frame has put in the store, read or still waiting.
   const written = useRef(new Set<string>());
 
   const signatures = seeds.map((seed) => JSON.stringify([seed.source ?? null, seed.generation]));
-  const waitingOn = seeds.flatMap((seed, i) =>
-    seeded.current.get(seed.slot) === signatures[i] ? [] : extractVarKeys(seed.source),
+  const following = seeds.flatMap((seed, i) =>
+    owned.current.has(seed.slot) && seeded.current.get(seed.slot) === signatures[i]
+      ? []
+      : extractVarKeys(seed.source),
   );
-  const arrived = useLiveScalars(waitingOn);
+  const ticks = useLiveScalars(following);
   const seedSignature = JSON.stringify(seeds.map((seed, i) => [seed.slot, signatures[i]]));
 
   // Before paint, so the first frame the operator sees already holds the value.
@@ -60,34 +69,52 @@ export default function ValueInputSeeder({
       const key = localInputKey(frame, seed.slot);
       live.add(seed.slot);
       written.current.add(seed.slot);
-      if (seeded.current.get(seed.slot) === signatures[i]) return;
-      if (extractVarKeys(seed.source).some((k) => values[k] === undefined)) {
-        if (!(key in values)) updates[key] = null;
+      if (seeded.current.get(seed.slot) !== signatures[i]) {
+        owned.current.delete(seed.slot);
+      } else if (owned.current.has(seed.slot)) {
+        return;
+      } else if (put.current.has(seed.slot) && !Object.is(values[key], put.current.get(seed.slot))) {
+        owned.current.add(seed.slot);
         return;
       }
-      updates[key] = evaluatePropertyValue(seed.source, evalCtx) ?? null;
+      if (extractVarKeys(seed.source).some((k) => values[k] === undefined)) {
+        if (!(key in values)) {
+          updates[key] = null;
+          put.current.set(seed.slot, null);
+        }
+        return;
+      }
+      const value = evaluatePropertyValue(seed.source, evalCtx) ?? null;
       seeded.current.set(seed.slot, signatures[i]);
+      put.current.set(seed.slot, value);
+      if (!Object.is(values[key], value)) updates[key] = value;
     });
     // StrictMode remounts a frame right after its cleanup queued its slots.
     for (const slot of live) dropping.delete(localInputKey(frame, slot));
     const gone = [...written.current].filter((slot) => !live.has(slot));
     for (const slot of gone) {
       seeded.current.delete(slot);
+      put.current.delete(slot);
+      owned.current.delete(slot);
       written.current.delete(slot);
     }
-    applyBatch(updates);
+    if (Object.keys(updates).length) applyBatch(updates);
     if (gone.length) removeVars(gone.map((slot) => localInputKey(frame, slot)));
-    // `seeds` and `evalCtx` are read through the signatures, which change
-    // whenever what they would seed does.
+    // `seeds` are read through the signatures, which change whenever what they
+    // would seed does; `ticks` and `evalCtx` are what a followed source reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frame, seedSignature, arrived]);
+  }, [frame, seedSignature, ticks, evalCtx]);
 
   useEffect(() => {
     const read = seeded.current;
+    const last = put.current;
+    const own = owned.current;
     const slots = written.current;
     return () => {
       dropSlots([...slots].map((slot) => localInputKey(frame, slot)));
       read.clear();
+      last.clear();
+      own.clear();
       slots.clear();
     };
   }, [frame]);

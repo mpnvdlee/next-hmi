@@ -3470,9 +3470,6 @@ def validate_widget_node(
                     # The actions run with the widget's chosen element of that list.
                     field_ctx = replace(prop_ctx, repeat_scope=True, repeat_items=properties.get(repeats_over))
                 _validate_property_value(value, field_schema, field_ctx, prop_path, report)
-                if is_instance:
-                    decl = (ctx.component_properties.get(_component_id(wtype)) or {}).get(key)
-                    _check_read_once(value, decl, "when the instance appears", prop_path, report)
                 if key == "actions" or (not is_instance and _is_actions_field(field_schema)):
                     validate_action_targets(value, field_ctx, prop_path, report)
                 elif _is_actions_field(field_schema):
