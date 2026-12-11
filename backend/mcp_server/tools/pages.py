@@ -18,14 +18,13 @@ from core.page_index import (
     root_nodes,
 )
 from core.storage import (
-    WIDGET_BUILD_DIR,
     active_config_dir,
     read_json,
     write_json,
 )
 from core.validation import build_context, validate_global_events, validate_page
 from core.validation.ids import is_valid_page_id
-from core.validation.structure import load_widget_manifest
+from core.validation.structure import load_widget_manifest, widget_schemas_path
 from services.websocket_manager import invalidate_runtime_pages_config_cache
 
 from .. import idempotency, locks
@@ -123,7 +122,7 @@ def _widget_name_for(widget_type: str) -> str:
     global _name_lookup_cache
     manifest = load_widget_manifest()
     try:
-        mtime = (WIDGET_BUILD_DIR / "widget-schemas.json").stat().st_mtime_ns
+        mtime = widget_schemas_path().stat().st_mtime_ns
     except FileNotFoundError:
         mtime = 0
     if (

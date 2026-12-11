@@ -87,6 +87,35 @@ def test_manifest_loader_reloads_when_only_the_builtin_widgets_change(manifest_l
     assert manifest_loader.load()["builtin"] == {"Label": {"name": "Label"}}
 
 
+def test_manifest_loader_reads_the_scoped_projects_own_compile(
+    manifest_loader, monkeypatch, tmp_path
+) -> None:
+    """A ``use_project`` scope in the manager (MCP, /api/v1) validates against that
+    project's custom widgets. The supervisor gives each instance its own build dir
+    under the shared one, so the manager's own manifest describes no project."""
+    from core import storage
+
+    build_dir = tmp_path / "widget-build"
+    monkeypatch.setenv("NEXTHMI_WIDGET_BUILD_DIR", str(build_dir))
+    (build_dir / "checkweigher").mkdir(parents=True)
+    (build_dir / "checkweigher" / "widget-schemas.json").write_text(
+        json.dumps({"version": 2, "builtin": {}, "custom": {"Widgets/CwToleranceBar": {"schema": {}}}}),
+        encoding="utf-8",
+    )
+    manifest_loader.write({"version": 2, "builtin": {}, "custom": {}})
+
+    project = tmp_path / "checkweigher"
+    project.mkdir()
+    entry = type("Entry", (), {"id": "checkweigher", "path": str(project)})()
+    monkeypatch.setattr(storage, "load_manifest", lambda: object())
+    monkeypatch.setattr(storage, "find_project", lambda _manifest, pid: entry if pid == "checkweigher" else None)
+
+    assert manifest_loader.load()["custom"] == {}
+    with storage.use_project("checkweigher"):
+        assert list(manifest_loader.load()["custom"]) == ["Widgets/CwToleranceBar"]
+    assert manifest_loader.load()["custom"] == {}
+
+
 def test_builtin_is_always_empty_and_needs_no_source_to_read() -> None:
     """Every product widget is a built-in widget with a baked manifest, which
     ``load_widget_manifest`` overlays. So a compile has no built-in source to
