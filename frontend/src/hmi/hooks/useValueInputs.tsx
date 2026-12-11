@@ -1,6 +1,8 @@
 /**
  * Local state for Value inputs — the inputs a dialog, page, page group or
- * component instance reads once and then owns (`inputMode`).
+ * component instance owns (`inputMode`). A dialog or page is handed values
+ * already read; a component instance follows what its page passes until
+ * something inside writes it.
  *
  * Each slot is a key of the variable store under `LOCAL_INPUT_DATASOURCE`, and
  * the scope hands its readers a plain `$var` to it. Reading, subscribing,

@@ -291,11 +291,10 @@ def test_an_instance_value_is_typed_by_the_declaration(card_ctx):
     assert _codes(validate_widget_node(_instance({"count": 3}), card_ctx)) == []
 
 
-def test_an_instance_reads_a_live_formula_into_a_value_once(card_ctx):
+def test_an_instance_value_follows_a_live_formula_without_a_word(card_ctx):
+    # The instance keeps following it until something inside writes the Value.
     live = {"$if": {"condition": {"$var": {"path": "PLC:Run"}}, "then": 1, "else": 2}}
-    report = validate_widget_node(_instance({"count": live}), card_ctx)
-    assert "value-reads-once" in _codes(report)
-    assert "value-reads-once" not in _codes(validate_widget_node(_instance({"count": {"$if": {"condition": True, "then": 1, "else": 2}}}), card_ctx))
+    assert _codes(validate_widget_node(_instance({"count": live}), card_ctx)) == []
 
 
 def test_an_instance_binding_is_typed_by_the_declaration(card_ctx):

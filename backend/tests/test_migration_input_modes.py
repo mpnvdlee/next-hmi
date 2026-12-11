@@ -147,12 +147,12 @@ def test_derives_each_mode_from_what_reaches_the_input(project: Path) -> None:
 
 
 def test_notes_every_live_value_that_is_now_read_once(project: Path) -> None:
-    """The formula and the one variable among literals become read-once; a
-    translation was never live, so it gets no note."""
+    """The one variable among literals becomes read-once as the dialog opens.
+    A component instance's Value keeps following its formula, and a
+    translation was never live, so neither gets a note."""
     result = migrate_input_modes(_staged(project), project)
 
     assert sorted(note.split(":")[0] for note in result.diagnostics) == [
-        "component 'tile', input 'label'",
         "dialog 'manual-device', input 'jogSpeed'",
     ]
     jog = next(n for n in result.diagnostics if "jogSpeed" in n)

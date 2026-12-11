@@ -478,7 +478,7 @@ describe('ComponentRenderer Value and Binding inputs', () => {
     return { ...view, set, localKey, sendWsMessage, act, useVariableStore };
   }
 
-  it('reads a Value once, keeps writes local, and follows a Binding live', async () => {
+  it('follows a Value until written inside, keeps writes local, and follows a Binding', async () => {
     const { useVariableStore } = await import('@hmi/store/variableStore');
     useVariableStore.setState({ values: { 'PLC:Name': 'Pump', 'PLC:State': 'off' } });
     const t = await renderTile({
@@ -488,7 +488,7 @@ describe('ComponentRenderer Value and Binding inputs', () => {
     await waitFor(() => expect(t.container.textContent).toBe('Pumpoff'));
 
     await t.set({ 'PLC:Name': 'Fan', 'PLC:State': 'on' });
-    expect(t.container.textContent).toBe('Pumpon');
+    expect(t.container.textContent).toBe('Fanon');
 
     const [, path] = t.localKey()!.split(':');
     await t.act(async () => {
@@ -496,6 +496,10 @@ describe('ComponentRenderer Value and Binding inputs', () => {
     });
     expect(t.container.textContent).toBe('Mineon');
     expect(useVariableStore.getState().values['PLC:Name']).toBe('Fan');
+
+    // Written inside, the Value is the instance's own: the variable moves on alone.
+    await t.set({ 'PLC:Name': 'Bus' });
+    expect(t.container.textContent).toBe('Mineon');
 
     // The slots go a microtask after the unmount, with every other frame's.
     await t.act(async () => t.unmount());
@@ -521,7 +525,39 @@ describe('ComponentRenderer Value and Binding inputs', () => {
 
     await t.set({ 'PLC:Name': 'Pump' });
     expect(t.container.textContent).toBe('Pumpx');
-    await t.set({ 'PLC:Name': 'Fan' });
-    expect(t.container.textContent).toBe('Pumpx');
+  });
+
+  it('follows a computed Value live', async () => {
+    const { useVariableStore } = await import('@hmi/store/variableStore');
+    useVariableStore.setState({ values: { 'PLC:On': false } });
+    const t = await renderTile({
+      name: { $if: { condition: { $var: { path: 'PLC:On' } }, true: 'RUN', false: 'STOP' } },
+      state: 'x',
+    });
+    await waitFor(() => expect(t.container.textContent).toBe('STOPx'));
+
+    await t.set({ 'PLC:On': true });
+    expect(t.container.textContent).toBe('RUNx');
+  });
+
+  it('follows a translated Value into another language', async () => {
+    const { useVariableStore } = await import('@hmi/store/variableStore');
+    const { useTranslationStore } = await import('@shared/store/translationStore');
+    useTranslationStore.setState({
+      languages: [{ code: 'en' }, { code: 'nl' }],
+      translations: { 'Active {1}': { en: 'Active {1}', nl: 'Actief {1}' } },
+      activeLanguage: 'en',
+    });
+    useVariableStore.setState({ values: { 'PLC:Id': 7 } });
+    const t = await renderTile({
+      name: { $loc: { key: 'Active {1}', wildcards: { 1: { $var: { path: 'PLC:Id' } } } } },
+      state: 'x',
+    });
+    await waitFor(() => expect(t.container.textContent).toBe('Active 7x'));
+
+    await t.set({ 'PLC:Id': 8 });
+    expect(t.container.textContent).toBe('Active 8x');
+    await t.act(async () => useTranslationStore.setState({ activeLanguage: 'nl' }));
+    expect(t.container.textContent).toBe('Actief 8x');
   });
 });

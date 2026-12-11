@@ -3,9 +3,9 @@
 An input of a component, or of a page or page group, used to pass whatever it
 was given straight through: a variable stayed live, and so did a formula, which
 kept computing inside the dialog. An input now declares a ``mode``. A
-``"value"`` is read once, when the dialog opens or the instance appears, and is
-then that screen's or instance's own state; a ``"binding"`` takes a variable
-and follows it live.
+``"value"`` is read once as the dialog opens, or followed by a component
+instance until something inside writes it, and is then that screen's or
+instance's own state; a ``"binding"`` takes a variable and follows it live.
 
 The mode is derived from what reaches the input. An input becomes a Binding
 when every opener or instance that passes it passes a variable — a ``$var``,
@@ -229,9 +229,10 @@ def migrate_input_modes(paths: Mapping[str, Path], project_root: Path) -> Any:
 
     changed_labels = list(dict.fromkeys(target[0] for target, _, _ in pending))
     for (_, owner, _, passed, _), key, decl in pending:
-        if decl["mode"] == "binding":
+        # A component instance's Value keeps following a live value, as before.
+        if decl["mode"] == "binding" or owner.startswith("component"):
             continue
-        when = "when the dialog opens" if owner.startswith("dialog") else "when the instance appears"
+        when = "when the dialog opens" if owner.startswith("dialog") else "when the page opens"
         given = [(label, values[key]) for label, values in passed if key in values]
         for label in dict.fromkeys(label for label, v in given if _is_live(v)):
             result.diagnostics.append(

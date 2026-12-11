@@ -46,9 +46,10 @@ export type ComponentPropertySchema = Omit<
 };
 
 /**
- * `value`: read once when the dialog opens or the instance appears, then local
- * state of that one screen or instance, which Write, Toggle and a writing
- * widget change and which never reaches the opener. `binding`: a variable (or a
+ * `value`: local state of that one screen or instance, which Write, Toggle
+ * and a writing widget change and which never reaches the opener. A dialog
+ * reads it once as it opens; a component instance follows what the page
+ * passes until something inside writes it. `binding`: a variable (or a
  * Binding the opener itself received), live, written through to it.
  */
 export type InputMode = 'value' | 'binding';

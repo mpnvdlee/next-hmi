@@ -26,9 +26,10 @@ class ComponentPropertySchema(BaseModel):
     # from this on the frontend. No flat `requiredFields` is persisted.
     structSchema: list[Any] = Field(default_factory=list)
     write: bool = False
-    # "value": read once when the dialog opens or the instance appears, then
-    # local to that screen or instance. "binding": a variable, live, written
-    # through. Absent is a Value, unless `write` is set (``input_mode``).
+    # "value": local to that screen or instance — read once as a dialog
+    # opens, followed by a component instance until something inside writes
+    # it. "binding": a variable, live, written through. Absent is a Value,
+    # unless `write` is set (``input_mode``).
     mode: Literal["value", "binding"] | None = Field(default=None, exclude_if=lambda v: v is None)
     # "page": a String naming a page in the Pages section, picked with a page
     # picker — what a Navigate To Page inside reads, as a dialog's input does.
