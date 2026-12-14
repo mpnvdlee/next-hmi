@@ -17,7 +17,12 @@ import {
   releaseValueFrames,
 } from '../hooks/useWebSocket';
 import { useVariableStore } from '../store/variableStore';
-import { resolveMainStyle, resolvePageContext } from '@shared/utils/pageTree';
+import {
+  allPageRootNodes,
+  findPageById,
+  resolveMainStyle,
+  resolvePageContext,
+} from '@shared/utils/pageTree';
 import { getPageChildren } from '@shared/utils/pageContent';
 import { randomUuid } from '@shared/utils/id';
 import { routerBasename } from '@shared/utils/runtimeBase';
@@ -59,7 +64,8 @@ const PAGE_BUILD_HOLD_MS = 300;
 
 /**
  * The runtime's `set_context` for page `id` (a group resolves to its active
- * page) and the open overlays, read from the stores as they are now. The
+ * page), the open overlays and the mounted Embedded Pages, read from the
+ * stores as they are now. The
  * backend computes the full variable set itself, so nested expressions (for
  * example $if/$switch/$compare) are included; the priority keys, collected
  * from the in-memory component tree, let it subscribe variables even before
@@ -73,8 +79,13 @@ function runtimePageContext(id: string | undefined): {
   const { pages, dialogs, header, footer, leftSidebar, rightSidebar, globalEvents } =
     useConfigStore.getState();
   const { page } = resolvePageContext(pages, id);
-  const overlays = resolvePageOverlays(useHmiStore.getState().openPageOverlays, pages, dialogs);
+  const { openPageOverlays, embeddedPageIds } = useHmiStore.getState();
+  const overlays = resolvePageOverlays(openPageOverlays, pages, dialogs);
   const overlayIds = overlays.flatMap((item) => (item.page ? [item.page.id] : []));
+  const embedded = [...new Set(embeddedPageIds)].flatMap((embedId) => {
+    const node = findPageById(allPageRootNodes({ pages, dialogs }), embedId);
+    return node ? [node] : [];
+  });
   const components = [
     ...(page ? getPageChildren(page) : []),
     ...header,
@@ -82,12 +93,17 @@ function runtimePageContext(id: string | undefined): {
     ...leftSidebar,
     ...rightSidebar,
     ...overlays.flatMap((item) => (item.page ? getPageChildren(item.page) : [])),
+    ...embedded.flatMap(getPageChildren),
   ];
   // onHmiLoaded's variables too: useGlobalEvents holds that event back until
   // this context's values have arrived, so its `if` reads them, not "no value".
   // A variable trigger watches its variable on every page.
   return {
-    currentPageIds: page?.id ? [page.id, ...overlayIds] : overlayIds,
+    currentPageIds: [
+      ...(page?.id ? [page.id] : []),
+      ...overlayIds,
+      ...embedded.map((node) => node.id),
+    ],
     priorityKeys: [
       ...collectComponentPriorityKeys(components),
       ...extractVarKeys(globalEvents.onHmiLoaded),
@@ -135,6 +151,7 @@ export default function HmiView() {
   const configLoaded = useConfigStore((s) => s.loaded);
   const wsConnected = useVariableStore((s) => s.wsConnected);
   const openPageOverlayEntries = useHmiStore((s) => s.openPageOverlays);
+  const embeddedPageIds = useHmiStore((s) => s.embeddedPageIds);
 
   // Boot screen minimum. Paid once per page load — every open and refresh of
   // the HMI shows the screen; route changes within that load do not.
@@ -179,10 +196,11 @@ export default function HmiView() {
     // omitted from deps: page?.id already re-triggers on navigation, and we
     // do NOT want to re-send set_context on every component edit in the
     // config editor while the HMI view is active.
-    // openPageOverlayEntries (Zustand state) changes reference only when overlays
-    // are actually added/removed, avoiding spurious re-fires.
+    // openPageOverlayEntries and embeddedPageIds (Zustand state) change
+    // reference only when overlays or embeds are added/removed, avoiding
+    // spurious re-fires.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsConnected, page?.id, openPageOverlayEntries, componentDefinitions]);
+  }, [wsConnected, page?.id, openPageOverlayEntries, embeddedPageIds, componentDefinitions]);
 
   // A navigation sends the page's context before React builds the page
   // (`pageAnnouncer`), so the values the server holds arrive while it builds;

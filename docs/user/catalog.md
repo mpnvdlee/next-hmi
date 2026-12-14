@@ -60,6 +60,17 @@ Groups and lays out child widgets in a row, a column or stacked on top of each o
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |
 
+### Embedded Page
+
+Shows another page of the project here, live and working: reuse one layout bound to its variables on several pages and dialogs. The page renders without the chrome of its page groups.
+
+| Property | Label | Type |
+|---|---|---|
+| `page` | Page | `String` |
+| `inputs` | Inputs | `page-inputs` |
+| `visible` | Visible | `Boolean` |
+| `interactable` | Interactable | `Boolean` |
+
 ### Fixed Spacer
 
 A precise pixel gap between widgets.

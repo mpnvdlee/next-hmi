@@ -20,6 +20,7 @@ import { defaultValueFor } from '@hmi/utils/propertySourceRegistry';
 import { primaryType } from '@shared/utils/valueTypes';
 import { findComponentById } from '@shared/utils/widgetTree';
 import { NO_MODIFIERS, selectionModifiers, type SelectionModifiers } from '@shared/utils/domEvent';
+import { outermostEmbed } from '@config/pages/previewInteractionGuard';
 import PreviewContextMenu from '../editor/LivePreview/PreviewContextMenu';
 import type { PreviewInsertTarget } from '../editor/LivePreview/previewInsertTarget';
 import type { NodeKind } from '../editor/WidgetTree/types';
@@ -93,7 +94,7 @@ export default function CompositionPreview({
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     // Find [data-widget-id] in the click path
     const target = e.target as HTMLElement;
-    const node = target.closest('[data-widget-id]');
+    const node = (outermostEmbed(target) ?? target).closest('[data-widget-id]');
     if (node) {
       e.stopPropagation();
       const id = node.getAttribute('data-widget-id');
@@ -112,7 +113,8 @@ export default function CompositionPreview({
    *  page editor's preview shows. */
   const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const node = (e.target as HTMLElement).closest('[data-widget-id]');
+    const target = e.target as HTMLElement;
+    const node = (outermostEmbed(target) ?? target).closest('[data-widget-id]');
     const clickedId = node?.getAttribute('data-widget-id') ?? null;
     // Right-clicking inside the selection keeps it, so a menu verb acts on
     // everything the canvas shows as selected.

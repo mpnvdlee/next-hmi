@@ -38,6 +38,14 @@ heading.
 
 ### Added
 
+- **Show one page inside another.** The new **Embedded Page** widget shows
+  any page of the Pages section or the Dialogs folder, live, inside a page or
+  a dialog: build a status strip bound to the plant's tags once and place it
+  on every screen. It fills the page's inputs as Open Dialog does, so one
+  motor panel shows each motor; the page's open and close events run with
+  it. On the canvas a double-click opens the page. Saving a page that would
+  end up inside itself is refused.
+
 - **A Data Grid column shows its values through a value map.** Each column
   gains **Value map**: an EtherCAT table shows State as `OP`, CRC and Lost link
   as text, instead of their numbers. A value no case matches shows the map's

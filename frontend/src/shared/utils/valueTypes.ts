@@ -35,6 +35,7 @@ export const EDITOR_KINDS = [
   'process-layout',
   'menu-items',
   'page-group',
+  'page-inputs',
   'slot',
   'widgets',
   '_action',

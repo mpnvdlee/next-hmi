@@ -126,6 +126,7 @@ SDK_NAMES: tuple[str, ...] = (
     "useWriteVariable",
     "renderWidget",
     "renderSlotWidgets",
+    "EmbeddedPageView",
     "useComponentSlot",
     "useIsComponentInstance",
     "useRepeatScope",

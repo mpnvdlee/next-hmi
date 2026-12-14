@@ -18,10 +18,26 @@ const BLOCKED_EVENTS = [
 ] as const;
 
 /** Events handled by a dedicated listener below instead of the plain blocker. */
-const SPECIAL_EVENTS = new Set<string>(['pointerdown', 'contextmenu']);
+const SPECIAL_EVENTS = new Set<string>(['pointerdown', 'contextmenu', 'dblclick']);
 
 type SelectTarget = (target: Element, mods: SelectionModifiers) => void;
 type RequestContextMenu = (target: Element, x: number, y: number) => void;
+type OpenTarget = (target: Element) => void;
+
+/** The outermost Embedded Page around `target`, if any. What it draws is
+ *  another page, not part of the tree being edited: a click in it selects the
+ *  embed, and a double-click opens its page. */
+export function outermostEmbed(target: Element): Element | null {
+  let outermost: Element | null = null;
+  for (
+    let embed = target.closest('[data-embedded-page]');
+    embed;
+    embed = embed.parentElement?.closest('[data-embedded-page]') ?? null
+  ) {
+    outermost = embed;
+  }
+  return outermost;
+}
 
 /**
  * Disable operator interaction throughout the preview document while the
@@ -36,6 +52,7 @@ export function installPreviewInteractionGuard(
   doc: Document,
   selectTarget: SelectTarget,
   requestContextMenu?: RequestContextMenu,
+  openTarget?: OpenTarget,
 ): () => void {
   const block = (event: Event) => {
     event.preventDefault();
@@ -64,6 +81,11 @@ export function installPreviewInteractionGuard(
     block(event);
   };
 
+  const openAndBlock = (event: Event) => {
+    if (openTarget && event.target instanceof Element) openTarget(event.target);
+    block(event);
+  };
+
   const blockFocus = (event: Event) => {
     // focusin is not cancelable. Blur first so programmatic focus and a field
     // left focused when switching from test mode cannot accept keyboard input.
@@ -78,6 +100,7 @@ export function installPreviewInteractionGuard(
 
   doc.addEventListener('pointerdown', selectAndBlock, true);
   doc.addEventListener('contextmenu', reportContextMenuAndBlock, true);
+  doc.addEventListener('dblclick', openAndBlock, true);
   for (const type of BLOCKED_EVENTS) {
     if (!SPECIAL_EVENTS.has(type)) doc.addEventListener(type, block, true);
   }
@@ -86,6 +109,7 @@ export function installPreviewInteractionGuard(
   return () => {
     doc.removeEventListener('pointerdown', selectAndBlock, true);
     doc.removeEventListener('contextmenu', reportContextMenuAndBlock, true);
+    doc.removeEventListener('dblclick', openAndBlock, true);
     for (const type of BLOCKED_EVENTS) {
       if (!SPECIAL_EVENTS.has(type)) doc.removeEventListener(type, block, true);
     }

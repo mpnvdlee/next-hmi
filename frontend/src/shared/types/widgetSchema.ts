@@ -71,6 +71,9 @@ export interface SchemaField {
    *  `url`, `multiline`, `select`, `password`, `variables` (string) and
    *  `percentage` (float). */
   format?: string;
+  /** For a `format: 'page'` field: `all` also offers the Dialogs folder. Left
+   *  out, the field names a page to navigate to, so only the Pages root counts. */
+  include?: 'navigable' | 'all';
   /** For a `format: 'variables'` field: while this condition holds, the picker
    *  offers only the variables the historian records. Omitted or failing, it
    *  offers the whole variable tree. Same shape and evaluation as

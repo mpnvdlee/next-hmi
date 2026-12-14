@@ -112,6 +112,7 @@ export const SDK_NAMES = [
   // comments.)
   'renderWidget',
   'renderSlotWidgets',
+  'EmbeddedPageView',
   'useComponentSlot',
   'useIsComponentInstance',
   'useRepeatScope',

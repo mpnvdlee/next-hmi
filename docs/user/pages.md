@@ -142,6 +142,36 @@ declaration beats the group it sits in, an inner group beats an outer one, and w
 action passed in beats every default. A widget in a group's header or footer sits *outside*
 the pages, so it reads the group's parameters, never the open page's.
 
+## Show one page inside another
+
+A layout you need on several screens — a status strip bound to the plant's tags, an alarm
+banner, a motor panel — is built once as a page and shown wherever it is needed with an
+**Embedded Page** widget, under **Layout & structure**. The page runs live inside the
+widget's box: its widgets read their variables, its buttons work, and editing the page
+changes every place it shows.
+
+- **Page** picks it, from the Pages section or the Dialogs folder. A page that only exists
+  to be embedded goes in the Dialogs folder, or gets **Hidden in menu**, so it stays out of
+  the menus.
+- **Inputs** fills the inputs the page declares, as an **Open Dialog** does: a Value is read
+  once when the embed appears, a Binding is passed live, and an input left empty takes the
+  page's default. One "Motor panel" page then shows motor 1 and motor 2 side by side.
+- **Width** and **Height** size it like a Container: Hug, Fill or Fixed. The page's content
+  flows inside and scrolls when it does not fit; nothing is scaled. The page brings its own
+  padding and background, but not the header and footer of the group it sits in.
+- The page's **Page Open** and **Page Close** events run when the embed appears and goes. A
+  **Navigate To Page** inside it moves the whole screen, not just the embed.
+- A page whose **Visible to** leaves the operator out shows nothing.
+
+On the canvas the embedded page shows as it is, but a click selects the embed, not the
+widgets inside it. Double-click it, or press **Edit page** under its properties, to open the
+page itself.
+
+> [!NOTE]
+> **A page cannot show itself.** Saving a page whose embed would end up inside that same
+> page — directly, or through the pages it embeds — is refused. The same page twice on one
+> screen does work, but a **Widget Property** read from it may come from either copy.
+
 ## Give operators a way around
 
 You don't hand-wire links. Navigation widgets read the page tree and stay in sync as it changes. Add whichever fits the layout:

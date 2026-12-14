@@ -35,6 +35,7 @@ import ItemsInput, { type ItemEntry } from '../../editor/ItemsInput';
 import ItemListInput from '../../editor/ItemsInput/ItemListInput';
 import VariableListInput from '../../editor/VariableListInput';
 import PageGroupSelect from '../PageGroupSelect';
+import PageInputsField from '../../editor/PropertiesPanel/PageInputsField';
 import PropRow from '../PropRow';
 import FieldGroup from '../FieldGroup';
 import { sourceFieldGroupProps } from '../FieldGroup/sourceFieldProps';
@@ -80,6 +81,7 @@ interface Props {
  *   PropRow (tier-1, no card).
  * - `actions` → plain label + `ActionsInput` directly, no wrapping box (each action is
  *   already its own boxed `FieldGroup` — see `ActionRow`).
+ * - `page-inputs` → `PageInputsField`, which brings its own rows.
  * - Otherwise → tier-3 `FieldGroup` with badge (real source pill when switchable, plain static
  *   badge otherwise), collapsed summary, `⤢` drawer, and the PropertySourceEditor body.
  *   Struct fields default to `$var` and accept `$componentProp` automatically
@@ -175,6 +177,11 @@ export default function SchemaFieldRow({
         />
       </PropRow>
     );
+  }
+
+  // Brings its own rows, one per input of the page the sibling `page` names.
+  if (fieldType === 'page-inputs') {
+    return <PageInputsField page={allProperties.page} value={value} onChange={onChange} />;
   }
 
   // A slot name is a plain literal, never a binding, so it takes no source pill.

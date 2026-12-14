@@ -460,8 +460,10 @@ type ComponentAction =
  * (`'float[]'` …), a named struct (`'struct'`, `'Alarms[]'`, …), or an
  * editor-only kind (`color` | `icon` | `image` | `video` | `option-list` |
  * `record-list` | `item-list` | `actions` | `groups` | `image-indicators` |
- * `child-positions` | `process-layout` | `page-group`). It may also be a list — the first entry
- * drives the editor control, the rest form the variable-binding filter (e.g.
+ * `child-positions` | `process-layout` | `page-group` | `page-inputs`, the values
+ * for the inputs of the page the widget's `page` property names). It may also
+ * be a list — the first entry drives the editor control, the rest form the
+ * variable-binding filter (e.g.
  * `['float','integer','boolean']` or `['option-list','string[]','integer[]']`).
  *
  * The `type` alone decides which property sources (`$static`, `$var`, `$loc`,
@@ -480,6 +482,9 @@ interface SchemaField {
   group?: string;
   /** Refines the base type's editor without changing the stored value or its source rules. */
   format?: string;
+  /** For a `format: 'page'` field: `all` also offers the Dialogs folder. Left
+   *  out, the field names a page to navigate to, so only the Pages root counts. */
+  include?: 'navigable' | 'all';
   defaultValue?: unknown;
   /** Empty-state hint for `string`, numeric, `icon` and `image` inputs. */
   placeholder?: string;
@@ -875,6 +880,17 @@ declare function renderWidget(node: WidgetConfig): JSX.Element;
  *  the caller's editing scope, so the editor selects them where they were
  *  authored rather than resolving out to the instance. */
 declare function renderSlotWidgets(nodes: WidgetConfig[]): JSX.Element;
+/** Another page of the project rendered in a box sized by `layout`, with its own
+ *  sections, inputs and `onOpen` / `onClose` events — what the Embedded Page
+ *  widget draws. `inputs` fills the page's declared inputs, as an Open Dialog
+ *  action fills a dialog's. Renders nothing for a missing page, a page group or
+ *  a page the viewer's groups may not see, and a placeholder for a page that
+ *  would show inside itself. */
+declare const EmbeddedPageView: (props: {
+  pageId: string | undefined;
+  inputs?: Record<string, unknown>;
+  layout?: LayoutConfig;
+}) => JSX.Element | null;
 /** The widgets a caller placed in the named slot of the component instance being
  *  rendered, or `[]` outside an instance / for a slot nobody filled. */
 declare function useComponentSlot(slot: string): WidgetConfig[];

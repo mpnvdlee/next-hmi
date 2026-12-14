@@ -28,6 +28,7 @@ const MULTI_EXCLUDED_TYPES = new Set([
   'item-list',
   'groups',
   'page-group',
+  'page-inputs',
   'slot',
   'widgets',
 ]);

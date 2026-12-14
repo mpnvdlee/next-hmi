@@ -1474,6 +1474,31 @@
     "schemaError": null
   },
   {
+    "key": "Layout/EmbeddedPage",
+    "name": "EmbeddedPage",
+    "group": "Layout",
+    "origin": "builtin",
+    "hasStyle": true,
+    "hasFonts": false,
+    "usesRecharts": false,
+    "buildOk": true,
+    "buildTs": "b53a451610438c98",
+    "displayName": "Embedded Page",
+    "hostsChildren": null,
+    "flowsChildren": null,
+    "repeatsChildren": null,
+    "category": "Layout & structure",
+    "schema": {
+      "page": {
+        "type": "string"
+      },
+      "inputs": {
+        "type": "page-inputs"
+      }
+    },
+    "schemaError": null
+  },
+  {
     "key": "Layout/FixedSpacer",
     "name": "FixedSpacer",
     "group": "Layout",

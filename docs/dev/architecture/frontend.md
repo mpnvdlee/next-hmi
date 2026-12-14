@@ -250,6 +250,8 @@ Current producers:
 
 - `HmiView`
   - sends `set_context` with `currentPageIds` — the active page plus every open overlay's resolved page
+    and the page of every mounted Embedded Page (`hmiStore.embeddedPageIds`, which `EmbeddedPageView`
+    adds to and removes from)
 - `PreviewView`
   - sends `set_context` with preview page/overlay context
 - `DatasourceVariableTable`

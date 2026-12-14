@@ -52,6 +52,8 @@ import { useResolvedPageOverlays } from '@hmi/hooks/useOpenOverlays';
 import CloseButton from '@shared/components/CloseButton';
 import {
   EMPTY_PAGE_GROUPS,
+  allPageRootNodes,
+  findPageById,
   findPageNodeById,
   resolveMainStyle,
   resolvePageContext,
@@ -79,7 +81,7 @@ import {
 } from '@shared/utils/themeTokens';
 import { useThemeRuntimeStore } from '@hmi/store/themeRuntimeStore';
 import { subscribeWidgetUpdated } from '@shared/events/widgetUpdatedBus';
-import { installPreviewInteractionGuard } from './previewInteractionGuard';
+import { installPreviewInteractionGuard, outermostEmbed } from './previewInteractionGuard';
 import { selectionModifiers, type SelectionModifiers } from '@shared/utils/domEvent';
 
 /** Ids of the clicked node and its widget ancestors, innermost first.
@@ -90,7 +92,9 @@ import { selectionModifiers, type SelectionModifiers } from '@shared/utils/domEv
  *  such marker and stay in, which is what makes them selectable in place. */
 function collectComponentPathIdsFromTarget(target: Element): string[] {
   const ids: string[] = [];
-  let current = target.closest('[data-widget-id]') as HTMLElement | null;
+  let current = (outermostEmbed(target) ?? target).closest(
+    '[data-widget-id]',
+  ) as HTMLElement | null;
   while (current) {
     const id = current.getAttribute('data-widget-id');
     if (id && current.getAttribute('data-widget-source') !== 'definition') ids.push(id);
@@ -275,6 +279,12 @@ export default function PreviewView() {
   const openPageOverlays = useResolvedPageOverlays();
   const openPageOverlayIds = openPageOverlays.flatMap((item) => (item.page ? [item.page.id] : []));
   usePages(openPageOverlayIds);
+  // The pages the canvas's Embedded Pages show, each hydrated by its own embed.
+  const embeddedPageIds = useHmiStore((s) => s.embeddedPageIds);
+  const embeddedPages = [...new Set(embeddedPageIds)].flatMap((embedId) => {
+    const node = findPageById(allPageRootNodes({ pages, dialogs }), embedId);
+    return node ? [node] : [];
+  });
 
   // The preview can contain unsaved bindings that the backend cannot discover
   // from the persisted page. Track the visible binding set separately from the
@@ -286,6 +296,7 @@ export default function PreviewView() {
     ...leftSidebar,
     ...rightSidebar,
     ...openPageOverlays.flatMap((item) => (item.page ? getPageChildren(item.page) : [])),
+    ...embeddedPages.flatMap(getPageChildren),
   ]);
   const previewPriorityKeySignature = [...previewPriorityKeys].sort().join('\u0000');
 
@@ -321,6 +332,14 @@ export default function PreviewView() {
           trustedParentOrigin,
         );
       }
+    },
+    [trustedParentOrigin],
+  );
+
+  const openEmbeddedPage = useCallback(
+    (target: Element) => {
+      const pageId = outermostEmbed(target)?.getAttribute('data-embedded-page');
+      if (pageId) window.parent.postMessage({ type: 'open_page', pageId }, trustedParentOrigin);
     },
     [trustedParentOrigin],
   );
@@ -378,8 +397,9 @@ export default function PreviewView() {
       document,
       reportPreviewSelection,
       reportPreviewContextMenu,
+      openEmbeddedPage,
     );
-  }, [previewMode, reportPreviewSelection, reportPreviewContextMenu]);
+  }, [previewMode, reportPreviewSelection, reportPreviewContextMenu, openEmbeddedPage]);
 
   // Request auto-login identity for the preview scope when WS connects.
   useEffect(() => {
@@ -393,9 +413,11 @@ export default function PreviewView() {
 
     // For special preview routes (__header__/__footer__/__leftSidebar__/__rightSidebar__),
     // send the route id so subscriptions stay active even when no concrete page is selected.
-    const currentPageIds = currentPageId
-      ? [currentPageId, ...openPageOverlayIds]
-      : [...openPageOverlayIds];
+    const currentPageIds = [
+      ...(currentPageId ? [currentPageId] : []),
+      ...openPageOverlayIds,
+      ...embeddedPages.map((node) => node.id),
+    ];
 
     setContextProducer('page', { currentPageIds, priorityKeys: previewPriorityKeys });
 
@@ -403,7 +425,13 @@ export default function PreviewView() {
     // signature below re-sends context for binding edits without doing so for
     // unrelated visual/property edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsConnected, currentPageId, openPageOverlayEntries, previewPriorityKeySignature]);
+  }, [
+    wsConnected,
+    currentPageId,
+    openPageOverlayEntries,
+    embeddedPageIds,
+    previewPriorityKeySignature,
+  ]);
 
   // Clear this preview client's context only when the iframe truly unmounts.
   // Keeping cleanup separate avoids clearing all subscriptions immediately
