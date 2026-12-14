@@ -18,7 +18,12 @@ function motorPage(overrides: Partial<PageConfig> = {}): PageConfig {
     componentProperties: { title: { type: 'String', label: 'Title', defaultValue: 'Motor panel' } },
     sections: {
       content: [
-        { id: 'label', type: 'Label', name: 'Label', properties: { text: { $componentProp: 'title' } } },
+        {
+          id: 'label',
+          type: 'Label',
+          name: 'Label',
+          properties: { text: { $componentProp: 'title' } },
+        },
       ],
     },
     ...overrides,
@@ -72,20 +77,43 @@ describe('EmbeddedPage', () => {
   });
 
   it('runs the page events when it appears and goes', () => {
-    const toast = (message: string) => ({ type: 'showToast', message, severity: 'info', discard: 'manual' });
+    const toast = (message: string) => ({
+      type: 'showToast',
+      message,
+      severity: 'info',
+      discard: 'manual',
+    });
     useConfigStore.setState({
-      dialogs: [motorPage({ events: { onOpen: [toast('opened')], onClose: [toast('closed')] } } as Partial<PageConfig>)],
+      dialogs: [
+        motorPage({
+          events: { onOpen: [toast('opened')], onClose: [toast('closed')] },
+        } as Partial<PageConfig>),
+      ],
     });
     const { unmount } = renderEmbed({ page: 'motor' });
     unmount();
-    expect(useHmiStore.getState().pendingToasts.map((t) => t.message)).toEqual(['opened', 'closed']);
+    expect(useHmiStore.getState().pendingToasts.map((t) => t.message)).toEqual([
+      'opened',
+      'closed',
+    ]);
   });
 
   it('closes the page it opened when it switches to another', () => {
-    const toast = (message: string) => ({ type: 'showToast', message, severity: 'info', discard: 'manual' });
+    const toast = (message: string) => ({
+      type: 'showToast',
+      message,
+      severity: 'info',
+      discard: 'manual',
+    });
     const page = (id: string) =>
-      motorPage({ id, events: { onOpen: [toast(`${id}:open`)], onClose: [toast(`${id}:close`)] } } as Partial<PageConfig>);
-    useConfigStore.setState({ dialogs: [page('a'), page('b')], loadedPageIds: new Set(['a', 'b']) });
+      motorPage({
+        id,
+        events: { onOpen: [toast(`${id}:open`)], onClose: [toast(`${id}:close`)] },
+      } as Partial<PageConfig>);
+    useConfigStore.setState({
+      dialogs: [page('a'), page('b')],
+      loadedPageIds: new Set(['a', 'b']),
+    });
     const { rerender } = renderEmbed({ page: 'a' });
     rerender(
       <MemoryRouter>

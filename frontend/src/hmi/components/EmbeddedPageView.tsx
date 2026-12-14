@@ -95,7 +95,9 @@ export default function EmbeddedPageView({ pageId, inputs, layout }: EmbeddedPag
   if (looped) return <Placeholder layout={layout} text="This page is already shown here" />;
   if (!shown) {
     if (!isPreview) return null;
-    return <Placeholder layout={layout} text={pageId ? `Page not found: ${pageId}` : 'Choose a page'} />;
+    return (
+      <Placeholder layout={layout} text={pageId ? `Page not found: ${pageId}` : 'Choose a page'} />
+    );
   }
 
   // Set on every embed, defaults included, so a nested one never inherits its

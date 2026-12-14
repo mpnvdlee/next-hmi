@@ -92,7 +92,9 @@ import { selectionModifiers, type SelectionModifiers } from '@shared/utils/domEv
  *  such marker and stay in, which is what makes them selectable in place. */
 function collectComponentPathIdsFromTarget(target: Element): string[] {
   const ids: string[] = [];
-  let current = (outermostEmbed(target) ?? target).closest('[data-widget-id]') as HTMLElement | null;
+  let current = (outermostEmbed(target) ?? target).closest(
+    '[data-widget-id]',
+  ) as HTMLElement | null;
   while (current) {
     const id = current.getAttribute('data-widget-id');
     if (id && current.getAttribute('data-widget-source') !== 'definition') ids.push(id);
