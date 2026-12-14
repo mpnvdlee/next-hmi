@@ -383,7 +383,12 @@ to, only opened by `openDialog` — `openPageOverlay` is the same modal over a
 node in the `pages` root, and takes no parameters. An overlay action naming a
 node of the other root is an `overlay-wrong-root` error, and a menu item,
 `navigateToPage` or `format: 'page'` field naming a Dialogs-folder page is
-`page-not-navigable` (one naming no node of the `pages` root is `page-unknown`). An input
+`page-not-navigable` (one naming no node of the `pages` root is `page-unknown`) — unless the
+field declares `include: 'all'`, as the Embedded Page widget's `page` does: it shows a page of
+either root rather than navigating to it. That widget's checks are blocking: a page that does not
+exist, a page group, or a page that already is or embeds the one being saved (followed through
+the saved pages' Embedded Pages; a cycle through a component definition is left to the runtime,
+which draws a placeholder). Its `inputs` are checked like `openDialog`'s `componentProperties`. An input
 parameter declared `format: 'page'` (the editor's **Page** type) gets the page picker in `openDialog`, and is
 what a `navigateToPage` inside the dialog may read. A reusable component's
 `componentProperties` entry takes the same `format: 'page'`: the instance's

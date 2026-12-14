@@ -173,6 +173,12 @@ interface HmiStore {
    *  for its events (published by the main page view). A node that just left
    *  holds the values it had, its local copies being gone. */
   routedInputScopes: Record<string, Record<string, unknown>>;
+  /** The page of every mounted Embedded Page, once per embed, so `set_context`
+   *  subscribes its variables alongside the routed page's and the overlays'. */
+  embeddedPageIds: string[];
+  addEmbeddedPage: (pageId: string) => void;
+  /** Drops one entry: another embed of the same page keeps it subscribed. */
+  removeEmbeddedPage: (pageId: string) => void;
   pendingToasts: ToastEntry[];
   currentUsersByScope: Record<string, UserIdentity>;
   loginErrorsByScope: Record<string, string | null>;
@@ -204,6 +210,15 @@ export const useHmiStore = create<HmiStore>((set) => ({
   pendingNavigation: null,
   pageArrival: null,
   routedInputScopes: {},
+  embeddedPageIds: [],
+  addEmbeddedPage: (pageId) =>
+    set((state) => ({ embeddedPageIds: [...state.embeddedPageIds, pageId] })),
+  removeEmbeddedPage: (pageId) =>
+    set((state) => {
+      const index = state.embeddedPageIds.indexOf(pageId);
+      if (index === -1) return state;
+      return { embeddedPageIds: state.embeddedPageIds.filter((_, i) => i !== index) };
+    }),
   pendingToasts: [],
   currentUsersByScope: {},
   loginErrorsByScope: {},

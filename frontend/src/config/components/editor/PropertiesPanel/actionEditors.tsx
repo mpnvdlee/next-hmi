@@ -339,7 +339,7 @@ function ResultHandlersSubrows({
  * declares any: one row per input, holding the value the action passes in.
  * `emptyHint` says what an input left empty gets instead.
  */
-function ActionComponentProperties({
+export function ActionComponentProperties({
   declared,
   values,
   onChange,

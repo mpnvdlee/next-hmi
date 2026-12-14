@@ -192,6 +192,37 @@
         ]
       },
       {
+        "type": "EmbeddedPage",
+        "name": "Embedded Page",
+        "description": "Shows another page of the project here, live and working: reuse one layout bound to its variables on several pages and dialogs. The page renders without the chrome of its page groups.",
+        "props": [
+          {
+            "key": "page",
+            "label": "Page",
+            "type": "String"
+          },
+          {
+            "key": "inputs",
+            "label": "Inputs",
+            "type": "page-inputs"
+          },
+          {
+            "key": "visible",
+            "label": "Visible",
+            "type": "Boolean",
+            "group": "Visibility",
+            "defaultValue": true
+          },
+          {
+            "key": "interactable",
+            "label": "Interactable",
+            "type": "Boolean",
+            "group": "Visibility",
+            "defaultValue": true
+          }
+        ]
+      },
+      {
         "type": "FixedSpacer",
         "name": "Fixed Spacer",
         "description": "A precise pixel gap between widgets.",

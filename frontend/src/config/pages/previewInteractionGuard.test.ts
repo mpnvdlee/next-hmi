@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { installPreviewInteractionGuard } from './previewInteractionGuard';
+import { installPreviewInteractionGuard, outermostEmbed } from './previewInteractionGuard';
 
 describe('installPreviewInteractionGuard', () => {
   let cleanup: (() => void) | undefined;
@@ -107,5 +107,30 @@ describe('installPreviewInteractionGuard', () => {
     cleanup = undefined;
     widget.click();
     expect(widgetHandler).toHaveBeenCalledOnce();
+  });
+
+  it('hands a double-click to the opener without running widget handlers', () => {
+    const widget = document.createElement('div');
+    document.body.append(widget);
+    const onOpen = vi.fn();
+    const widgetHandler = vi.fn();
+    widget.addEventListener('dblclick', widgetHandler);
+    cleanup = installPreviewInteractionGuard(document, vi.fn(), undefined, onOpen);
+
+    widget.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+
+    expect(onOpen).toHaveBeenCalledWith(widget);
+    expect(widgetHandler).not.toHaveBeenCalled();
+  });
+});
+
+describe('outermostEmbed', () => {
+  it('resolves a node inside nested Embedded Pages to the outermost one', () => {
+    document.body.innerHTML =
+      '<div data-embedded-page="outer"><div data-embedded-page="inner"><span id="t"></span></div></div>';
+    const target = document.getElementById('t')!;
+    expect(outermostEmbed(target)?.getAttribute('data-embedded-page')).toBe('outer');
+    expect(outermostEmbed(document.body)).toBeNull();
+    document.body.replaceChildren();
   });
 });

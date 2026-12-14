@@ -487,6 +487,12 @@ export default function LivePreview({ pageId }: { pageId: string }) {
         const store = useEditorDomainStore.getState();
         if (store.previewAreaId !== nextPageId) store.openTab(nextPageId);
       },
+      // A double-click on an Embedded Page in the canvas.
+      open_page: (data) => {
+        if (typeof data.pageId === 'string' && data.pageId) {
+          useEditorDomainStore.getState().openTab(data.pageId);
+        }
+      },
       component_clicked: (data) => {
         const candidates = readPathIds(data);
         if (candidates.length === 0) return;

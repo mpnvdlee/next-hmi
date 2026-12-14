@@ -293,9 +293,9 @@ integer digits keeps them too — and writes it back as a string.
     `invalidate_runtime_pages_config_cache`); an id that no page or group
     carries costs nothing.
 
-  Current producers: `HmiView` (active page + open overlays, `priorityKeys`
-  from the in-memory component tree), `PreviewView` (preview page/overlay
-  context, likewise), `DatasourceVariableTable` (`priorityKeys` for visible
+  Current producers: `HmiView` (active page + open overlays + the page of
+  every mounted Embedded Page, `priorityKeys` from the in-memory component
+  tree), `PreviewView` (preview page/overlay/embedded-page context, likewise), `DatasourceVariableTable` (`priorityKeys` for visible
   rows after scroll settle), `RecipeTable` (`priorityKeys` for a recipe type's
   bound parameters while its Live column is on), `VariableBindingPicker`
   (`priorityKeys` for dynamic arrays, whose live length its `[#]` rows

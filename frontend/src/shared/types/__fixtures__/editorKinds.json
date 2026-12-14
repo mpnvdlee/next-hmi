@@ -12,6 +12,7 @@
   "process-layout",
   "menu-items",
   "page-group",
+  "page-inputs",
   "slot",
   "widgets",
   "_action"

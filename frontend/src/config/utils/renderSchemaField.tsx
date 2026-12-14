@@ -80,7 +80,12 @@ export function renderSchemaField(
   if (type === 'string' || type === 'datetime') {
     if (format === 'page') {
       return (
-        <PageSelect value={value} onChange={onChange} emptyLabel={schema.placeholder ?? '(none)'} />
+        <PageSelect
+          value={value}
+          onChange={onChange}
+          emptyLabel={schema.placeholder ?? '(none)'}
+          include={schema.include}
+        />
       );
     }
     if (format === 'multiline') {

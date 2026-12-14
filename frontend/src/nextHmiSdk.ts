@@ -91,6 +91,7 @@ import { VirtualNumpad } from '@shared/components/VirtualNumpad';
 import { formatNumber } from '@shared/utils/formatNumber';
 import CloseButton from '@shared/components/CloseButton';
 import { renderWidget, renderSlotWidgets } from '@hmi/components/renderRegion';
+import EmbeddedPageView from '@hmi/components/EmbeddedPageView';
 import { useComponentSlot, useIsComponentInstance } from '@hmi/context/ComponentSlotContext';
 import { useRepeatScope } from '@hmi/context/RepeatScopeContext';
 import { RepeatScope } from '@hmi/components/RepeatScope';
@@ -180,6 +181,7 @@ export const nextHmiSdk = {
   useWriteVariable,
   renderWidget,
   renderSlotWidgets,
+  EmbeddedPageView,
   useComponentSlot,
   useIsComponentInstance,
   useRepeatScope,

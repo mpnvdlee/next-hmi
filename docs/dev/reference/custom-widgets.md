@@ -361,6 +361,13 @@ decide *where* each node goes, or to render a node that is not its own child.
   editing scope so the editor selects them where they were authored rather than
   resolving out to the instance. Use it instead of mapping `renderWidget` over
   slot content.
+- `EmbeddedPageView({ pageId, inputs?, layout? })` — another page of the project,
+  in a box sized by `layout`: its own sections, the inputs `inputs` fills (as an
+  Open Dialog fills a dialog's) and its `onOpen` / `onClose` events, without the
+  chrome of its page groups. Its page joins `set_context` while mounted. It draws
+  nothing for a missing page, a page group or one the viewer's groups may not see,
+  and a placeholder for a page that would show inside itself. `Embedded Page` is
+  the widget around it.
 - `useIsPreview()` → `boolean` — `true` inside the editor's preview pane, `false`
   in the operator runtime. For an authoring-only affordance the operator must
   never see.
@@ -852,12 +859,14 @@ A variable fits a token when its array-ness and base type match exactly — a `f
 | `image-indicators`  | consumed by `ImageIndicators` widget       |
 | `process-layout`    | consumed by `ProcessFlow` widget           |
 | `page-group`        | read `properties.<key>` as `string`        |
+| `page-inputs`       | pass `properties.<key>` to `EmbeddedPageView` as `inputs` |
 
 ### Field options
 
 All optional unless marked **required**.
 
 - `format` — refines a base type to upgrade its editor without changing the value; source rules still follow the **base type**. The full per-type format catalog (`string`: `url`/`multiline`/`password`/`select`/`length`/`direction`/`align`/`justify`/`page`/`variables`; `float`: `percentage`; `boolean`: `visibility`/`enablement`/`wrap`/`show`/`expansion`/`collapse`/`onoff`) is in [../architecture/value-types.md](../architecture/value-types.md).
+- `include` — only for `format: 'page'`: `'all'` offers the Dialogs folder too, for a field that shows a page rather than navigating to it. A `page-inputs` field beside it (read from the sibling named `page`) then fills that page's inputs.
 - `defaultValue` — value the editor inserts when the field is added or reset.
 - `placeholder` — empty-state hint (used by `string` and `integer`/`float` inputs; the asset pickers hardcode their own).
 - `min`, `max`, `step` — numeric input constraints (`integer` / `float`).

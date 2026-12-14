@@ -217,6 +217,9 @@ class ValidationContext:
     widget_index: dict[str, tuple[str, tuple[str, ...]]] | None = None
     project_widgets: dict[str, dict[str, tuple[str, tuple[str, ...]]]] = field(default_factory=dict)
     artifact_key: str | None = None
+    # Saved page id -> the pages its Embedded Page widgets show, for refusing a
+    # page that would end up inside itself.
+    page_embeds: dict[str, frozenset[str]] = field(default_factory=dict)
     # (datasource, variable path) -> the variable's entry as the write path
     # coerces against it (`data_type`, `is_array`, `array_length`, `min`,
     # `max`): the live pool's, else the datasource file's. None skips
@@ -523,8 +526,28 @@ def _config_widgets(config: Any) -> dict[str, _WidgetIndex]:
     return out
 
 
-# (property names, declarations, widget index) per page file id.
-_PageFileScan = tuple[dict[str, frozenset[str]], dict[str, dict[str, dict]], dict[str, _WidgetIndex]]
+def _embedded_pages(nodes: Any, out: set[str]) -> set[str]:
+    """The pages the Embedded Page widgets in a widget array name, at any depth."""
+    if isinstance(nodes, list):
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            props = node.get("properties")
+            if node.get("type") == "EmbeddedPage" and isinstance(props, dict):
+                page_id = _static_page_id(props.get("page"))
+                if page_id is not None:
+                    out.add(page_id)
+            _embedded_pages(node.get("children"), out)
+    return out
+
+
+# (property names, declarations, widget index, embedded pages) per page file id.
+_PageFileScan = tuple[
+    dict[str, frozenset[str]],
+    dict[str, dict[str, dict]],
+    dict[str, _WidgetIndex],
+    dict[str, frozenset[str]],
+]
 
 _page_files_cache: tuple[frozenset[tuple[str, int]], _PageFileScan] | None = None
 
@@ -543,7 +566,7 @@ def _scan_page_files(files: list[Path] | None = None) -> _PageFileScan:
         files = page_document_files()
     if not files:
         _page_files_cache = None
-        return {}, {}, {}
+        return {}, {}, {}, {}
     # The path, not the bare name: the same id can only be in one directory, but
     # a move between them is a change this cache has to notice.
     fingerprint = frozenset((str(p), p.stat().st_mtime_ns) for p in files)
@@ -552,6 +575,7 @@ def _scan_page_files(files: list[Path] | None = None) -> _PageFileScan:
     keys: dict[str, frozenset[str]] = {}
     declarations: dict[str, dict[str, dict]] = {}
     widgets: dict[str, _WidgetIndex] = {}
+    embeds: dict[str, frozenset[str]] = {}
     for path in files:
         try:
             doc = read_json(path)
@@ -569,7 +593,12 @@ def _scan_page_files(files: list[Path] | None = None) -> _PageFileScan:
         keys[path.stem] = frozenset(declared) if isinstance(declared, dict) else frozenset()
         declarations[path.stem] = declared_properties(doc)
         widgets[path.stem] = _page_widgets(doc)
-    scan = (keys, declarations, widgets)
+        sections = doc.get("sections")
+        found: set[str] = set()
+        for children in sections.values() if isinstance(sections, dict) else ():
+            _embedded_pages(children, found)
+        embeds[path.stem] = frozenset(found)
+    scan = (keys, declarations, widgets, embeds)
     _page_files_cache = (fingerprint, scan)
     return scan
 
@@ -1172,7 +1201,8 @@ def build_context() -> ValidationContext:
     # One listing of both document directories, shared by the collectors
     # below — each would otherwise re-glob and re-stat every page file.
     page_files = page_document_files()
-    page_widgets = _scan_page_files(page_files)[2]
+    page_scan = _scan_page_files(page_files)
+    page_widgets = page_scan[2]
     navigable_page_ids = frozenset(_index_collect_page_ids(root_nodes(config, "pages")))
     dialogs_page_ids = frozenset(_index_collect_page_ids(root_nodes(config, "dialogs")))
     datasource_registry, datasource_writable = _collect_datasource_registry()
@@ -1200,6 +1230,7 @@ def build_context() -> ValidationContext:
             **{f"component:{cid}": index for cid, index in component_widgets.items()},
             **_config_widgets(config),
         },
+        page_embeds=page_scan[3],
         datasource_entry=_datasource_entry_lookup(),
         datasource_disabled=_disabled_variable_lookup(),
         translation_keys=_collect_translation_keys(),
@@ -2364,21 +2395,10 @@ def _validate_action(action: Any, ctx: ValidationContext, path: str, report: Val
             advice = "a page's input is always a Value; to keep it live, compute it on the page"
         args = action.get("componentProperties")
         if isinstance(args, dict):
-            owner_label = f"page '{page_id}'"
-            for key, arg in args.items():
-                arg_path = f"{path}/componentProperties/{key}"
-                if declared is not None and key not in declared:
-                    _warn_unknown_property(report, arg_path, key, owner_label)
-                # Resolved in the opening widget's own scope, typed by what the
-                # target declares.
-                decl = declarations.get(key)
-                schema = (
-                    component_property.to_schema_field(decl)
-                    if decl is not None and str(decl.get("type", "")).strip().lower() != "widgets"
-                    else None
-                )
-                _validate_action_value(arg, schema, ctx, arg_path, report)
-                _check_read_once(arg, decl, when, arg_path, report, advice)
+            _validate_input_args(
+                args, page_id, declared, declarations, when, advice, ctx,
+                f"{path}/componentProperties", report,
+            )
     # Async actions nest follow-up lists (onSuccess/onFailed/onSettled),
     # showAlert nests its button handlers and `if` its two branches — every
     # field the table calls `actions`; they get the same checks as a top-level
@@ -2387,6 +2407,82 @@ def _validate_action(action: Any, ctx: ValidationContext, path: str, report: Val
         nested = action.get(name) if role == "actions" else None
         if isinstance(nested, list):
             validate_action_targets(nested, ctx, f"{path}/{name}", report)
+
+
+def _validate_input_args(
+    args: dict,
+    page_id: str,
+    declared: Any,
+    declarations: dict[str, dict],
+    when: str,
+    advice: str,
+    ctx: ValidationContext,
+    path: str,
+    report: ValidationReport,
+) -> None:
+    """The values passed to a page's inputs — by Open Dialog, Navigate To Page
+    or an Embedded Page. `declared` is every name the page takes (None when
+    unknown, which skips the unknown-name check); `declarations` types them."""
+    for key, arg in args.items():
+        arg_path = f"{path}/{key}"
+        if declared is not None and key not in declared:
+            _warn_unknown_property(report, arg_path, key, f"page '{page_id}'")
+        # Resolved in the passing widget's own scope, typed by what the page
+        # declares.
+        decl = declarations.get(key)
+        schema = (
+            component_property.to_schema_field(decl)
+            if decl is not None and str(decl.get("type", "")).strip().lower() != "widgets"
+            else None
+        )
+        _validate_action_value(arg, schema, ctx, arg_path, report)
+        _check_read_once(arg, decl, when, arg_path, report, advice)
+
+
+def _embeds_reach(start: str, goal: str, embeds: dict[str, frozenset[str]]) -> bool:
+    """Whether page `start` is `goal`, or embeds it at any depth."""
+    seen: set[str] = set()
+    stack = [start]
+    while stack:
+        page_id = stack.pop()
+        if page_id == goal:
+            return True
+        if page_id not in seen:
+            seen.add(page_id)
+            stack.extend(embeds.get(page_id, ()))
+    return False
+
+
+def _validate_embedded_page(
+    properties: dict, ctx: ValidationContext, path: str, report: ValidationReport
+) -> None:
+    """An Embedded Page shows a page of either root — not a page group, and not
+    a page that would end up inside itself — and fills that page's own inputs.
+    A cycle through a component definition is left to the runtime's guard."""
+    page_id = _static_page_id(properties.get("page"))
+    if page_id is None:
+        return
+    page_path = f"{path}/page"
+    if page_id not in ctx.page_ids:
+        report.add(page_path, f"embedded page '{page_id}' does not exist")
+        return
+    if f"group:{page_id}" in ctx.project_widgets:
+        report.add(page_path, f"'{page_id}' is a page group — an Embedded Page shows a page")
+        return
+    key = ctx.artifact_key or ""
+    host = key.removeprefix("page:") if key.startswith("page:") else None
+    if host is not None and _embeds_reach(page_id, host, ctx.page_embeds):
+        report.add(
+            page_path,
+            f"page '{page_id}' is this page or shows it, so it would render inside itself",
+        )
+    args = properties.get("inputs")
+    if isinstance(args, dict):
+        own = ctx.page_properties.get(page_id)
+        _validate_input_args(
+            args, page_id, own.keys() if own is not None else None, own or {},
+            "when the embed appears", _KEEP_LIVE_ADVICE, ctx, f"{path}/inputs", report,
+        )
 
 
 def validate_action_targets(actions: Any, ctx: ValidationContext, path: str, report: ValidationReport) -> None:
@@ -3204,7 +3300,10 @@ def _validate_property_value(
     field_type = field_type.lower() if isinstance(field_type, str) else None
 
     if isinstance(schema_field, dict) and schema_field.get("format") == "page":
-        _check_navigable(value, ctx, path, report)
+        # `include: all` reads a page of either root (an Embedded Page's) rather
+        # than navigating to it.
+        if schema_field.get("include") != "all":
+            _check_navigable(value, ctx, path, report)
     elif field_type == "menu-items":
         _validate_menu_items(value, ctx, path, report)
     elif field_type == "process-layout":
@@ -3501,6 +3600,8 @@ def validate_widget_node(
         _validate_placed_items(properties, f"{path}/properties", report)
     if wtype == "WebFrame" and isinstance(properties, dict):
         _validate_web_frame(properties, f"{path}/properties", report)
+    if wtype == "EmbeddedPage" and isinstance(properties, dict):
+        _validate_embedded_page(properties, ctx, f"{path}/properties", report)
     # Walk children
     child_ctx = ctx
     items_key = ctx.repeat_items_key(wtype)

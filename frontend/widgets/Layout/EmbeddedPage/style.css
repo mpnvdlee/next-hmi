@@ -1,0 +1,36 @@
+/* The box the embedded page's `.hmi-page` flexes into — a column, as `.hmi-main`
+   is for a routed page. Chained with `.hmi-component` for specificity: this
+   sheet is injected at runtime, so its order against the base class is not
+   guaranteed. The padding and background are the embedded page's own
+   `mainPadding` / `mainBackground`, which EmbeddedPageView always sets. */
+.hmi-component.hmi-embedded-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--hmi-embed-padding, 0);
+  background: var(--hmi-embed-bg, transparent);
+}
+
+/* No page chosen yet, a page that no longer exists (editor only), or a page
+   that would show inside itself. */
+.hmi-component.hmi-embedded-page--placeholder {
+  align-items: center;
+  justify-content: center;
+  padding: var(--hmi-space-lg);
+  border: 1px dashed var(--hmi-border);
+  border-radius: var(--hmi-radius);
+  background: var(--hmi-surface-raised);
+}
+
+.hmi-embedded-page__placeholder-label {
+  font-family: var(--hmi-type-label-font);
+  font-size: var(--hmi-type-label-size);
+  font-weight: var(--hmi-type-label-weight);
+  letter-spacing: var(--hmi-type-label-tracking);
+  text-transform: var(--hmi-type-label-transform);
+  color: var(--hmi-text-muted);
+  pointer-events: none;
+  user-select: none;
+}
