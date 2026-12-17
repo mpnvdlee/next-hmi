@@ -161,6 +161,7 @@ export function propertyValuePreview(value: unknown, fieldType?: string, depth =
       return `${value.length} indicator${value.length === 1 ? '' : 's'}`;
     if (fieldType === 'child-positions')
       return `${value.length} placement${value.length === 1 ? '' : 's'}`;
+    if (fieldType === 'svg-parts') return `${value.length} part${value.length === 1 ? '' : 's'}`;
     return '—';
   }
   if (!isRecord(value)) {

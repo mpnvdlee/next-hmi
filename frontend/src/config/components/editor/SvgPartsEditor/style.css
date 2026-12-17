@@ -1,0 +1,89 @@
+/* SvgPartsEditor — list chrome comes from ../markerEditor.css, modal chrome
+ * from config.css. */
+
+.cfg-svgp-field-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cfg-space-2);
+}
+
+.cfg-svgp-field-row__summary {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--cfg-text-sm);
+  color: var(--cfg-text-muted);
+}
+
+.cfg-svgp-modal {
+  width: min(94vw, 84rem);
+  height: min(90vh, 56rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cfg-svgp-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--cfg-space-4);
+  padding: var(--cfg-space-4);
+  flex: 1;
+  min-height: 0;
+}
+
+.cfg-svgp-preview {
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cfg-border);
+  border-radius: var(--cfg-radius);
+  background: var(--cfg-surface);
+}
+
+.cfg-svgp-empty {
+  font-size: var(--cfg-text-sm);
+  color: var(--cfg-text-muted);
+}
+
+.cfg-svgp-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.cfg-svgp-row .cfg-marker-row__fields {
+  flex-shrink: 1;
+}
+
+.cfg-svgp-id-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cfg-svgp-warning {
+  display: block;
+  margin-top: var(--cfg-space-1);
+  padding: var(--cfg-space-1) var(--cfg-space-2);
+  border: 1px solid var(--cfg-warning-border);
+  border-radius: var(--cfg-radius);
+  background: var(--cfg-warning-bg);
+  color: var(--cfg-warning-fg);
+  font-size: var(--cfg-text-xs);
+}
+
+.cfg-svgp-fields {
+  border-top: 1px solid var(--cfg-border);
+  padding-top: var(--cfg-space-2);
+}
+
+.cfg-svgp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cfg-space-2);
+  padding: var(--cfg-space-3) var(--cfg-space-4);
+  border-top: 1px solid var(--cfg-border);
+  flex-shrink: 0;
+}

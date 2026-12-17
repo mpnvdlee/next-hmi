@@ -147,3 +147,8 @@ def test_process_layout_fields_match_the_widget():
         Path(__file__).resolve().parents[2] / "frontend" / "widgets" / "Content" / "ProcessFlow" / "fields.json"
     )
     assert json.loads(widget_fields.read_text(encoding="utf-8")) == structure.PROCESS_LAYOUT_FIELDS
+
+
+def test_svg_part_fields_match_the_widget():
+    widget_fields = Path(__file__).resolve().parents[2] / "frontend" / "widgets" / "Content" / "SvgView" / "fields.json"
+    assert json.loads(widget_fields.read_text(encoding="utf-8")) == structure.SVG_PART_FIELDS

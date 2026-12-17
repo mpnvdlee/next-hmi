@@ -460,7 +460,7 @@ type ComponentAction =
  * (`'float[]'` …), a named struct (`'struct'`, `'Alarms[]'`, …), or an
  * editor-only kind (`color` | `icon` | `image` | `video` | `option-list` |
  * `record-list` | `item-list` | `actions` | `groups` | `image-indicators` |
- * `child-positions` | `process-layout` | `page-group` | `page-inputs`, the values
+ * `child-positions` | `process-layout` | `svg-parts` | `page-group` | `page-inputs`, the values
  * for the inputs of the page the widget's `page` property names). It may also
  * be a list — the first entry drives the editor control, the rest form the
  * variable-binding filter (e.g.
@@ -1014,6 +1014,16 @@ declare function isCustomIconAssetPath(value: string): boolean;
  * loading state. Render the result with `dangerouslySetInnerHTML`.
  */
 declare function useInlineSvg(url: string | null | undefined): string;
+/**
+ * Fetches an SVG picture from the project's images folder (`/assets/images/…`,
+ * as an `image` field resolves through `assetSrc`) and returns its markup with
+ * its own palette — nothing is recoloured. Sanitised like `useInlineSvg`, but a
+ * picture also keeps the filter primitives its shadows and glows are made of
+ * (not `feImage`, which loads a URL) and `image` elements whose href embeds a
+ * PNG, JPEG, GIF or WebP as a `data:` URL. Any other value is never fetched.
+ * Returns `''` in the same cases as `useInlineSvg`.
+ */
+declare function useSvgAsset(url: string | null | undefined): string;
 
 /** Prefixes an absolute app path with the instance base, so a URL still
  *  resolves when the project is proxied under /runtime/<slug>/ or /editor/<slug>/. */

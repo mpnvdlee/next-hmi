@@ -80,3 +80,20 @@ A **Process Flow** widget holds a whole process drawing — tanks, valves, pumps
 - **Make it live** — select a part or pipe; its **Data** rows are the same rows as the properties panel, each with a source pill. Bind a field to a variable through the picker, or give it any other source — **If**, **Formula**, **Switch**, a translation — exactly as for a widget property. Parts offer the fields they draw (a tank's **Name** and **Level (%)**, a valve's **Open**, a pump's **Running / on**, an instrument's **Value** and **Unit**, a label's **Text**, an area's **Title**, tags) plus **Color**, **Visible** and **On click**; pipes offer **Color**, **Label**, **Flow** and **Visible**. The canvas is always live: it shows every bound field with the current PLC values, animates flowing pipes and running motors, and falls back to the fixed value while a source has none yet. A part with **On click** actions runs them when clicked; without, clicking switches a part whose Open or Running field is a writable variable.
 
 **Save** stores the drawing on the widget; **Cancel** asks before throwing edits away. **⋯ → Layout JSON…** shows the layout as text to copy elsewhere or paste in.
+
+## Bring your own drawing: the SVG View widget
+
+An **SVG View** shows an SVG you made yourself — a machine, a line, a plant overview, flat or drawn in 3D — and makes parts of it live. Put the file in `assets/images/` and pick it as the widget's **SVG file** ([Files](files.md)). The drawing keeps its own colours, gradients and soft shadows.
+
+A *part* is any element or group of the drawing that has an **id**. Give the shapes you want to control a name in your drawing program — in Inkscape **Object Properties → ID**, in Illustrator the layer or group name — such as `pump1`, `valve_in` or `btn_start`. Ids a program generates on its own (`path123`, `g45`) are not offered.
+
+**Parts → Edit parts…** opens the drawing beside the part list. **+** adds the next named id; type or pick another in its box. An id the file no longer has is kept with a warning, so re-exporting a drawing never silently loses its settings. Clicking a part in the drawing selects it in the list. Each part has:
+
+- **Color** — tints the part while its shading stays visible, so a grey pump turns into a green pump rather than a green silhouette. Light parts take a colour best; a dark one barely shows it. A part inside another keeps its own colour: a green lamp stays green on a red machine. Empty shows the drawing's own colours.
+- **Visible** — off hides the part, for options a machine may not have or things that only exist in one state (an open hatch, a flame).
+- **Active** — off greys the part out and ignores clicks on it, for a button that may not be pressed right now.
+- **On click** — **Nothing**, **Select** (makes it the highlighted part) or **Action**, which runs the actions you give it, as on a Button. A click on a part set to Nothing goes to the part it sits in.
+
+Color, Visible and Active take any source — bind them to a variable, or use **If**, **Switch** or **Formula**.
+
+**Highlighted part** brings one part forward: everything else fades by **Dim others (%)**. A click on a Select part sets it, a click on the background clears it. Bind it to a writable String variable and the click is written there, so a list or a button elsewhere can highlight a part too, and an alarm can, through an **If**; other widgets can read it as this widget's **Highlighted part** (Widget Property source). Colour and highlight are independent: colour parts to show their state, highlight one to point at it.

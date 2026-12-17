@@ -69,15 +69,15 @@ function hasDotSegment(path: string): boolean {
 }
 
 /**
- * Whether an icon value is a `.svg` file inside the project's icons folder —
- * the logical `/assets/icons/…` or the same under the document's base, such as
- * `/runtime/<slug>/assets/icons/…`. Every custom icon URL passes here before
- * the page loads it. An icon field can be bound to a variable anyone on the
- * network may write, so a prefix match is not enough: `../` (also
+ * Whether a value is a `.svg` file inside one of the project's asset folders —
+ * the logical `/assets/<folder>/…` or the same under the document's base, such
+ * as `/runtime/<slug>/assets/<folder>/…`. Every inlined SVG URL passes here
+ * before the page loads it. An asset field can be bound to a variable anyone on
+ * the network may write, so a prefix match is not enough: `../` (also
  * percent-encoded), an encoded `/` or `\`, a query or a hash could reach any
  * other URL on this origin. The page loads `withBase(value)`.
  */
-export function isCustomIconAssetPath(value: string): boolean {
+function isSvgAssetPath(value: string, folder: 'icons' | 'images'): boolean {
   // Root-relative only: a CSS url() resolves a relative one against the
   // stylesheet rather than the page.
   if (!value.startsWith('/') || value.startsWith('//') || UNSAFE_PATH_CHARS.test(value)) {
@@ -100,7 +100,17 @@ export function isCustomIconAssetPath(value: string): boolean {
   const url = new URL(withBase(value), window.location.origin);
   return (
     url.origin === window.location.origin &&
-    url.pathname.startsWith(`${getBasePath()}assets/icons/`) &&
+    url.pathname.startsWith(`${getBasePath()}assets/${folder}/`) &&
     /\.svg$/i.test(url.pathname)
   );
+}
+
+/** Whether an icon value is a `.svg` file inside the project's icons folder. */
+export function isCustomIconAssetPath(value: string): boolean {
+  return isSvgAssetPath(value, 'icons');
+}
+
+/** Whether an image value is a `.svg` file inside the project's images folder. */
+export function isImageSvgAssetPath(value: string): boolean {
+  return isSvgAssetPath(value, 'images');
 }

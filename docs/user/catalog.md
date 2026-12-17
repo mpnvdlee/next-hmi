@@ -319,6 +319,19 @@ A tone-colored status pill, with an optional second line and pulsing dot.
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |
 
+### SVG View
+
+An SVG drawing whose parts, found by id, take colours, hide, grey out, run actions and highlight on click.
+
+| Property | Label | Type |
+|---|---|---|
+| `src` | SVG file | `image` |
+| `parts` | Parts | `svg-parts` |
+| `highlighted` | Highlighted part | `String` |
+| `dim` | Dim others (%) | `Integer` |
+| `visible` | Visible | `Boolean` |
+| `interactable` | Interactable | `Boolean` |
+
 ### Trend Chart
 
 Plots recorded tag history over selectable time ranges, or buffers live values with no historian.

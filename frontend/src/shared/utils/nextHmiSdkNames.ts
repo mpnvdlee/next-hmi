@@ -91,6 +91,7 @@ export const SDK_NAMES = [
   'isBuiltinIconId',
   'isCustomIconAssetPath',
   'useInlineSvg',
+  'useSvgAsset',
   'withBase',
   'assetSrc',
   'apiJson',
