@@ -26,7 +26,8 @@ export const schema = {
     type: 'boolean' as const,
     label: 'Spin',
     defaultValue: false,
-    description: 'Turns continuously while true. Bind it to a running signal; it stops where it is.',
+    description:
+      'Turns continuously while true. Bind it to a running signal; it stops where it is.',
   },
   spinSpeed: {
     type: 'string' as const,
