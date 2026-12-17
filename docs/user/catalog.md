@@ -234,6 +234,9 @@ A themeable Phosphor icon at any size and colour.
 | `size` | Size (px) | `Integer` |
 | `color` | Color | `color` |
 | `rotation` | Rotation (°) | `Integer` |
+| `spin` | Spin | `Boolean` |
+| `spinSpeed` | Spin speed | `String` |
+| `spinDirection` | Spin direction | `String` |
 | `chrome` | Chip background | `Boolean` |
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |
@@ -248,6 +251,9 @@ Shows an asset with a fit mode and optional data-driven indicators.
 | `alt` | Alt text | `String` |
 | `fit` | Fit | `String` |
 | `rotation` | Rotation (°) | `Integer` |
+| `spin` | Spin | `Boolean` |
+| `spinSpeed` | Spin speed | `String` |
+| `spinDirection` | Spin direction | `String` |
 | `indicators` | Indicators | `image-indicators` |
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |

@@ -49,6 +49,25 @@ describe('Image', () => {
     expect(root.style.getPropertyValue('--hmi-image-rotation')).toBe('270deg');
   });
 
+  it('spins at the chosen speed and direction while Spin is on', () => {
+    const { container } = renderImage({
+      src: '/assets/images/fan.png',
+      spin: true,
+      spinSpeed: 'slow',
+      spinDirection: 'ccw',
+    });
+
+    const root = container.querySelector<HTMLElement>('.hmi-image')!;
+    expect(root).toHaveClass('hmi-image--spinning', 'hmi-image--spin-slow', 'hmi-image--spin-ccw');
+  });
+
+  it('stays paused at normal speed and clockwise by default', () => {
+    const { container } = renderImage({ src: '/assets/images/fan.png', spinSpeed: 'bogus' });
+
+    const root = container.querySelector<HTMLElement>('.hmi-image')!;
+    expect(root.className).toBe('hmi-component hmi-image');
+  });
+
   it('shows a placeholder when no src is set', () => {
     renderImage({});
 
