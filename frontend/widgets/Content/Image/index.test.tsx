@@ -49,6 +49,52 @@ describe('Image', () => {
     expect(root.style.getPropertyValue('--hmi-image-rotation')).toBe('270deg');
   });
 
+  it('spins at the chosen speed and direction while Spin is on', () => {
+    const { container } = renderImage({
+      src: '/assets/images/fan.png',
+      spin: true,
+      spinSpeed: 'slow',
+      spinDirection: 'ccw',
+    });
+
+    const root = container.querySelector<HTMLElement>('.hmi-image')!;
+    expect(root).toHaveClass(
+      'hmi-image--spin',
+      'hmi-image--spinning',
+      'hmi-image--spin-slow',
+      'hmi-image--spin-ccw',
+    );
+  });
+
+  // A paused animation still costs a compositor layer, so one that never spun has none.
+  it('attaches the spin only once it has spun, then keeps it paused', () => {
+    const view = renderImage({ src: '/assets/images/fan.png', spin: false });
+    const root = view.container.querySelector<HTMLElement>('.hmi-image')!;
+    expect(root).not.toHaveClass('hmi-image--spin');
+
+    view.rerender(
+      <MemoryRouter>
+        <Image properties={{ src: '/assets/images/fan.png', spin: true }} />
+      </MemoryRouter>,
+    );
+    expect(root).toHaveClass('hmi-image--spin', 'hmi-image--spinning');
+
+    view.rerender(
+      <MemoryRouter>
+        <Image properties={{ src: '/assets/images/fan.png', spin: false }} />
+      </MemoryRouter>,
+    );
+    expect(root).toHaveClass('hmi-image--spin');
+    expect(root).not.toHaveClass('hmi-image--spinning');
+  });
+
+  it('stays paused at normal speed and clockwise by default', () => {
+    const { container } = renderImage({ src: '/assets/images/fan.png', spinSpeed: 'bogus' });
+
+    const root = container.querySelector<HTMLElement>('.hmi-image')!;
+    expect(root.className).toBe('hmi-component hmi-image');
+  });
+
   it('shows a placeholder when no src is set', () => {
     renderImage({});
 

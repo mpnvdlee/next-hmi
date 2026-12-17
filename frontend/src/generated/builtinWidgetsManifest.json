@@ -235,7 +235,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "e96da21ce30d8409",
+    "buildTs": "72084731688a89cc",
     "displayName": null,
     "hostsChildren": null,
     "flowsChildren": null,
@@ -254,6 +254,15 @@
       "rotation": {
         "type": "integer"
       },
+      "spin": {
+        "type": "boolean"
+      },
+      "spinSpeed": {
+        "type": "string"
+      },
+      "spinDirection": {
+        "type": "string"
+      },
       "chrome": {
         "type": "boolean"
       }
@@ -269,7 +278,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "1197f14c363d1c52",
+    "buildTs": "f3c6edef62b2f295",
     "displayName": null,
     "hostsChildren": null,
     "flowsChildren": null,
@@ -287,6 +296,15 @@
       },
       "rotation": {
         "type": "integer"
+      },
+      "spin": {
+        "type": "boolean"
+      },
+      "spinSpeed": {
+        "type": "string"
+      },
+      "spinDirection": {
+        "type": "string"
       },
       "indicators": {
         "type": "image-indicators"

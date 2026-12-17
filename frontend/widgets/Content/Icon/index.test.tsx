@@ -59,6 +59,32 @@ describe('Icon', () => {
     expect(root.style.getPropertyValue('--hmi-icon-rotation')).toBe('90deg');
   });
 
+  it('spins while a bound running signal is true', () => {
+    useVariableStore.setState({ values: { 'PLC:Running': true } });
+    const { container } = renderIcon({
+      iconName: 'fan',
+      spin: { $var: { path: 'PLC:Running' } },
+      spinSpeed: 'fast',
+      spinDirection: 'ccw',
+    });
+
+    const root = container.querySelector<HTMLElement>('.hmi-icon')!;
+    expect(root).toHaveClass(
+      'hmi-icon--spin',
+      'hmi-icon--spinning',
+      'hmi-icon--spin-fast',
+      'hmi-icon--spin-ccw',
+    );
+  });
+
+  it('has no spin animation while the signal has never been true', () => {
+    useVariableStore.setState({ values: { 'PLC:Running': false } });
+    const { container } = renderIcon({ iconName: 'fan', spin: { $var: { path: 'PLC:Running' } } });
+
+    const root = container.querySelector<HTMLElement>('.hmi-icon')!;
+    expect(root).not.toHaveClass('hmi-icon--spin');
+  });
+
   it('renders nothing when no icon name is set', () => {
     const { container } = renderIcon({});
 
