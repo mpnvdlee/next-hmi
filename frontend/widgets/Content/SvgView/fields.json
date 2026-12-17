@@ -1,0 +1,6 @@
+{
+  "color": "color",
+  "visible": "boolean",
+  "active": "boolean",
+  "onClick": "actions"
+}

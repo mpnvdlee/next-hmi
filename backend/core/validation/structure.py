@@ -2824,6 +2824,47 @@ def _validate_process_layout(layout: Any, ctx: ValidationContext, path: str, rep
                 _validate_property_value(value, {"type": field_type, "label": name}, ctx, field_path, report)
 
 
+# Schema type of every field of an SVG View part that a property source can
+# drive. Mirrors frontend/widgets/Content/SvgView/fields.json;
+# test_structure_parity.py holds the two to each other.
+SVG_PART_FIELDS: dict[str, str] = {
+    "color": "color",
+    "visible": "boolean",
+    "active": "boolean",
+    "onClick": "actions",
+}
+
+
+def _validate_svg_parts(parts: Any, ctx: ValidationContext, path: str, report: ValidationReport) -> None:
+    """Check the sources inside an SVG View's parts as the widget properties
+    they stand for: each `vars` field by its type, and each On click by its
+    targets. Whether an id names an element of the drawing is the editor's to
+    show — the file is the operator's, not the page's."""
+    if not isinstance(parts, list):
+        return
+    for i, part in enumerate(parts):
+        if not isinstance(part, dict):
+            continue
+        part_path = f"{path}/{i}"
+        if part.get("onClick") is not None:
+            validate_action_targets(part.get("onClick"), ctx, f"{part_path}/onClick", report)
+        sourced = part.get("vars")
+        if not isinstance(sourced, dict):
+            continue
+        for name, value in sourced.items():
+            field_path = f"{part_path}/vars/{name}"
+            field_type = SVG_PART_FIELDS.get(name)
+            if field_type is None or field_type == "actions":
+                report.warn(
+                    field_path,
+                    f"'{name}' is not a field a property source can drive here",
+                    severity="warning",
+                    code="svg-part-field",
+                )
+                continue
+            _validate_property_value(value, {"type": field_type, "label": name}, ctx, field_path, report)
+
+
 _TEMPORAL_TYPES = frozenset({"datetime", "date", "time", "duration"})
 # ISO 8601 duration (`PT1H30M`, `P2DT4H`, `-PT5S`).
 _ISO_DURATION_RE = re.compile(
@@ -3308,6 +3349,8 @@ def _validate_property_value(
         _validate_menu_items(value, ctx, path, report)
     elif field_type == "process-layout":
         _validate_process_layout(value, ctx, path, report)
+    elif field_type == "svg-parts":
+        _validate_svg_parts(value, ctx, path, report)
 
     if not _has_property_source(value):
         if value not in (None, ""):

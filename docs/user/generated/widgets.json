@@ -1158,6 +1158,50 @@
         ]
       },
       {
+        "type": "SvgView",
+        "name": "SVG View",
+        "description": "An SVG drawing whose parts, found by id, take colours, hide, grey out, run actions and highlight on click.",
+        "props": [
+          {
+            "key": "src",
+            "label": "SVG file",
+            "type": "image"
+          },
+          {
+            "key": "parts",
+            "label": "Parts",
+            "type": "svg-parts"
+          },
+          {
+            "key": "highlighted",
+            "label": "Highlighted part",
+            "type": "String",
+            "group": "Highlight"
+          },
+          {
+            "key": "dim",
+            "label": "Dim others (%)",
+            "type": "Integer",
+            "group": "Highlight",
+            "defaultValue": 75
+          },
+          {
+            "key": "visible",
+            "label": "Visible",
+            "type": "Boolean",
+            "group": "Visibility",
+            "defaultValue": true
+          },
+          {
+            "key": "interactable",
+            "label": "Interactable",
+            "type": "Boolean",
+            "group": "Visibility",
+            "defaultValue": true
+          }
+        ]
+      },
+      {
         "type": "TrendChart",
         "name": "Trend Chart",
         "description": "Plots recorded tag history over selectable time ranges, or buffers live values with no historian.",

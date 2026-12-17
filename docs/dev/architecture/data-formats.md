@@ -497,6 +497,30 @@ listed in `frontend/widgets/Content/ProcessFlow/fields.json`, mirrored by
 reach every nested `$var`, so these subscribe and validate like widget
 properties.
 
+### SVG View parts
+
+An **SVG View** widget's `parts` property (`svg-parts` field) is a raw array,
+not a property source. Each entry names an element of the drawing by its `id`
+and keeps its fixed values as plain fields (`color`, `visible`, `active`), any
+sourced one in `vars` keyed by field, what a click does in `click` (`none` —
+the default — `select` or `action`), and the actions an `action` click runs in
+`onClick`, an action map like any `actions` property:
+
+```json
+[
+  { "id": "pump1", "click": "select",
+    "vars": { "color": { "$if": { "condition": { "$var": { "path": "PLC:P1/Fault" } }, "true": "#d00000", "false": "var(--hmi-ok)" } } } },
+  { "id": "btn_start", "click": "action",
+    "vars": { "active": { "$not": { "$var": { "path": "PLC:Line/Fault" } } } },
+    "onClick": { "onClick": [ { "type": "writeDataVariable", "target": { "$var": { "path": "PLC:Line/Start" } }, "value": true } ] } }
+]
+```
+
+The fields a source may drive are listed in
+`frontend/widgets/Content/SvgView/fields.json`, mirrored by `SVG_PART_FIELDS`
+in `backend/core/validation/structure.py`. Whether an id names an element is
+checked only in the editor: the SVG is an asset, not page data.
+
 ### Stored actions
 
 An action list is a JSON array of action objects, each discriminated by `type`

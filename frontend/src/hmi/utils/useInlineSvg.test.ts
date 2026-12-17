@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { forgetInlineSvgs, useInlineSvg } from './useInlineSvg';
+import { forgetInlineSvgs, useInlineSvg, useSvgAsset } from './useInlineSvg';
 
 function mockFetchOnce(text: string) {
   return vi.fn().mockResolvedValue({ ok: true, text: async () => text });
@@ -330,5 +330,67 @@ describe('useInlineSvg sanitising', () => {
     const host = await rendered('<svg><img src="x" onerror="alert(1)"></svg>');
 
     expect(host.innerHTML).toBe('');
+  });
+});
+
+describe('useSvgAsset', () => {
+  let n = 0;
+
+  afterEach(() => {
+    forgetInlineSvgs();
+    vi.unstubAllGlobals();
+  });
+
+  async function picture(file: string): Promise<HTMLElement> {
+    const fetchMock = mockFetchOnce(file);
+    vi.stubGlobal('fetch', fetchMock);
+    const url = `/assets/images/picture-${n++}.svg`;
+    const { result } = renderHook(() => useSvgAsset(url));
+    await waitFor(() => expect(result.current).not.toBe(''));
+    const host = document.createElement('div');
+    host.innerHTML = result.current;
+    return host;
+  }
+
+  it('keeps the picture its own colours', async () => {
+    const host = await picture(
+      '<svg xmlns="http://www.w3.org/2000/svg"><path id="pump" fill="#e3e6ea" stroke="#4a5560" d="M0 0"/></svg>',
+    );
+    const path = host.querySelector('#pump');
+    expect(path?.getAttribute('fill')).toBe('#e3e6ea');
+    expect(path?.getAttribute('stroke')).toBe('#4a5560');
+  });
+
+  it('keeps shadow filters and an embedded raster, drops feImage and a remote image', async () => {
+    const host = await picture(
+      '<svg xmlns="http://www.w3.org/2000/svg">' +
+        '<filter id="soft"><feGaussianBlur stdDeviation="4"/><feImage href="https://evil.example/x.png"/></filter>' +
+        '<ellipse id="shadow" filter="url(#soft)" rx="5" ry="2"/>' +
+        '<image id="render" href="data:image/png;base64,iVBORw0KGgo="/>' +
+        '<image id="remote" href="https://evil.example/x.png"/>' +
+        '<image id="html" href="data:text/html;base64,PHNjcmlwdD4="/>' +
+        '</svg>',
+    );
+    expect(host.querySelector('feGaussianBlur')).not.toBeNull();
+    expect(host.querySelector('feImage')).toBeNull();
+    expect(host.querySelector('#shadow')?.getAttribute('filter')).toBe('url(#soft)');
+    expect(host.querySelector('#render')?.getAttribute('href')).toMatch(/^data:image\/png/);
+    expect(host.querySelector('#remote')?.hasAttribute('href')).toBe(false);
+    expect(host.querySelector('#html')?.hasAttribute('href')).toBe(false);
+  });
+
+  it('fetches nothing outside the images folder', () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    for (const url of [
+      '/assets/icons/gear.svg',
+      '/assets/images/../secret.svg',
+      '/assets/images/a.png',
+      'images/a.svg',
+    ]) {
+      const { result } = renderHook(() => useSvgAsset(url));
+      expect(result.current).toBe('');
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

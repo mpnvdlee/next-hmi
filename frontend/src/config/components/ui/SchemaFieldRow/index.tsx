@@ -31,6 +31,7 @@ import GroupsField from '../GroupsField';
 import ImageIndicatorsEditor from '../../editor/ImageIndicatorsEditor';
 import ChildPositionsEditor from '../../editor/ChildPositionsEditor';
 import ProcessLayoutEditor from '../../editor/ProcessLayoutEditor';
+import SvgPartsEditor from '../../editor/SvgPartsEditor';
 import ItemsInput, { type ItemEntry } from '../../editor/ItemsInput';
 import ItemListInput from '../../editor/ItemsInput/ItemListInput';
 import VariableListInput from '../../editor/VariableListInput';
@@ -77,7 +78,7 @@ interface Props {
  *
  * Layout decisions, top to bottom:
  * - Hidden when `schema.visibleWhen` evaluates false against `allProperties`.
- * - `image-indicators` / `child-positions` / `process-layout` / `page-group` / `groups` → bare
+ * - `image-indicators` / `child-positions` / `process-layout` / `svg-parts` / `page-group` / `groups` → bare
  *   PropRow (tier-1, no card).
  * - `actions` → plain label + `ActionsInput` directly, no wrapping box (each action is
  *   already its own boxed `FieldGroup` — see `ActionRow`).
@@ -158,6 +159,19 @@ export default function SchemaFieldRow({
         sourceless={sourceless}
       >
         <ProcessLayoutEditor value={value} onChange={onChange} />
+      </PropRow>
+    );
+  }
+
+  if (fieldType === 'svg-parts') {
+    return (
+      <PropRow
+        label={schema.label}
+        description={schema.description}
+        selection={selection}
+        sourceless={sourceless}
+      >
+        <SvgPartsEditor value={value} src={allProperties.src} onChange={onChange} />
       </PropRow>
     );
   }

@@ -1763,3 +1763,47 @@ def test_process_layout_checks_click_action_targets(ctx):
     _validate_property_value(broken, _LAYOUT_FIELD, ctx, "/p", report)
     assert report.findings == []
     assert any(w.path.startswith("/p/els/0/onClick") for w in report.warnings)
+# ── SVG View parts ───────────────────────────────────────────────────────────
+
+_PARTS_FIELD = {"type": "svg-parts"}
+
+
+def test_svg_parts_check_each_sourced_field(ctx):
+    parts = [
+        {"id": "pump1", "vars": {"color": {"$loc": "missing.key"}, "visible": {"$var": {"path": "PLC:Missing/Shown"}}}},
+        {"id": "pump2", "vars": {"active": {"$var": {"path": "PLC:Motor/Running"}}}},
+    ]
+    report = ValidationReport()
+    _validate_property_value(parts, _PARTS_FIELD, ctx, "/p", report)
+    assert report.findings == []
+    found = {(w.code, w.path) for w in report.warnings}
+    assert any(code == "loc-unknown" and path.startswith("/p/0/vars/color") for code, path in found)
+    assert any(code == "var-unknown" and path.startswith("/p/0/vars/visible") for code, path in found)
+    assert not any(path.startswith("/p/1") for _, path in found)
+
+
+def test_svg_parts_flag_a_field_no_source_drives(ctx):
+    parts = [{"id": "a", "vars": {"bogus": True, "onClick": {"$var": {"path": "PLC:Motor/Speed"}}}}]
+    report = ValidationReport()
+    _validate_property_value(parts, _PARTS_FIELD, ctx, "/p", report)
+    codes = [(w.code, w.path) for w in report.warnings]
+    assert ("svg-part-field", "/p/0/vars/bogus") in codes
+    assert ("svg-part-field", "/p/0/vars/onClick") in codes
+
+
+def test_svg_parts_check_click_action_targets(ctx):
+    broken = [
+        {
+            "id": "btn",
+            "click": "action",
+            "onClick": {
+                "onClick": [{"type": "writeDataVariable", "variable": {"$var": {"path": "PLC:Nope"}}, "writeValue": 1}]
+            },
+        }
+    ]
+    report = ValidationReport()
+    _validate_property_value(broken, _PARTS_FIELD, ctx, "/p", report)
+    assert report.findings == []
+    assert any(w.path.startswith("/p/0/onClick") for w in report.warnings)
+
+

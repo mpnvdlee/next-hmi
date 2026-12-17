@@ -292,7 +292,7 @@ export function renderSchemaField(
   }
 
   // 'option-list', 'actions', 'groups', 'struct', 'image-indicators',
-  // 'child-positions', 'process-layout', 'menu-items' are dispatched by
+  // 'child-positions', 'process-layout', 'svg-parts', 'menu-items' are dispatched by
   // SchemaFieldRow instead;
   // 'widgets' never reaches a panel row at all — `groupSchemaKeys` drops it
   return null;

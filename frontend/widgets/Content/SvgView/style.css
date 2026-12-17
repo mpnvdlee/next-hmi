@@ -1,0 +1,71 @@
+.hmi-svg-view {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.hmi-svg-view__drawing {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+/* The file's own size is dropped at render, so the drawing scales to the
+   widget's box and keeps its aspect through its viewBox. */
+.hmi-svg-view__drawing > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hmi-svg-view__hidden {
+  display: none;
+}
+
+.hmi-svg-view__clickable {
+  cursor: pointer;
+}
+
+.hmi-svg-view__pressed {
+  opacity: 0.7;
+}
+
+/* A part's colour: laid over it and multiplied, so its shading shows through. */
+.hmi-svg-view__tint {
+  fill: var(--hmi-svg-view-tint);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* An inactive part: its colour washed out by a grey in the saturation blend,
+   and the part itself faded. Opacity rather than a CSS filter — a filter here
+   would replace the drawing's own (a blurred shadow would turn hard). */
+.hmi-svg-view__wash {
+  fill: gray;
+  mix-blend-mode: saturation;
+  pointer-events: none;
+}
+
+.hmi-svg-view__inactive {
+  opacity: 0.6;
+}
+
+.hmi-svg-view__dim {
+  opacity: var(--hmi-svg-view-dim, 0.25);
+  transition: opacity var(--hmi-motion-fast) ease;
+}
+
+/* Chained with the global `.hmi-component`, which sets its own colour — the
+   two-class selector wins on specificity rather than on stylesheet order,
+   which a runtime-injected sheet cannot rely on. */
+.hmi-component.hmi-svg-view--empty {
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  border: 1px dashed color-mix(in srgb, var(--hmi-border) 75%, var(--hmi-surface));
+  border-radius: var(--hmi-radius);
+  color: var(--hmi-text-muted);
+  font-size: var(--hmi-type-caption-size);
+}
