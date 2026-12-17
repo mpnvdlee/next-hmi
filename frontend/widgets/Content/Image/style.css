@@ -78,3 +78,32 @@
   aspect-ratio: 1;
   /* width set inline as % of container */
 }
+
+/* Spin uses the `rotate` property, which stacks on the Rotation transform above,
+   so it turns from the set angle. The animation always runs and is paused while
+   the spin is off: it stops where it is and resumes from there. */
+.hmi-image__img {
+  animation: hmi-image-spin 1.5s linear infinite paused;
+}
+
+.hmi-image--spinning .hmi-image__img {
+  animation-play-state: running;
+}
+
+.hmi-image--spin-slow .hmi-image__img {
+  animation-duration: 3s;
+}
+
+.hmi-image--spin-fast .hmi-image__img {
+  animation-duration: 0.6s;
+}
+
+.hmi-image--spin-ccw .hmi-image__img {
+  animation-direction: reverse;
+}
+
+@keyframes hmi-image-spin {
+  to {
+    rotate: 360deg;
+  }
+}
