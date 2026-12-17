@@ -57,10 +57,20 @@ export const description = 'A themeable Phosphor icon at any size and colour.';
 export const category = 'Content & controls';
 export const icon = { type: 'builtin', name: 'star' } as const;
 
-/** The spin runs from the start and is only paused while off, so it stops where
- *  it is and carries on from there. Normal speed and clockwise are the base rule. */
-function spinModifiers(block: string, on: boolean, speed: string, direction: string): string {
-  let cls = on ? ` ${block}--spinning` : '';
+/** An animated element is its own compositor layer even while paused, so the
+ *  animation is attached only once the widget first spins. From then on it is
+ *  paused rather than removed while off: it stops where it is and carries on
+ *  from there. Normal speed and clockwise are the base rule. */
+function spinModifiers(
+  block: string,
+  armed: boolean,
+  on: boolean,
+  speed: string,
+  direction: string,
+): string {
+  if (!armed) return '';
+  let cls = ` ${block}--spin`;
+  if (on) cls += ` ${block}--spinning`;
   if (speed === 'slow' || speed === 'fast') cls += ` ${block}--spin-${speed}`;
   if (direction === 'ccw') cls += ` ${block}--spin-ccw`;
   return cls;
@@ -73,9 +83,13 @@ export default function Icon({ properties, layout }: HmiWidgetProps) {
   const color = getPropString(properties, 'color', '', evalCtx) || undefined;
   const chrome = getPropBoolean(properties, 'chrome', true, evalCtx);
   const rotation = getPropNumber(properties, 'rotation', 0, evalCtx);
+  const spinning = getPropBoolean(properties, 'spin', false, evalCtx);
+  const hasSpun = useRef(false);
+  if (spinning) hasSpun.current = true;
   const spinClass = spinModifiers(
     'hmi-icon',
-    getPropBoolean(properties, 'spin', false, evalCtx),
+    hasSpun.current,
+    spinning,
     getPropString(properties, 'spinSpeed', 'normal', evalCtx),
     getPropString(properties, 'spinDirection', 'cw', evalCtx),
   );

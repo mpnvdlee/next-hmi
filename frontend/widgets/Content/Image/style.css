@@ -80,9 +80,9 @@
 }
 
 /* Spin uses the `rotate` property, which stacks on the Rotation transform above,
-   so it turns from the set angle. The animation always runs and is paused while
-   the spin is off: it stops where it is and resumes from there. */
-.hmi-image__img {
+   so it turns from the set angle. `--spin` arrives once the widget first spins
+   and then stays, with the animation paused while off: it stops where it is. */
+.hmi-image--spin .hmi-image__img {
   animation: hmi-image-spin 1.5s linear infinite paused;
 }
 
