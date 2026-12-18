@@ -1,0 +1,674 @@
+{
+  "id": "parameters",
+  "title": {
+    "$loc": "Parameters"
+  },
+  "icon": "sliders-horizontal",
+  "mainPadding": "16px",
+  "sections": {
+    "content": [
+      {
+        "id": "w300",
+        "type": "Container",
+        "name": "Page head",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "16px",
+          "wrap": true,
+          "align": "center",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w298",
+            "type": "Label",
+            "name": "Label",
+            "properties": {
+              "text": {
+                "$loc": "Parameters"
+              },
+              "typography": "heading"
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug"
+            }
+          },
+          {
+            "id": "w299",
+            "type": "StretchSpacer",
+            "name": "Spacer",
+            "properties": {
+              "mode": "ratio",
+              "ratio": 1
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "grow": 1
+            }
+          },
+          {
+            "id": "w297",
+            "type": "Label",
+            "name": "Label",
+            "properties": {
+              "text": {
+                "$loc": "Wijzigingen gaan direct naar de PLC en worden gelogd met gebruiker en tijd."
+              },
+              "typography": "caption",
+              "color": "var(--hmi-text-muted)",
+              "visible": {
+                "$compare": {
+                  "left": {
+                    "$viewport": {
+                      "field": "size"
+                    }
+                  },
+                  "operator": "!==",
+                  "right": "phone"
+                }
+              }
+            },
+            "layout": {
+              "widthMode": "fixed",
+              "width": {
+                "$if": {
+                  "condition": {
+                    "$compare": {
+                      "left": {
+                        "$viewport": {
+                          "field": "size"
+                        }
+                      },
+                      "operator": "===",
+                      "right": "phone"
+                    }
+                  },
+                  "true": "fill",
+                  "false": "hug"
+                }
+              },
+              "heightMode": "hug"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w301",
+        "type": "Label",
+        "name": "Label",
+        "properties": {
+          "text": {
+            "$loc": "Wijzigingen gaan direct naar de PLC en worden gelogd met gebruiker en tijd."
+          },
+          "typography": "caption",
+          "color": "var(--hmi-text-muted)",
+          "visible": {
+            "$compare": {
+              "left": {
+                "$viewport": {
+                  "field": "size"
+                }
+              },
+              "operator": "===",
+              "right": "phone"
+            }
+          }
+        },
+        "layout": {
+          "widthMode": "fixed",
+          "width": {
+            "$if": {
+              "condition": {
+                "$compare": {
+                  "left": {
+                    "$viewport": {
+                      "field": "size"
+                    }
+                  },
+                  "operator": "===",
+                  "right": "phone"
+                }
+              },
+              "true": "fill",
+              "false": "hug"
+            }
+          },
+          "heightMode": "hug"
+        }
+      },
+      {
+        "id": "w302",
+        "type": "Container",
+        "name": "Parameter groups",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "16px",
+          "wrap": true,
+          "align": "start",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w283",
+            "type": "$component:card",
+            "name": "Params Brouwhuis",
+            "properties": {
+              "showTitle": true,
+              "title": {
+                "$loc": "Brouwhuis"
+              }
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "minWidth": "340px"
+            },
+            "children": [
+              {
+                "id": "w282",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "paddingTop": "10px",
+                  "paddingRight": "16px",
+                  "paddingBottom": "16px",
+                  "paddingLeft": "16px",
+                  "direction": "column",
+                  "gap": "0",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px"
+                },
+                "children": [
+                  {
+                    "id": "w281",
+                    "type": "Container",
+                    "name": "Container",
+                    "properties": {
+                      "showWhenEmpty": true,
+                      "background": "transparent"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "direction": "column",
+                      "gap": "0",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "2px",
+                      "paddingTop": "0",
+                      "paddingRight": "0",
+                      "paddingBottom": "0",
+                      "paddingLeft": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "w276",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Heetwater setpoint"
+                          },
+                          "tag": "TIC-120",
+                          "unit": "°C",
+                          "min": 60.0,
+                          "max": 90.0,
+                          "decimals": 1,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/HW_SP"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w277",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Opwarmsnelheid maischketel"
+                          },
+                          "tag": "TIC-210",
+                          "unit": "°C/min",
+                          "min": 0.2,
+                          "max": 2.0,
+                          "decimals": 1,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/MashRate"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w278",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Max. drukverschil filterkuip"
+                          },
+                          "tag": "PDT-220",
+                          "unit": "mbar",
+                          "min": 50.0,
+                          "max": 250.0,
+                          "decimals": 0,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/LauterDP"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w279",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Kookvermogen"
+                          },
+                          "tag": "HIC-230",
+                          "unit": "%",
+                          "min": 40.0,
+                          "max": 100.0,
+                          "decimals": 0,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/BoilPower"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w280",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Wortkoeler uitlaattemperatuur"
+                          },
+                          "tag": "TIC-250",
+                          "unit": "°C",
+                          "min": 8.0,
+                          "max": 24.0,
+                          "decimals": 1,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/WortOut"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "slot": "body"
+              }
+            ]
+          },
+          {
+            "id": "w290",
+            "type": "$component:card",
+            "name": "Params Gistkelder",
+            "properties": {
+              "showTitle": true,
+              "title": {
+                "$loc": "Gistkelder"
+              }
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "minWidth": "340px"
+            },
+            "children": [
+              {
+                "id": "w289",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "paddingTop": "10px",
+                  "paddingRight": "16px",
+                  "paddingBottom": "16px",
+                  "paddingLeft": "16px",
+                  "direction": "column",
+                  "gap": "0",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px"
+                },
+                "children": [
+                  {
+                    "id": "w288",
+                    "type": "Container",
+                    "name": "Container",
+                    "properties": {
+                      "showWhenEmpty": true,
+                      "background": "transparent"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "direction": "column",
+                      "gap": "0",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "2px",
+                      "paddingTop": "0",
+                      "paddingRight": "0",
+                      "paddingBottom": "0",
+                      "paddingLeft": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "w284",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Regelband tanktemperatuur"
+                          },
+                          "tag": "TIC-3xx",
+                          "unit": "K",
+                          "min": 0.1,
+                          "max": 2.0,
+                          "decimals": 1,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/CCTBand"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w285",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Glycol aanvoertemperatuur"
+                          },
+                          "tag": "TIC-731",
+                          "unit": "°C",
+                          "min": -8.0,
+                          "max": 0.0,
+                          "decimals": 1,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/GlycolSP"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w286",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Tankdruk tijdens rijpen"
+                          },
+                          "tag": "PIC-3xx",
+                          "unit": "bar",
+                          "min": 0.0,
+                          "max": 1.5,
+                          "decimals": 2,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/TopPress"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w287",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "CO₂-grens gistkelder"
+                          },
+                          "tag": "QT-350",
+                          "unit": "vol%",
+                          "min": 0.2,
+                          "max": 1.5,
+                          "decimals": 1,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/CO2Max"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "slot": "body"
+              }
+            ]
+          },
+          {
+            "id": "w296",
+            "type": "$component:card",
+            "name": "Params Utilities & CIP",
+            "properties": {
+              "showTitle": true,
+              "title": {
+                "$loc": "Utilities & CIP"
+              }
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "minWidth": "340px"
+            },
+            "children": [
+              {
+                "id": "w295",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "paddingTop": "10px",
+                  "paddingRight": "16px",
+                  "paddingBottom": "16px",
+                  "paddingLeft": "16px",
+                  "direction": "column",
+                  "gap": "0",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px"
+                },
+                "children": [
+                  {
+                    "id": "w294",
+                    "type": "Container",
+                    "name": "Container",
+                    "properties": {
+                      "showWhenEmpty": true,
+                      "background": "transparent"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "direction": "column",
+                      "gap": "0",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "2px",
+                      "paddingTop": "0",
+                      "paddingRight": "0",
+                      "paddingBottom": "0",
+                      "paddingLeft": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "w291",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "Stoomdruk setpoint"
+                          },
+                          "tag": "PIC-711",
+                          "unit": "bar",
+                          "min": 1.0,
+                          "max": 4.0,
+                          "decimals": 1,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/SteamSP"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w292",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "CIP-loog temperatuur"
+                          },
+                          "tag": "TIC-601",
+                          "unit": "°C",
+                          "min": 60.0,
+                          "max": 85.0,
+                          "decimals": 0,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/CIPTemp"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      },
+                      {
+                        "id": "w293",
+                        "type": "$component:param-row",
+                        "name": "param-row",
+                        "properties": {
+                          "label": {
+                            "$loc": "CIP-loog min. geleidbaarheid"
+                          },
+                          "tag": "QT-601",
+                          "unit": "mS/cm",
+                          "min": 20.0,
+                          "max": 90.0,
+                          "decimals": 0,
+                          "value": {
+                            "$var": {
+                              "path": "PLC:Par/CIPCond"
+                            }
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "slot": "body"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

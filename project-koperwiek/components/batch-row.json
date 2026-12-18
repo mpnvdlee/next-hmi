@@ -1,0 +1,327 @@
+{
+  "name": "Batch row",
+  "description": "One batch in a list: colour swatch, number and beer, vessel and day, phase.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "nr": {
+      "type": "string",
+      "label": "Number",
+      "mode": "value"
+    },
+    "beer": {
+      "type": "string",
+      "label": "Beer",
+      "mode": "value"
+    },
+    "sub": {
+      "type": "string",
+      "label": "Second line",
+      "mode": "value"
+    },
+    "phase": {
+      "type": "string",
+      "label": "Phase",
+      "mode": "value"
+    },
+    "state": {
+      "type": "integer",
+      "label": "State",
+      "mode": "value",
+      "defaultValue": 1
+    },
+    "color": {
+      "type": "color",
+      "label": "Beer colour",
+      "mode": "value",
+      "defaultValue": "#D9A441"
+    },
+    "selected": {
+      "type": "boolean",
+      "label": "Selected",
+      "mode": "value",
+      "defaultValue": false
+    }
+  },
+  "children": [
+    {
+      "id": "w68",
+      "type": "Container",
+      "name": "Batch row",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": {
+          "$if": {
+            "condition": {
+              "$componentProp": "selected"
+            },
+            "true": "#F9E8DE",
+            "false": "transparent"
+          }
+        },
+        "border": {
+          "$if": {
+            "condition": {
+              "$componentProp": "selected"
+            },
+            "true": "1px solid #B4532A",
+            "false": "1px solid transparent"
+          }
+        }
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "hug",
+        "paddingTop": "8px",
+        "paddingRight": "12px",
+        "paddingBottom": "8px",
+        "paddingLeft": "12px",
+        "minHeight": "60px",
+        "direction": "row",
+        "gap": "12px",
+        "wrap": false,
+        "align": "center",
+        "justify": "flex-start",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w59",
+          "type": "Container",
+          "name": "Swatch",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": {
+              "$componentProp": "color"
+            },
+            "border": "1px solid rgba(0,0,0,.15)"
+          },
+          "layout": {
+            "widthMode": "fixed",
+            "width": "24px",
+            "heightMode": "fixed",
+            "height": "24px",
+            "direction": "row",
+            "gap": "0",
+            "wrap": false,
+            "align": "stretch",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": []
+        },
+        {
+          "id": "w64",
+          "type": "Container",
+          "name": "Container",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0",
+            "direction": "column",
+            "gap": "2px",
+            "wrap": false,
+            "align": "stretch",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w62",
+              "type": "Container",
+              "name": "Container",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": "transparent"
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "direction": "row",
+                "gap": "5px",
+                "wrap": false,
+                "align": "baseline",
+                "justify": "flex-start",
+                "radius": "2px",
+                "paddingTop": "0",
+                "paddingRight": "0",
+                "paddingBottom": "0",
+                "paddingLeft": "0"
+              },
+              "children": [
+                {
+                  "id": "w60",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$componentProp": "nr"
+                    },
+                    "typography": "body",
+                    "color": "#B4532A",
+                    "weight": 600
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug"
+                  }
+                },
+                {
+                  "id": "w61",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$stringExpr": {
+                        "template": "· {1}",
+                        "wildcards": {
+                          "1": {
+                            "$componentProp": "beer"
+                          }
+                        }
+                      }
+                    },
+                    "typography": "body",
+                    "weight": 600,
+                    "wrap": "truncate"
+                  },
+                  "layout": {
+                    "widthMode": "fill",
+                    "heightMode": "hug",
+                    "minWidth": "0"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "w63",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "sub"
+                },
+                "typography": "caption",
+                "color": "var(--hmi-text-muted)",
+                "wrap": "truncate"
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w67",
+          "type": "Container",
+          "name": "Container",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "hug",
+            "heightMode": "hug",
+            "direction": "row",
+            "gap": "7px",
+            "wrap": false,
+            "align": "center",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w65",
+              "type": "Image",
+              "name": "State square",
+              "properties": {
+                "src": {
+                  "$switch": {
+                    "value": {
+                      "$componentProp": "state"
+                    },
+                    "cases": [
+                      {
+                        "when": 1,
+                        "then": {
+                          "$static": {
+                            "path": "images/sym/state-run.svg"
+                          }
+                        }
+                      },
+                      {
+                        "when": 2,
+                        "then": {
+                          "$static": {
+                            "path": "images/sym/state-hold.svg"
+                          }
+                        }
+                      },
+                      {
+                        "when": 3,
+                        "then": {
+                          "$static": {
+                            "path": "images/sym/state-cip.svg"
+                          }
+                        }
+                      }
+                    ],
+                    "default": {
+                      "$static": {
+                        "path": "images/sym/state-idle.svg"
+                      }
+                    }
+                  }
+                },
+                "fit": "contain",
+                "alt": ""
+              },
+              "layout": {
+                "widthMode": "fixed",
+                "width": "10px",
+                "heightMode": "fixed",
+                "height": "10px"
+              }
+            },
+            {
+              "id": "w66",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "phase"
+                },
+                "typography": "caption",
+                "weight": 600
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

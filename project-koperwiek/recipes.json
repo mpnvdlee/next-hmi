@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "datasetTypes": [
+    {
+      "id": "brew",
+      "name": "Brouwrecept",
+      "parameters": [
+        {
+          "id": "MashIn",
+          "label": "Inmaisch temperatuur",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/MashIn"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Rest1T",
+          "label": "Eiwitrust temperatuur",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Rest1T"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Rest1Min",
+          "label": "Eiwitrust tijd",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Rest1Min"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Rest2T",
+          "label": "Maltoserust temperatuur",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Rest2T"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Rest2Min",
+          "label": "Maltoserust tijd",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Rest2Min"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Rest3T",
+          "label": "Versuikeringsrust temperatuur",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Rest3T"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Rest3Min",
+          "label": "Versuikeringsrust tijd",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Rest3Min"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "MashOut",
+          "label": "Afmaisch temperatuur",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/MashOut"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "BoilMin",
+          "label": "Kooktijd",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/BoilMin"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "HopBitter",
+          "label": "Bitterhop",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/HopBitter"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "HopAroma",
+          "label": "Aromahop",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/HopAroma"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "FermT",
+          "label": "Gisttemperatuur",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/FermT"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "OG",
+          "label": "Stamwort",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/OG"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Volume",
+          "label": "Volume",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Volume"
+            }
+          },
+          "dataType": "float"
+        },
+        {
+          "id": "Name",
+          "label": "Naam",
+          "binding": {
+            "$var": {
+              "path": "PLC:Rec/Name"
+            }
+          },
+          "dataType": "string"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "pils",
+          "name": "Koperwiek Pils",
+          "description": "Pils, 5,0 %",
+          "values": {
+            "MashIn": 52.0,
+            "Rest1T": 52.0,
+            "Rest1Min": 10.0,
+            "Rest2T": 63.0,
+            "Rest2Min": 35.0,
+            "Rest3T": 72.0,
+            "Rest3Min": 25.0,
+            "MashOut": 78.0,
+            "BoilMin": 70.0,
+            "HopBitter": 180.0,
+            "HopAroma": 120.0,
+            "FermT": 10.0,
+            "OG": 11.8,
+            "Volume": 40.0,
+            "Name": "Koperwiek Pils"
+          },
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "updatedBy": "S. Yilmaz",
+          "loadedAt": ""
+        },
+        {
+          "id": "ipa",
+          "name": "Hopduiker IPA",
+          "description": "IPA, 6,3 %",
+          "values": {
+            "MashIn": 65.0,
+            "Rest1T": 0.0,
+            "Rest1Min": 0.0,
+            "Rest2T": 66.0,
+            "Rest2Min": 60.0,
+            "Rest3T": 72.0,
+            "Rest3Min": 10.0,
+            "MashOut": 78.0,
+            "BoilMin": 60.0,
+            "HopBitter": 120.0,
+            "HopAroma": 650.0,
+            "FermT": 19.0,
+            "OG": 15.4,
+            "Volume": 40.0,
+            "Name": "Hopduiker IPA"
+          },
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "updatedBy": "S. Yilmaz",
+          "loadedAt": ""
+        },
+        {
+          "id": "witte",
+          "name": "Witte Wiek",
+          "description": "Witbier, 5,2 %",
+          "values": {
+            "MashIn": 45.0,
+            "Rest1T": 52.0,
+            "Rest1Min": 15.0,
+            "Rest2T": 63.0,
+            "Rest2Min": 30.0,
+            "Rest3T": 72.0,
+            "Rest3Min": 20.0,
+            "MashOut": 78.0,
+            "BoilMin": 60.0,
+            "HopBitter": 90.0,
+            "HopAroma": 60.0,
+            "FermT": 20.0,
+            "OG": 12.4,
+            "Volume": 40.0,
+            "Name": "Witte Wiek"
+          },
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "updatedBy": "S. Yilmaz",
+          "loadedAt": ""
+        },
+        {
+          "id": "tripel",
+          "name": "Koperen Tripel",
+          "description": "Tripel, 9,1 %",
+          "values": {
+            "MashIn": 62.0,
+            "Rest1T": 0.0,
+            "Rest1Min": 0.0,
+            "Rest2T": 64.0,
+            "Rest2Min": 45.0,
+            "Rest3T": 72.0,
+            "Rest3Min": 20.0,
+            "MashOut": 78.0,
+            "BoilMin": 90.0,
+            "HopBitter": 210.0,
+            "HopAroma": 90.0,
+            "FermT": 20.0,
+            "OG": 19.5,
+            "Volume": 38.0,
+            "Name": "Koperen Tripel"
+          },
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "updatedBy": "S. Yilmaz",
+          "loadedAt": ""
+        },
+        {
+          "id": "zomer",
+          "name": "Zomerblond",
+          "description": "Blond, 4,8 %",
+          "values": {
+            "MashIn": 55.0,
+            "Rest1T": 0.0,
+            "Rest1Min": 0.0,
+            "Rest2T": 64.0,
+            "Rest2Min": 40.0,
+            "Rest3T": 72.0,
+            "Rest3Min": 20.0,
+            "MashOut": 78.0,
+            "BoilMin": 60.0,
+            "HopBitter": 150.0,
+            "HopAroma": 140.0,
+            "FermT": 18.0,
+            "OG": 11.2,
+            "Volume": 40.0,
+            "Name": "Zomerblond"
+          },
+          "updatedAt": "2026-12-01T09:00:00.000Z",
+          "updatedBy": "S. Yilmaz",
+          "loadedAt": ""
+        }
+      ]
+    }
+  ]
+}

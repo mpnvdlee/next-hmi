@@ -1,0 +1,246 @@
+{
+  "name": "Parameter row",
+  "description": "One setpoint: name, tag, range and an editable value.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "label": {
+      "type": "string",
+      "label": "Label",
+      "mode": "value"
+    },
+    "tag": {
+      "type": "string",
+      "label": "Tag",
+      "mode": "value"
+    },
+    "unit": {
+      "type": "string",
+      "label": "Unit",
+      "mode": "value"
+    },
+    "min": {
+      "type": "float",
+      "label": "Min",
+      "mode": "value",
+      "defaultValue": 0.0
+    },
+    "max": {
+      "type": "float",
+      "label": "Max",
+      "mode": "value",
+      "defaultValue": 100.0
+    },
+    "decimals": {
+      "type": "integer",
+      "label": "Decimals",
+      "mode": "value",
+      "defaultValue": 1
+    },
+    "value": {
+      "type": "float",
+      "label": "Value",
+      "mode": "binding",
+      "write": true
+    }
+  },
+  "children": [
+    {
+      "id": "w58",
+      "type": "Container",
+      "name": "Parameter row",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "transparent"
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "hug",
+        "paddingTop": "10px",
+        "paddingRight": "0",
+        "paddingBottom": "10px",
+        "paddingLeft": "0",
+        "direction": "row",
+        "gap": "16px",
+        "wrap": false,
+        "align": "center",
+        "justify": "flex-start",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w55",
+          "type": "Container",
+          "name": "Container",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0",
+            "direction": "column",
+            "gap": "2px",
+            "wrap": false,
+            "align": "stretch",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w51",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "label"
+                },
+                "typography": "body",
+                "weight": 500
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w54",
+              "type": "Container",
+              "name": "Container",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": "transparent"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug",
+                "direction": "row",
+                "gap": "10px",
+                "wrap": false,
+                "align": "baseline",
+                "justify": "flex-start",
+                "radius": "2px",
+                "paddingTop": "0",
+                "paddingRight": "0",
+                "paddingBottom": "0",
+                "paddingLeft": "0"
+              },
+              "children": [
+                {
+                  "id": "w52",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$componentProp": "tag"
+                    },
+                    "typography": "code",
+                    "color": "var(--hmi-text-muted)"
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug"
+                  }
+                },
+                {
+                  "id": "w53",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$stringExpr": {
+                        "template": "{1} – {2} {3}",
+                        "wildcards": {
+                          "1": {
+                            "$componentProp": "min"
+                          },
+                          "2": {
+                            "$componentProp": "max"
+                          },
+                          "3": {
+                            "$componentProp": "unit"
+                          }
+                        }
+                      }
+                    },
+                    "typography": "caption",
+                    "color": "var(--hmi-text-muted)"
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "w57",
+          "type": "Container",
+          "name": "Field frame",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "#FFFFFF",
+            "border": "1.5px solid #9A8F89"
+          },
+          "layout": {
+            "widthMode": "fixed",
+            "width": "150px",
+            "heightMode": "hug",
+            "direction": "column",
+            "gap": "0",
+            "wrap": false,
+            "align": "stretch",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w56",
+              "type": "NumberInput",
+              "name": "NumberInput",
+              "properties": {
+                "variable": {
+                  "$componentProp": "value"
+                },
+                "unit": {
+                  "$componentProp": "unit"
+                },
+                "min": {
+                  "$componentProp": "min"
+                },
+                "max": {
+                  "$componentProp": "max"
+                },
+                "decimals": {
+                  "$componentProp": "decimals"
+                },
+                "allowNegative": true,
+                "showRangeOnNumpad": false,
+                "numpadPosition": "center",
+                "label": ""
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

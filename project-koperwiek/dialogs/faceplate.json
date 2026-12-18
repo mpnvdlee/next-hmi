@@ -1,0 +1,669 @@
+{
+  "id": "faceplate",
+  "title": {
+    "$loc": "Vat"
+  },
+  "icon": "gauge",
+  "showModalHeader": false,
+  "sections": {
+    "content": [
+      {
+        "id": "w435",
+        "type": "Container",
+        "name": "Faceplate",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "column",
+          "gap": "0",
+          "wrap": false,
+          "align": "stretch",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w420",
+            "type": "Container",
+            "name": "Drawer head",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "#211B19"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "paddingTop": "14px",
+              "paddingRight": "16px",
+              "paddingBottom": "14px",
+              "paddingLeft": "20px",
+              "direction": "row",
+              "gap": "12px",
+              "wrap": false,
+              "align": "center",
+              "justify": "flex-start",
+              "radius": "2px"
+            },
+            "children": [
+              {
+                "id": "w419",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "minWidth": "0",
+                  "direction": "column",
+                  "gap": "2px",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w417",
+                    "type": "Label",
+                    "name": "Label",
+                    "properties": {
+                      "text": {
+                        "$componentProp": "name"
+                      },
+                      "typography": "heading",
+                      "color": "#F3ECE7"
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "hug"
+                    }
+                  },
+                  {
+                    "id": "w418",
+                    "type": "Label",
+                    "name": "Label",
+                    "properties": {
+                      "text": {
+                        "$componentProp": "tag"
+                      },
+                      "typography": "code",
+                      "color": "#B9ABA3"
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "hug"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "w416",
+                "type": "Button",
+                "name": "Close",
+                "properties": {
+                  "label": "",
+                  "iconName": {
+                    "$static": {
+                      "type": "builtin",
+                      "name": "x"
+                    }
+                  },
+                  "variant": "outline",
+                  "color": "#F3ECE7",
+                  "fill": "#2E2522",
+                  "radius": "2px",
+                  "borderWidth": 0,
+                  "actions": {
+                    "onPress": [
+                      {
+                        "type": "closePageOverlay",
+                        "pageId": "faceplate"
+                      }
+                    ]
+                  }
+                },
+                "layout": {
+                  "widthMode": "fixed",
+                  "width": "48px",
+                  "heightMode": "fixed",
+                  "height": "48px"
+                }
+              }
+            ]
+          },
+          {
+            "id": "w434",
+            "type": "Container",
+            "name": "Drawer body",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "paddingTop": "20px",
+              "paddingRight": "20px",
+              "paddingBottom": "20px",
+              "paddingLeft": "20px",
+              "direction": "column",
+              "gap": "16px",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px"
+            },
+            "children": [
+              {
+                "id": "w423",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "direction": "row",
+                  "gap": "12px",
+                  "wrap": false,
+                  "align": "center",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w421",
+                    "type": "$component:chip",
+                    "name": "chip",
+                    "properties": {
+                      "text": {
+                        "$map": {
+                          "id": "plc-text",
+                          "value": {
+                            "$componentProp": "step"
+                          }
+                        }
+                      },
+                      "state": {
+                        "$componentProp": "state"
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "hug"
+                    }
+                  },
+                  {
+                    "id": "w422",
+                    "type": "Label",
+                    "name": "Label",
+                    "properties": {
+                      "text": {
+                        "$stringExpr": {
+                          "template": "{1} {2}",
+                          "wildcards": {
+                            "1": {
+                              "$componentProp": "batch"
+                            },
+                            "2": {
+                              "$componentProp": "beer"
+                            }
+                          }
+                        }
+                      },
+                      "typography": "body",
+                      "color": "#B4532A",
+                      "weight": 600,
+                      "align": "right",
+                      "wrap": "truncate"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "minWidth": "0"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "w426",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "direction": "row",
+                  "gap": "8px",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w424",
+                    "type": "$component:stat",
+                    "name": "stat",
+                    "properties": {
+                      "label": {
+                        "$stringExpr": {
+                          "template": "{1} TT-{2}",
+                          "wildcards": {
+                            "1": {
+                              "$loc": "Temperatuur"
+                            },
+                            "2": {
+                              "$componentProp": "loop"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$stringExpr": {
+                          "template": "{Round1(1)}",
+                          "wildcards": {
+                            "1": {
+                              "$componentProp": "temp"
+                            }
+                          }
+                        }
+                      },
+                      "unit": "°C"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug"
+                    }
+                  },
+                  {
+                    "id": "w425",
+                    "type": "$component:stat",
+                    "name": "stat",
+                    "properties": {
+                      "label": {
+                        "$stringExpr": {
+                          "template": "{1} LT-{2}",
+                          "wildcards": {
+                            "1": {
+                              "$loc": "Niveau"
+                            },
+                            "2": {
+                              "$componentProp": "loop"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$stringExpr": {
+                          "template": "{Round(1)}",
+                          "wildcards": {
+                            "1": {
+                              "$componentProp": "level"
+                            }
+                          }
+                        }
+                      },
+                      "unit": "%"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "w427",
+                "type": "ProgressBar",
+                "name": "ProgressBar",
+                "properties": {
+                  "variable": {
+                    "$componentProp": "level"
+                  },
+                  "min": 0,
+                  "max": 100,
+                  "showValue": false,
+                  "showPercent": false,
+                  "barHeight": 8,
+                  "color": "#D9A441"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                }
+              },
+              {
+                "id": "w428",
+                "type": "$component:param-row",
+                "name": "param-row",
+                "properties": {
+                  "label": {
+                    "$loc": "Temperatuur setpoint"
+                  },
+                  "tag": {
+                    "$stringExpr": {
+                      "template": "TIC-{1}",
+                      "wildcards": {
+                        "1": {
+                          "$componentProp": "loop"
+                        }
+                      }
+                    }
+                  },
+                  "unit": "°C",
+                  "min": {
+                    "$componentProp": "spMin"
+                  },
+                  "max": {
+                    "$componentProp": "spMax"
+                  },
+                  "decimals": 1,
+                  "value": {
+                    "$componentProp": "sp"
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                }
+              },
+              {
+                "id": "w429",
+                "type": "Label",
+                "name": "Label",
+                "properties": {
+                  "text": {
+                    "$loc": "Bedrijf"
+                  },
+                  "typography": "label",
+                  "color": "var(--hmi-text-muted)"
+                },
+                "layout": {
+                  "widthMode": "hug",
+                  "heightMode": "hug"
+                }
+              },
+              {
+                "id": "w433",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "direction": "row",
+                  "gap": "8px",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w430",
+                    "type": "Button",
+                    "name": "Button",
+                    "properties": {
+                      "label": {
+                        "$loc": "Start"
+                      },
+                      "iconName": {
+                        "$static": {
+                          "type": "builtin",
+                          "name": "play"
+                        }
+                      },
+                      "radius": "2px",
+                      "variant": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$componentProp": "state"
+                              },
+                              "operator": "===",
+                              "right": 1
+                            }
+                          },
+                          "true": "solid",
+                          "false": "outline"
+                        }
+                      },
+                      "color": "#B4532A",
+                      "fill": "#FFFFFF",
+                      "actions": {
+                        "onPress": [
+                          {
+                            "type": "writeDataVariable",
+                            "target": {
+                              "$componentProp": "state"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "fixed",
+                      "height": "52px"
+                    }
+                  },
+                  {
+                    "id": "w431",
+                    "type": "Button",
+                    "name": "Button",
+                    "properties": {
+                      "label": {
+                        "$loc": "Pauze"
+                      },
+                      "iconName": {
+                        "$static": {
+                          "type": "builtin",
+                          "name": "pause"
+                        }
+                      },
+                      "radius": "2px",
+                      "variant": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$componentProp": "state"
+                              },
+                              "operator": "===",
+                              "right": 2
+                            }
+                          },
+                          "true": "solid",
+                          "false": "outline"
+                        }
+                      },
+                      "color": "#B4532A",
+                      "fill": "#FFFFFF",
+                      "actions": {
+                        "onPress": [
+                          {
+                            "type": "writeDataVariable",
+                            "target": {
+                              "$componentProp": "state"
+                            },
+                            "value": 2
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "fixed",
+                      "height": "52px"
+                    }
+                  },
+                  {
+                    "id": "w432",
+                    "type": "Button",
+                    "name": "Button",
+                    "properties": {
+                      "label": {
+                        "$loc": "Stop"
+                      },
+                      "iconName": {
+                        "$static": {
+                          "type": "builtin",
+                          "name": "stop"
+                        }
+                      },
+                      "radius": "2px",
+                      "variant": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$componentProp": "state"
+                              },
+                              "operator": "===",
+                              "right": 0
+                            }
+                          },
+                          "true": "solid",
+                          "false": "outline"
+                        }
+                      },
+                      "color": "#B4532A",
+                      "fill": "#FFFFFF",
+                      "actions": {
+                        "onPress": [
+                          {
+                            "type": "writeDataVariable",
+                            "target": {
+                              "$componentProp": "state"
+                            },
+                            "value": 0
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "fixed",
+                      "height": "52px"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mainPadding": "0",
+  "componentProperties": {
+    "name": {
+      "type": "string",
+      "label": "Name",
+      "mode": "value",
+      "defaultValue": "Vat"
+    },
+    "tag": {
+      "type": "string",
+      "label": "Tag",
+      "mode": "value",
+      "defaultValue": ""
+    },
+    "loop": {
+      "type": "string",
+      "label": "Loop number",
+      "mode": "value",
+      "defaultValue": ""
+    },
+    "spMin": {
+      "type": "float",
+      "label": "Setpoint min",
+      "mode": "value",
+      "defaultValue": 0.0
+    },
+    "spMax": {
+      "type": "float",
+      "label": "Setpoint max",
+      "mode": "value",
+      "defaultValue": 100.0
+    },
+    "temp": {
+      "type": "float",
+      "label": "Temperature",
+      "mode": "binding"
+    },
+    "sp": {
+      "type": "float",
+      "label": "Setpoint",
+      "mode": "binding",
+      "write": true
+    },
+    "level": {
+      "type": "float",
+      "label": "Level",
+      "mode": "binding"
+    },
+    "step": {
+      "type": "string",
+      "label": "Step",
+      "mode": "binding"
+    },
+    "batch": {
+      "type": "string",
+      "label": "Batch",
+      "mode": "binding"
+    },
+    "beer": {
+      "type": "string",
+      "label": "Beer",
+      "mode": "binding"
+    },
+    "state": {
+      "type": "integer",
+      "label": "State",
+      "mode": "binding",
+      "write": true
+    }
+  },
+  "showCloseButton": false,
+  "closeOnBackgroundPress": true,
+  "draggable": false
+}

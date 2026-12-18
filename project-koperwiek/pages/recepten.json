@@ -1,0 +1,2353 @@
+{
+  "id": "recepten",
+  "title": {
+    "$loc": "Recepten"
+  },
+  "icon": "file-text",
+  "mainPadding": "16px",
+  "sections": {
+    "content": [
+      {
+        "id": "w271",
+        "type": "Container",
+        "name": "Page head",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "16px",
+          "wrap": true,
+          "align": "center",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w270",
+            "type": "Label",
+            "name": "Label",
+            "properties": {
+              "text": {
+                "$loc": "Recepten"
+              },
+              "typography": "heading"
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w275",
+        "type": "Container",
+        "name": "Recipes body",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "16px",
+          "wrap": true,
+          "align": "start",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w273",
+            "type": "$component:card",
+            "name": "Library",
+            "properties": {
+              "showTitle": false
+            },
+            "layout": {
+              "widthMode": "fixed",
+              "width": {
+                "$if": {
+                  "condition": {
+                    "$compare": {
+                      "left": {
+                        "$viewport": {
+                          "field": "size"
+                        }
+                      },
+                      "operator": "===",
+                      "right": "phone"
+                    }
+                  },
+                  "true": "fill",
+                  "false": "400px"
+                }
+              },
+              "heightMode": "hug",
+              "minWidth": {
+                "$if": {
+                  "condition": {
+                    "$compare": {
+                      "left": {
+                        "$viewport": {
+                          "field": "size"
+                        }
+                      },
+                      "operator": "===",
+                      "right": "phone"
+                    }
+                  },
+                  "true": "100%",
+                  "false": "0"
+                }
+              }
+            },
+            "children": [
+              {
+                "id": "w272",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "paddingTop": "8px",
+                  "paddingRight": "8px",
+                  "paddingBottom": "8px",
+                  "paddingLeft": "8px",
+                  "direction": "column",
+                  "gap": "10px",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px"
+                },
+                "children": [
+                  {
+                    "id": "w196",
+                    "type": "Repeater",
+                    "name": "Recipe library",
+                    "properties": {
+                      "items": {
+                        "$recipeList": {
+                          "type": "brew"
+                        }
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "direction": "column",
+                      "gap": "4px",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "0",
+                      "paddingTop": "0",
+                      "paddingRight": "0",
+                      "paddingBottom": "0",
+                      "paddingLeft": "0",
+                      "name": "Recipe library"
+                    },
+                    "children": [
+                      {
+                        "id": "w195",
+                        "type": "ButtonContainer",
+                        "name": "Recipe press",
+                        "properties": {
+                          "showWhenEmpty": true,
+                          "background": "transparent",
+                          "actions": {
+                            "onPress": [
+                              {
+                                "type": "writeDataVariable",
+                                "target": {
+                                  "$var": {
+                                    "path": "HMI:RecIdx"
+                                  }
+                                },
+                                "value": {
+                                  "$repeatItem": {
+                                    "field": "index"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug",
+                          "direction": "row",
+                          "gap": "0",
+                          "wrap": false,
+                          "align": "stretch",
+                          "justify": "flex-start",
+                          "radius": "2px",
+                          "paddingTop": "0",
+                          "paddingRight": "0",
+                          "paddingBottom": "0",
+                          "paddingLeft": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "w194",
+                            "type": "$component:recipe-row",
+                            "name": "recipe-row",
+                            "properties": {
+                              "name": {
+                                "$repeatItem": {
+                                  "member": "name"
+                                }
+                              },
+                              "sub": {
+                                "$stringExpr": {
+                                  "template": "{1} · {2} °P",
+                                  "wildcards": {
+                                    "1": {
+                                      "$repeatItem": {
+                                        "member": "description"
+                                      }
+                                    },
+                                    "2": {
+                                      "$repeatItem": {
+                                        "member": "values/OG"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "color": {
+                                "$switch": {
+                                  "value": {
+                                    "$repeatItem": {
+                                      "member": "name"
+                                    }
+                                  },
+                                  "cases": [
+                                    {
+                                      "when": "Koperwiek Pils",
+                                      "then": "#E7BE4F"
+                                    },
+                                    {
+                                      "when": "Witte Wiek",
+                                      "then": "#F1DA8C"
+                                    },
+                                    {
+                                      "when": "Hopduiker IPA",
+                                      "then": "#C98A2B"
+                                    },
+                                    {
+                                      "when": "Koperen Tripel",
+                                      "then": "#DDA03A"
+                                    },
+                                    {
+                                      "when": "Zomerblond",
+                                      "then": "#EBCB63"
+                                    }
+                                  ],
+                                  "default": "#D9A441"
+                                }
+                              },
+                              "loaded": {
+                                "$compare": {
+                                  "left": {
+                                    "$repeatItem": {
+                                      "member": "name"
+                                    }
+                                  },
+                                  "operator": "===",
+                                  "right": {
+                                    "$recipe": {
+                                      "type": "brew",
+                                      "field": "activeName"
+                                    }
+                                  }
+                                }
+                              },
+                              "loadedText": {
+                                "$loc": "In brouwhuis"
+                              },
+                              "selected": {
+                                "$compare": {
+                                  "left": {
+                                    "$repeatItem": {
+                                      "field": "index"
+                                    }
+                                  },
+                                  "operator": "===",
+                                  "right": {
+                                    "$var": {
+                                      "path": "HMI:RecIdx"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "slot": "body"
+              }
+            ]
+          },
+          {
+            "id": "w274",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "minWidth": {
+                "$if": {
+                  "condition": {
+                    "$compare": {
+                      "left": {
+                        "$viewport": {
+                          "field": "size"
+                        }
+                      },
+                      "operator": "===",
+                      "right": "phone"
+                    }
+                  },
+                  "true": "100%",
+                  "false": "480px"
+                }
+              },
+              "direction": "column",
+              "gap": "16px",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px",
+              "paddingTop": "0",
+              "paddingRight": "0",
+              "paddingBottom": "0",
+              "paddingLeft": "0"
+            },
+            "children": [
+              {
+                "id": "w247",
+                "type": "Repeater",
+                "name": "Selected recipe",
+                "properties": {
+                  "items": {
+                    "$recipeList": {
+                      "type": "brew"
+                    }
+                  },
+                  "startOffset": {
+                    "$var": {
+                      "path": "HMI:RecIdx"
+                    }
+                  },
+                  "maxItems": 1
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "direction": "column",
+                  "gap": "0",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "0",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0",
+                  "name": "Selected recipe"
+                },
+                "children": [
+                  {
+                    "id": "w246",
+                    "type": "Container",
+                    "name": "Container",
+                    "properties": {
+                      "showWhenEmpty": true,
+                      "background": "transparent"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "direction": "column",
+                      "gap": "16px",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "2px",
+                      "paddingTop": "0",
+                      "paddingRight": "0",
+                      "paddingBottom": "0",
+                      "paddingLeft": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "w213",
+                        "type": "$component:card",
+                        "name": "Recipe head",
+                        "properties": {
+                          "showTitle": false
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        },
+                        "children": [
+                          {
+                            "id": "w212",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug",
+                              "paddingTop": "16px",
+                              "paddingRight": "16px",
+                              "paddingBottom": "16px",
+                              "paddingLeft": "16px",
+                              "direction": "column",
+                              "gap": "14px",
+                              "wrap": false,
+                              "align": "stretch",
+                              "justify": "flex-start",
+                              "radius": "2px"
+                            },
+                            "children": [
+                              {
+                                "id": "w203",
+                                "type": "Container",
+                                "name": "Container",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "transparent"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "direction": "row",
+                                  "gap": "12px",
+                                  "wrap": false,
+                                  "align": "center",
+                                  "justify": "flex-start",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w198",
+                                    "type": "Container",
+                                    "name": "Swatch",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": {
+                                        "$switch": {
+                                          "value": {
+                                            "$repeatItem": {
+                                              "member": "name"
+                                            }
+                                          },
+                                          "cases": [
+                                            {
+                                              "when": "Koperwiek Pils",
+                                              "then": "#E7BE4F"
+                                            },
+                                            {
+                                              "when": "Witte Wiek",
+                                              "then": "#F1DA8C"
+                                            },
+                                            {
+                                              "when": "Hopduiker IPA",
+                                              "then": "#C98A2B"
+                                            },
+                                            {
+                                              "when": "Koperen Tripel",
+                                              "then": "#DDA03A"
+                                            },
+                                            {
+                                              "when": "Zomerblond",
+                                              "then": "#EBCB63"
+                                            }
+                                          ],
+                                          "default": "#D9A441"
+                                        }
+                                      },
+                                      "border": "1px solid rgba(0,0,0,.15)"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fixed",
+                                      "width": "40px",
+                                      "heightMode": "fixed",
+                                      "height": "40px",
+                                      "direction": "row",
+                                      "gap": "0",
+                                      "wrap": false,
+                                      "align": "stretch",
+                                      "justify": "flex-start",
+                                      "radius": "2px",
+                                      "paddingTop": "0",
+                                      "paddingRight": "0",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "0"
+                                    },
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "w201",
+                                    "type": "Container",
+                                    "name": "Container",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "transparent"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "minWidth": "0",
+                                      "direction": "column",
+                                      "gap": "2px",
+                                      "wrap": false,
+                                      "align": "stretch",
+                                      "justify": "flex-start",
+                                      "radius": "2px",
+                                      "paddingTop": "0",
+                                      "paddingRight": "0",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "0"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w199",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$repeatItem": {
+                                              "member": "name"
+                                            }
+                                          },
+                                          "typography": "subheading"
+                                        },
+                                        "layout": {
+                                          "widthMode": "hug",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w200",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{1} · {2} hl",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "description"
+                                                  }
+                                                },
+                                                "2": {
+                                                  "$repeatItem": {
+                                                    "member": "values/Volume"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "caption",
+                                          "color": "var(--hmi-text-muted)"
+                                        },
+                                        "layout": {
+                                          "widthMode": "hug",
+                                          "heightMode": "hug"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w202",
+                                    "type": "$component:chip",
+                                    "name": "chip",
+                                    "properties": {
+                                      "text": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$repeatItem": {
+                                                  "member": "name"
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": {
+                                                "$recipe": {
+                                                  "type": "brew",
+                                                  "field": "activeName"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "true": {
+                                            "$loc": "In brouwhuis"
+                                          },
+                                          "false": {
+                                            "$loc": "Vrijgegeven"
+                                          }
+                                        }
+                                      },
+                                      "state": 1
+                                    },
+                                    "layout": {
+                                      "widthMode": "hug",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "w210",
+                                "type": "Container",
+                                "name": "Container",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "transparent"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "direction": "row",
+                                  "gap": "8px",
+                                  "wrap": true,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w204",
+                                    "type": "$component:stat",
+                                    "name": "stat",
+                                    "properties": {
+                                      "label": {
+                                        "$loc": "Stamwort"
+                                      },
+                                      "value": {
+                                        "$stringExpr": {
+                                          "template": "{Round1(1)}",
+                                          "wildcards": {
+                                            "1": {
+                                              "$repeatItem": {
+                                                "member": "values/OG"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "unit": "°P"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "minWidth": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$viewport": {
+                                                  "field": "size"
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": "phone"
+                                            }
+                                          },
+                                          "true": "100px",
+                                          "false": "120px"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "w205",
+                                    "type": "$component:stat",
+                                    "name": "stat",
+                                    "properties": {
+                                      "label": {
+                                        "$loc": "Kooktijd"
+                                      },
+                                      "value": {
+                                        "$stringExpr": {
+                                          "template": "{Round(1)}",
+                                          "wildcards": {
+                                            "1": {
+                                              "$repeatItem": {
+                                                "member": "values/BoilMin"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "unit": "min"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "minWidth": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$viewport": {
+                                                  "field": "size"
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": "phone"
+                                            }
+                                          },
+                                          "true": "100px",
+                                          "false": "120px"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "w206",
+                                    "type": "$component:stat",
+                                    "name": "stat",
+                                    "properties": {
+                                      "label": {
+                                        "$loc": "Bitterhop"
+                                      },
+                                      "value": {
+                                        "$stringExpr": {
+                                          "template": "{Round(1)}",
+                                          "wildcards": {
+                                            "1": {
+                                              "$repeatItem": {
+                                                "member": "values/HopBitter"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "unit": "g/hl"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "minWidth": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$viewport": {
+                                                  "field": "size"
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": "phone"
+                                            }
+                                          },
+                                          "true": "100px",
+                                          "false": "120px"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "w207",
+                                    "type": "$component:stat",
+                                    "name": "stat",
+                                    "properties": {
+                                      "label": {
+                                        "$loc": "Aromahop"
+                                      },
+                                      "value": {
+                                        "$stringExpr": {
+                                          "template": "{Round(1)}",
+                                          "wildcards": {
+                                            "1": {
+                                              "$repeatItem": {
+                                                "member": "values/HopAroma"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "unit": "g/hl"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "minWidth": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$viewport": {
+                                                  "field": "size"
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": "phone"
+                                            }
+                                          },
+                                          "true": "100px",
+                                          "false": "120px"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "w208",
+                                    "type": "$component:stat",
+                                    "name": "stat",
+                                    "properties": {
+                                      "label": {
+                                        "$loc": "Gisttemperatuur"
+                                      },
+                                      "value": {
+                                        "$stringExpr": {
+                                          "template": "{Round1(1)}",
+                                          "wildcards": {
+                                            "1": {
+                                              "$repeatItem": {
+                                                "member": "values/FermT"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "unit": "°C"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "minWidth": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$viewport": {
+                                                  "field": "size"
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": "phone"
+                                            }
+                                          },
+                                          "true": "100px",
+                                          "false": "120px"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "w209",
+                                    "type": "$component:stat",
+                                    "name": "stat",
+                                    "properties": {
+                                      "label": {
+                                        "$loc": "Volume"
+                                      },
+                                      "value": {
+                                        "$stringExpr": {
+                                          "template": "{Round(1)}",
+                                          "wildcards": {
+                                            "1": {
+                                              "$repeatItem": {
+                                                "member": "values/Volume"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "unit": "hl"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "minWidth": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$viewport": {
+                                                  "field": "size"
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": "phone"
+                                            }
+                                          },
+                                          "true": "100px",
+                                          "false": "120px"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "w211",
+                                "type": "Container",
+                                "name": "Container",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "transparent"
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug",
+                                  "direction": "row",
+                                  "gap": "8px",
+                                  "wrap": true,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w197",
+                                    "type": "Button",
+                                    "name": "Button",
+                                    "properties": {
+                                      "label": {
+                                        "$loc": "Laden in brouwhuis"
+                                      },
+                                      "iconName": {
+                                        "$static": {
+                                          "type": "builtin",
+                                          "name": "download-simple"
+                                        }
+                                      },
+                                      "variant": "solid",
+                                      "color": "#B4532A",
+                                      "radius": "2px",
+                                      "actions": {
+                                        "onPress": [
+                                          {
+                                            "type": "showAlert",
+                                            "title": {
+                                              "$loc": "Recept laden?"
+                                            },
+                                            "description": {
+                                              "$stringExpr": {
+                                                "template": "{1} → PLC",
+                                                "wildcards": {
+                                                  "1": {
+                                                    "$repeatItem": {
+                                                      "member": "name"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "cancelText": {
+                                              "$loc": "Annuleren"
+                                            },
+                                            "okText": {
+                                              "$loc": "Laden"
+                                            },
+                                            "dismissible": true,
+                                            "onOk": [
+                                              {
+                                                "type": "recipeLoad",
+                                                "datasetId": {
+                                                  "$repeatItem": {
+                                                    "member": "id"
+                                                  }
+                                                },
+                                                "verify": true,
+                                                "onSuccess": [
+                                                  {
+                                                    "type": "showToast",
+                                                    "message": {
+                                                      "$loc": "Recept geladen"
+                                                    },
+                                                    "severity": "success",
+                                                    "discard": "auto",
+                                                    "duration": 3000
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "layout": {
+                                      "widthMode": "hug",
+                                      "heightMode": "fixed",
+                                      "height": "48px"
+                                    }
+                                  }
+                                ]
+                              }
+                            ],
+                            "slot": "body"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "w245",
+                        "type": "$component:card",
+                        "name": "Mash schedule",
+                        "properties": {
+                          "showTitle": true,
+                          "title": {
+                            "$loc": "Maischschema"
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug"
+                        },
+                        "children": [
+                          {
+                            "id": "w244",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug",
+                              "paddingTop": "10px",
+                              "paddingRight": "16px",
+                              "paddingBottom": "16px",
+                              "paddingLeft": "16px",
+                              "direction": "column",
+                              "gap": "10px",
+                              "wrap": false,
+                              "align": "stretch",
+                              "justify": "flex-start",
+                              "radius": "2px"
+                            },
+                            "children": [
+                              {
+                                "id": "w243",
+                                "type": "Container",
+                                "name": "Container",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "transparent"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "direction": "column",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w217",
+                                    "type": "Container",
+                                    "name": "Table row",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "var(--hmi-surface-raised)"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "paddingTop": "0",
+                                      "paddingRight": "12px",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "12px",
+                                      "minHeight": "44px",
+                                      "direction": "row",
+                                      "gap": "0",
+                                      "wrap": false,
+                                      "align": "center",
+                                      "justify": "flex-start",
+                                      "radius": "2px"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w214",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$loc": "Stap"
+                                          },
+                                          "typography": "caption",
+                                          "color": "var(--hmi-text-muted)",
+                                          "weight": 600
+                                        },
+                                        "layout": {
+                                          "widthMode": "fill",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w215",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": "°C",
+                                          "typography": "caption",
+                                          "color": "var(--hmi-text-muted)",
+                                          "weight": 600,
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w216",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": "min",
+                                          "typography": "caption",
+                                          "color": "var(--hmi-text-muted)",
+                                          "weight": 600,
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w221",
+                                    "type": "Container",
+                                    "name": "Table row",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "transparent",
+                                      "border": "0"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "paddingTop": "0",
+                                      "paddingRight": "12px",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "12px",
+                                      "minHeight": "44px",
+                                      "direction": "row",
+                                      "gap": "0",
+                                      "wrap": false,
+                                      "align": "center",
+                                      "justify": "flex-start",
+                                      "radius": "2px"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w218",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$loc": "Inmaischen"
+                                          },
+                                          "typography": "body"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fill",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w219",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/MashIn"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w220",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": "—",
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w222",
+                                    "type": "Separator",
+                                    "name": "Separator",
+                                    "properties": {
+                                      "orientation": "horizontal",
+                                      "thickness": 1,
+                                      "color": "var(--hmi-border)"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  },
+                                  {
+                                    "id": "w226",
+                                    "type": "Container",
+                                    "name": "Table row",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "transparent",
+                                      "border": "0",
+                                      "visible": {
+                                        "$compare": {
+                                          "left": {
+                                            "$repeatItem": {
+                                              "member": "values/Rest1Min"
+                                            }
+                                          },
+                                          "operator": ">",
+                                          "right": 0
+                                        }
+                                      }
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "paddingTop": "0",
+                                      "paddingRight": "12px",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "12px",
+                                      "minHeight": "44px",
+                                      "direction": "row",
+                                      "gap": "0",
+                                      "wrap": false,
+                                      "align": "center",
+                                      "justify": "flex-start",
+                                      "radius": "2px"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w223",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$loc": "Eiwitrust"
+                                          },
+                                          "typography": "body"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fill",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w224",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/Rest1T"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w225",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/Rest1Min"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w227",
+                                    "type": "Separator",
+                                    "name": "Separator",
+                                    "properties": {
+                                      "orientation": "horizontal",
+                                      "thickness": 1,
+                                      "color": "var(--hmi-border)",
+                                      "visible": {
+                                        "$compare": {
+                                          "left": {
+                                            "$repeatItem": {
+                                              "member": "values/Rest1Min"
+                                            }
+                                          },
+                                          "operator": ">",
+                                          "right": 0
+                                        }
+                                      }
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  },
+                                  {
+                                    "id": "w231",
+                                    "type": "Container",
+                                    "name": "Table row",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "transparent",
+                                      "border": "0",
+                                      "visible": {
+                                        "$compare": {
+                                          "left": {
+                                            "$repeatItem": {
+                                              "member": "values/Rest2Min"
+                                            }
+                                          },
+                                          "operator": ">",
+                                          "right": 0
+                                        }
+                                      }
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "paddingTop": "0",
+                                      "paddingRight": "12px",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "12px",
+                                      "minHeight": "44px",
+                                      "direction": "row",
+                                      "gap": "0",
+                                      "wrap": false,
+                                      "align": "center",
+                                      "justify": "flex-start",
+                                      "radius": "2px"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w228",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$loc": "Maltoserust"
+                                          },
+                                          "typography": "body"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fill",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w229",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/Rest2T"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w230",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/Rest2Min"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w232",
+                                    "type": "Separator",
+                                    "name": "Separator",
+                                    "properties": {
+                                      "orientation": "horizontal",
+                                      "thickness": 1,
+                                      "color": "var(--hmi-border)",
+                                      "visible": {
+                                        "$compare": {
+                                          "left": {
+                                            "$repeatItem": {
+                                              "member": "values/Rest2Min"
+                                            }
+                                          },
+                                          "operator": ">",
+                                          "right": 0
+                                        }
+                                      }
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  },
+                                  {
+                                    "id": "w236",
+                                    "type": "Container",
+                                    "name": "Table row",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "transparent",
+                                      "border": "0",
+                                      "visible": {
+                                        "$compare": {
+                                          "left": {
+                                            "$repeatItem": {
+                                              "member": "values/Rest3Min"
+                                            }
+                                          },
+                                          "operator": ">",
+                                          "right": 0
+                                        }
+                                      }
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "paddingTop": "0",
+                                      "paddingRight": "12px",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "12px",
+                                      "minHeight": "44px",
+                                      "direction": "row",
+                                      "gap": "0",
+                                      "wrap": false,
+                                      "align": "center",
+                                      "justify": "flex-start",
+                                      "radius": "2px"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w233",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$loc": "Versuikering"
+                                          },
+                                          "typography": "body"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fill",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w234",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/Rest3T"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w235",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/Rest3Min"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w237",
+                                    "type": "Separator",
+                                    "name": "Separator",
+                                    "properties": {
+                                      "orientation": "horizontal",
+                                      "thickness": 1,
+                                      "color": "var(--hmi-border)",
+                                      "visible": {
+                                        "$compare": {
+                                          "left": {
+                                            "$repeatItem": {
+                                              "member": "values/Rest3Min"
+                                            }
+                                          },
+                                          "operator": ">",
+                                          "right": 0
+                                        }
+                                      }
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  },
+                                  {
+                                    "id": "w241",
+                                    "type": "Container",
+                                    "name": "Table row",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "transparent",
+                                      "border": "0"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "paddingTop": "0",
+                                      "paddingRight": "12px",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "12px",
+                                      "minHeight": "44px",
+                                      "direction": "row",
+                                      "gap": "0",
+                                      "wrap": false,
+                                      "align": "center",
+                                      "justify": "flex-start",
+                                      "radius": "2px"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w238",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$loc": "Afmaischen"
+                                          },
+                                          "typography": "body"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fill",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w239",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "{Round(1)}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "values/MashOut"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w240",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": "—",
+                                          "typography": "body",
+                                          "align": "right"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fixed",
+                                          "width": "80px",
+                                          "heightMode": "hug"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w242",
+                                    "type": "Separator",
+                                    "name": "Separator",
+                                    "properties": {
+                                      "orientation": "horizontal",
+                                      "thickness": 1,
+                                      "color": "var(--hmi-border)"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              }
+                            ],
+                            "slot": "body"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "w269",
+                "type": "$component:card",
+                "name": "Loaded recipe",
+                "properties": {
+                  "showTitle": true,
+                  "title": {
+                    "$stringExpr": {
+                      "template": "{1} — {2}",
+                      "wildcards": {
+                        "1": {
+                          "$loc": "Actief in brouwhuis"
+                        },
+                        "2": {
+                          "$recipe": {
+                            "type": "brew",
+                            "field": "activeName"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                },
+                "children": [
+                  {
+                    "id": "w268",
+                    "type": "Container",
+                    "name": "Container",
+                    "properties": {
+                      "showWhenEmpty": true,
+                      "background": "transparent"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "paddingTop": "10px",
+                      "paddingRight": "16px",
+                      "paddingBottom": "16px",
+                      "paddingLeft": "16px",
+                      "direction": "column",
+                      "gap": "10px",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "2px"
+                    },
+                    "children": [
+                      {
+                        "id": "w266",
+                        "type": "Container",
+                        "name": "Container",
+                        "properties": {
+                          "showWhenEmpty": true,
+                          "background": "transparent"
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug",
+                          "direction": "row",
+                          "gap": "12px",
+                          "wrap": true,
+                          "align": "center",
+                          "justify": "flex-start",
+                          "radius": "2px",
+                          "paddingTop": "0",
+                          "paddingRight": "0",
+                          "paddingBottom": "0",
+                          "paddingLeft": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "w263",
+                            "type": "Image",
+                            "name": "Image",
+                            "properties": {
+                              "src": {
+                                "$if": {
+                                  "condition": {
+                                    "$recipe": {
+                                      "type": "brew",
+                                      "field": "parametersChanged"
+                                    }
+                                  },
+                                  "true": {
+                                    "$static": {
+                                      "path": "images/sym/state-hold.svg"
+                                    }
+                                  },
+                                  "false": {
+                                    "$static": {
+                                      "path": "images/sym/state-run.svg"
+                                    }
+                                  }
+                                }
+                              },
+                              "fit": "contain",
+                              "alt": ""
+                            },
+                            "layout": {
+                              "widthMode": "fixed",
+                              "width": "10px",
+                              "heightMode": "fixed",
+                              "height": "10px"
+                            }
+                          },
+                          {
+                            "id": "w264",
+                            "type": "Label",
+                            "name": "Label",
+                            "properties": {
+                              "text": {
+                                "$if": {
+                                  "condition": {
+                                    "$recipe": {
+                                      "type": "brew",
+                                      "field": "parametersChanged"
+                                    }
+                                  },
+                                  "true": {
+                                    "$loc": {
+                                      "key": "{1} wijzigingen t.o.v. opgeslagen",
+                                      "wildcards": {
+                                        "1": {
+                                          "$recipe": {
+                                            "type": "brew",
+                                            "field": "changedCount"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "false": {
+                                    "$loc": "Gelijk aan opgeslagen versie"
+                                  }
+                                }
+                              },
+                              "typography": "caption",
+                              "weight": 600
+                            },
+                            "layout": {
+                              "widthMode": "hug",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w265",
+                            "type": "StretchSpacer",
+                            "name": "Spacer",
+                            "properties": {
+                              "mode": "ratio",
+                              "ratio": 1
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug",
+                              "grow": 1
+                            }
+                          },
+                          {
+                            "id": "w262",
+                            "type": "Button",
+                            "name": "Button",
+                            "properties": {
+                              "label": {
+                                "$loc": "Opslaan"
+                              },
+                              "iconName": {
+                                "$static": {
+                                  "type": "builtin",
+                                  "name": "floppy-disk"
+                                }
+                              },
+                              "variant": "outline",
+                              "color": "#B4532A",
+                              "radius": "2px",
+                              "interactable": {
+                                "$recipe": {
+                                  "type": "brew",
+                                  "field": "parametersChanged"
+                                }
+                              },
+                              "actions": {
+                                "onPress": [
+                                  {
+                                    "type": "recipeSave",
+                                    "onSuccess": [
+                                      {
+                                        "type": "showToast",
+                                        "message": {
+                                          "$loc": "Recept opgeslagen"
+                                        },
+                                        "severity": "success",
+                                        "discard": "auto",
+                                        "duration": 3000
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "hug",
+                              "heightMode": "fixed",
+                              "height": "48px"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "w267",
+                        "type": "Container",
+                        "name": "Recipe parameters",
+                        "properties": {
+                          "showWhenEmpty": true,
+                          "background": "transparent"
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug",
+                          "direction": "column",
+                          "gap": "0",
+                          "wrap": false,
+                          "align": "stretch",
+                          "justify": "flex-start",
+                          "radius": "2px",
+                          "paddingTop": "0",
+                          "paddingRight": "0",
+                          "paddingBottom": "0",
+                          "paddingLeft": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "w248",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Inmaisch temperatuur"
+                              },
+                              "tag": "Rec.MashIn",
+                              "unit": "°C",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 1,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/MashIn"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w249",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Eiwitrust temperatuur"
+                              },
+                              "tag": "Rec.Rest1T",
+                              "unit": "°C",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 1,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/Rest1T"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w250",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Eiwitrust tijd"
+                              },
+                              "tag": "Rec.Rest1Min",
+                              "unit": "min",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 0,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/Rest1Min"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w251",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Maltoserust temperatuur"
+                              },
+                              "tag": "Rec.Rest2T",
+                              "unit": "°C",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 1,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/Rest2T"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w252",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Maltoserust tijd"
+                              },
+                              "tag": "Rec.Rest2Min",
+                              "unit": "min",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 0,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/Rest2Min"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w253",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Versuikeringsrust temperatuur"
+                              },
+                              "tag": "Rec.Rest3T",
+                              "unit": "°C",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 1,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/Rest3T"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w254",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Versuikeringsrust tijd"
+                              },
+                              "tag": "Rec.Rest3Min",
+                              "unit": "min",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 0,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/Rest3Min"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w255",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Afmaisch temperatuur"
+                              },
+                              "tag": "Rec.MashOut",
+                              "unit": "°C",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 1,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/MashOut"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w256",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Kooktijd"
+                              },
+                              "tag": "Rec.BoilMin",
+                              "unit": "min",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 0,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/BoilMin"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w257",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Bitterhop"
+                              },
+                              "tag": "Rec.HopBitter",
+                              "unit": "g/hl",
+                              "min": 0.0,
+                              "max": 1000.0,
+                              "decimals": 0,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/HopBitter"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w258",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Aromahop"
+                              },
+                              "tag": "Rec.HopAroma",
+                              "unit": "g/hl",
+                              "min": 0.0,
+                              "max": 1000.0,
+                              "decimals": 0,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/HopAroma"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w259",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Gisttemperatuur"
+                              },
+                              "tag": "Rec.FermT",
+                              "unit": "°C",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 1,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/FermT"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w260",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Stamwort"
+                              },
+                              "tag": "Rec.OG",
+                              "unit": "°P",
+                              "min": 0.0,
+                              "max": 30.0,
+                              "decimals": 1,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/OG"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          },
+                          {
+                            "id": "w261",
+                            "type": "$component:param-row",
+                            "name": "param-row",
+                            "properties": {
+                              "label": {
+                                "$loc": "Volume"
+                              },
+                              "tag": "Rec.Volume",
+                              "unit": "hl",
+                              "min": 0.0,
+                              "max": 120.0,
+                              "decimals": 0,
+                              "value": {
+                                "$var": {
+                                  "path": "PLC:Rec/Volume"
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "slot": "body"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

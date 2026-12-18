@@ -1,0 +1,330 @@
+{
+  "name": "Vessel tile",
+  "description": "Vessel summary: name, batch, state, temperature and level.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "name": {
+      "type": "string",
+      "label": "Name",
+      "mode": "value"
+    },
+    "batch": {
+      "type": "string",
+      "label": "Batch / beer",
+      "mode": "value"
+    },
+    "phase": {
+      "type": "string",
+      "label": "Phase",
+      "mode": "value"
+    },
+    "state": {
+      "type": "integer",
+      "label": "State",
+      "mode": "value",
+      "defaultValue": 0
+    },
+    "temp": {
+      "type": "string",
+      "label": "Temperature",
+      "mode": "value"
+    },
+    "extra": {
+      "type": "string",
+      "label": "Second value",
+      "mode": "value"
+    },
+    "level": {
+      "type": "float",
+      "label": "Level %",
+      "mode": "value",
+      "defaultValue": 0.0
+    },
+    "color": {
+      "type": "color",
+      "label": "Product colour",
+      "mode": "value",
+      "defaultValue": "#D9A441"
+    },
+    "onPress": {
+      "type": "actions",
+      "label": "On press",
+      "mode": "value"
+    }
+  },
+  "children": [
+    {
+      "id": "w30",
+      "type": "ButtonContainer",
+      "name": "Vessel tile",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "var(--hmi-surface)",
+        "border": "1px solid var(--hmi-border)",
+        "actions": {
+          "onPress": [
+            {
+              "type": "runComponentActions",
+              "property": "onPress"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "hug",
+        "paddingTop": "12px",
+        "paddingRight": "12px",
+        "paddingBottom": "12px",
+        "paddingLeft": "12px",
+        "minWidth": "150px",
+        "direction": "column",
+        "gap": "6px",
+        "wrap": false,
+        "align": "stretch",
+        "justify": "flex-start",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w23",
+          "type": "Container",
+          "name": "Container",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "direction": "row",
+            "gap": "7px",
+            "wrap": false,
+            "align": "center",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w19",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "name"
+                },
+                "typography": "subheading"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w20",
+              "type": "StretchSpacer",
+              "name": "Spacer",
+              "properties": {
+                "mode": "ratio",
+                "ratio": 1
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "grow": 1
+              }
+            },
+            {
+              "id": "w21",
+              "type": "Image",
+              "name": "State square",
+              "properties": {
+                "src": {
+                  "$switch": {
+                    "value": {
+                      "$componentProp": "state"
+                    },
+                    "cases": [
+                      {
+                        "when": 1,
+                        "then": {
+                          "$static": {
+                            "path": "images/sym/state-run.svg"
+                          }
+                        }
+                      },
+                      {
+                        "when": 2,
+                        "then": {
+                          "$static": {
+                            "path": "images/sym/state-hold.svg"
+                          }
+                        }
+                      },
+                      {
+                        "when": 3,
+                        "then": {
+                          "$static": {
+                            "path": "images/sym/state-cip.svg"
+                          }
+                        }
+                      }
+                    ],
+                    "default": {
+                      "$static": {
+                        "path": "images/sym/state-idle.svg"
+                      }
+                    }
+                  }
+                },
+                "fit": "contain",
+                "alt": ""
+              },
+              "layout": {
+                "widthMode": "fixed",
+                "width": "10px",
+                "heightMode": "fixed",
+                "height": "10px"
+              }
+            },
+            {
+              "id": "w22",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "phase"
+                },
+                "typography": "caption",
+                "weight": 600
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w24",
+          "type": "Label",
+          "name": "Label",
+          "properties": {
+            "text": {
+              "$componentProp": "batch"
+            },
+            "typography": "caption",
+            "color": "#B4532A",
+            "weight": 600,
+            "wrap": "truncate"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug"
+          }
+        },
+        {
+          "id": "w28",
+          "type": "Container",
+          "name": "Container",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "direction": "row",
+            "gap": "0",
+            "wrap": false,
+            "align": "baseline",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w25",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "temp"
+                },
+                "typography": "value"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w26",
+              "type": "StretchSpacer",
+              "name": "Spacer",
+              "properties": {
+                "mode": "ratio",
+                "ratio": 1
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "grow": 1
+              }
+            },
+            {
+              "id": "w27",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "extra"
+                },
+                "typography": "code",
+                "color": "var(--hmi-text-muted)"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w29",
+          "type": "ProgressBar",
+          "name": "ProgressBar",
+          "properties": {
+            "variable": {
+              "$componentProp": "level"
+            },
+            "min": 0,
+            "max": 100,
+            "showValue": false,
+            "showPercent": false,
+            "barHeight": 6,
+            "dense": true,
+            "color": {
+              "$componentProp": "color"
+            }
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "autoLoginName": "jdeboer"
+  },
+  "groups": [
+    {
+      "id": "guest",
+      "label": "Gast"
+    },
+    {
+      "id": "operator",
+      "label": "Operator"
+    },
+    {
+      "id": "admin",
+      "label": "Beheerder"
+    }
+  ],
+  "users": [
+    {
+      "id": "guest",
+      "username": "guest",
+      "password": "",
+      "groups": [
+        "guest"
+      ]
+    },
+    {
+      "id": "jdeboer",
+      "username": "jdeboer",
+      "password": "",
+      "groups": [
+        "operator"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2635 @@
+{
+  "type": "opcua-client",
+  "name": "PLC",
+  "settings": {
+    "server_url": "opc.tcp://127.0.0.1:4855/nexthmi/test/",
+    "username": "",
+    "password": "",
+    "security_policy": "NoSecurity",
+    "security_mode": "SignAndEncrypt",
+    "client_certificate": "",
+    "client_private_key": "",
+    "client_private_key_password": "",
+    "server_certificate": "",
+    "reconnect_interval_s": 3,
+    "request_timeout_s": 30,
+    "deadband_abs": 0.001,
+    "bg_publish_interval_ms": 2000,
+    "disable_background_sync": false,
+    "browse_root_node": ""
+  },
+  "variables": [
+    {
+      "kind": "folder",
+      "name": "HW",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "Name",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=2"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Temp",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=3"
+        },
+        {
+          "kind": "variable",
+          "display_name": "SP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=4"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Level",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=5"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Step",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=6"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Batch",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=7"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Beer",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=8"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Remain",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=9"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Progress",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=10"
+        },
+        {
+          "kind": "variable",
+          "display_name": "State",
+          "data_type": "Int32",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=11"
+        }
+      ],
+      "node_id": "ns=2;i=1"
+    },
+    {
+      "kind": "folder",
+      "name": "MT",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "Name",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=13"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Temp",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=14"
+        },
+        {
+          "kind": "variable",
+          "display_name": "SP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=15"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Level",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=16"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Step",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=17"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Batch",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=18"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Beer",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=19"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Remain",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=20"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Progress",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=21"
+        },
+        {
+          "kind": "variable",
+          "display_name": "State",
+          "data_type": "Int32",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=22"
+        }
+      ],
+      "node_id": "ns=2;i=12"
+    },
+    {
+      "kind": "folder",
+      "name": "LT",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "Name",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=24"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Temp",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=25"
+        },
+        {
+          "kind": "variable",
+          "display_name": "SP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=26"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Level",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=27"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Step",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=28"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Batch",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=29"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Beer",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=30"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Remain",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=31"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Progress",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=32"
+        },
+        {
+          "kind": "variable",
+          "display_name": "State",
+          "data_type": "Int32",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=33"
+        }
+      ],
+      "node_id": "ns=2;i=23"
+    },
+    {
+      "kind": "folder",
+      "name": "KK",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "Name",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=35"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Temp",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=36"
+        },
+        {
+          "kind": "variable",
+          "display_name": "SP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=37"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Level",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=38"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Step",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=39"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Batch",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=40"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Beer",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=41"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Remain",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=42"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Progress",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=43"
+        },
+        {
+          "kind": "variable",
+          "display_name": "State",
+          "data_type": "Int32",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=44"
+        }
+      ],
+      "node_id": "ns=2;i=34"
+    },
+    {
+      "kind": "folder",
+      "name": "WP",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "Name",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=46"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Temp",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=47"
+        },
+        {
+          "kind": "variable",
+          "display_name": "SP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=48"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Level",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=49"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Step",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=50"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Batch",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=51"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Beer",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=52"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Remain",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=53"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Progress",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=54"
+        },
+        {
+          "kind": "variable",
+          "display_name": "State",
+          "data_type": "Int32",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=55"
+        }
+      ],
+      "node_id": "ns=2;i=45"
+    },
+    {
+      "kind": "folder",
+      "name": "WK",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "State",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=57"
+        },
+        {
+          "kind": "variable",
+          "display_name": "OutTemp",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=58"
+        }
+      ],
+      "node_id": "ns=2;i=56"
+    },
+    {
+      "kind": "folder",
+      "name": "CCT",
+      "children": [
+        {
+          "kind": "folder",
+          "name": "[0]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=61"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=62"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=63"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=64"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=65"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=66"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=67"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Gravity",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=68"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=69"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=70"
+            }
+          ],
+          "node_id": "ns=2;i=60"
+        },
+        {
+          "kind": "folder",
+          "name": "[1]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=72"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=73"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=74"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=75"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=76"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=77"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=78"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Gravity",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=79"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=80"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=81"
+            }
+          ],
+          "node_id": "ns=2;i=71"
+        },
+        {
+          "kind": "folder",
+          "name": "[2]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=83"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=84"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=85"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=86"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=87"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=88"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=89"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Gravity",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=90"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=91"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=92"
+            }
+          ],
+          "node_id": "ns=2;i=82"
+        },
+        {
+          "kind": "folder",
+          "name": "[3]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=94"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=95"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=96"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=97"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=98"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=99"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=100"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Gravity",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=101"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=102"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=103"
+            }
+          ],
+          "node_id": "ns=2;i=93"
+        },
+        {
+          "kind": "folder",
+          "name": "[4]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=105"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=106"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=107"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=108"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=109"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=110"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=111"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Gravity",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=112"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=113"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=114"
+            }
+          ],
+          "node_id": "ns=2;i=104"
+        },
+        {
+          "kind": "folder",
+          "name": "[5]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=116"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=117"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=118"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=119"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=120"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=121"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=122"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Gravity",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=123"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=124"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=125"
+            }
+          ],
+          "node_id": "ns=2;i=115"
+        }
+      ],
+      "is_array": true,
+      "node_id": "ns=2;i=59"
+    },
+    {
+      "kind": "folder",
+      "name": "BBT",
+      "children": [
+        {
+          "kind": "folder",
+          "name": "[0]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=128"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=129"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=130"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=131"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=132"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=133"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Pressure",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=134"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=135"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=136"
+            }
+          ],
+          "node_id": "ns=2;i=127"
+        },
+        {
+          "kind": "folder",
+          "name": "[1]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Name",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=138"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=139"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Batch",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=140"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=141"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Temp",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=142"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SP",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=143"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Pressure",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": false,
+              "node_id": "ns=2;i=144"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Level",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=145"
+            },
+            {
+              "kind": "variable",
+              "display_name": "State",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=146"
+            }
+          ],
+          "node_id": "ns=2;i=137"
+        }
+      ],
+      "is_array": true,
+      "node_id": "ns=2;i=126"
+    },
+    {
+      "kind": "folder",
+      "name": "UT",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "Steam",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=148"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Glycol",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=149"
+        },
+        {
+          "kind": "variable",
+          "display_name": "HotWater",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=150"
+        },
+        {
+          "kind": "variable",
+          "display_name": "ColdWaterLevel",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=151"
+        },
+        {
+          "kind": "variable",
+          "display_name": "CO2",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=152"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Air",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=153"
+        },
+        {
+          "kind": "variable",
+          "display_name": "CIPCond",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=154"
+        },
+        {
+          "kind": "variable",
+          "display_name": "MaltSilo2",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": false,
+          "node_id": "ns=2;i=155"
+        },
+        {
+          "kind": "variable",
+          "display_name": "PlcOk",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=156"
+        }
+      ],
+      "node_id": "ns=2;i=147"
+    },
+    {
+      "kind": "folder",
+      "name": "Pump",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "P110",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=158"
+        },
+        {
+          "kind": "variable",
+          "display_name": "P211",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=159"
+        },
+        {
+          "kind": "variable",
+          "display_name": "P221",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=160"
+        },
+        {
+          "kind": "variable",
+          "display_name": "P231",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=161"
+        },
+        {
+          "kind": "variable",
+          "display_name": "P241",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=162"
+        },
+        {
+          "kind": "variable",
+          "display_name": "P311",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=163"
+        },
+        {
+          "kind": "variable",
+          "display_name": "P411",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=164"
+        }
+      ],
+      "node_id": "ns=2;i=157"
+    },
+    {
+      "kind": "folder",
+      "name": "Valve",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "XV101",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=166"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV201",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=167"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV202",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=168"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV231",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=169"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV232",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=170"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV241",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=171"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV301",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=172"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV302",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=173"
+        },
+        {
+          "kind": "variable",
+          "display_name": "XV401",
+          "data_type": "Boolean",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=174"
+        }
+      ],
+      "node_id": "ns=2;i=165"
+    },
+    {
+      "kind": "folder",
+      "name": "Par",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "HW_SP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=176"
+        },
+        {
+          "kind": "variable",
+          "display_name": "MashRate",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=177"
+        },
+        {
+          "kind": "variable",
+          "display_name": "LauterDP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=178"
+        },
+        {
+          "kind": "variable",
+          "display_name": "BoilPower",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=179"
+        },
+        {
+          "kind": "variable",
+          "display_name": "WortOut",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=180"
+        },
+        {
+          "kind": "variable",
+          "display_name": "CCTBand",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=181"
+        },
+        {
+          "kind": "variable",
+          "display_name": "GlycolSP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=182"
+        },
+        {
+          "kind": "variable",
+          "display_name": "TopPress",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=183"
+        },
+        {
+          "kind": "variable",
+          "display_name": "CO2Max",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=184"
+        },
+        {
+          "kind": "variable",
+          "display_name": "SteamSP",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=185"
+        },
+        {
+          "kind": "variable",
+          "display_name": "CIPTemp",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=186"
+        },
+        {
+          "kind": "variable",
+          "display_name": "CIPCond",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=187"
+        }
+      ],
+      "node_id": "ns=2;i=175"
+    },
+    {
+      "kind": "folder",
+      "name": "Rec",
+      "children": [
+        {
+          "kind": "variable",
+          "display_name": "MashIn",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=189"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Rest1T",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=190"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Rest1Min",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=191"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Rest2T",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=192"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Rest2Min",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=193"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Rest3T",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=194"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Rest3Min",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=195"
+        },
+        {
+          "kind": "variable",
+          "display_name": "MashOut",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=196"
+        },
+        {
+          "kind": "variable",
+          "display_name": "BoilMin",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=197"
+        },
+        {
+          "kind": "variable",
+          "display_name": "HopBitter",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=198"
+        },
+        {
+          "kind": "variable",
+          "display_name": "HopAroma",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=199"
+        },
+        {
+          "kind": "variable",
+          "display_name": "FermT",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=200"
+        },
+        {
+          "kind": "variable",
+          "display_name": "OG",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=201"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Volume",
+          "data_type": "Double",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=202"
+        },
+        {
+          "kind": "variable",
+          "display_name": "Name",
+          "data_type": "String",
+          "enabled": true,
+          "writable": true,
+          "node_id": "ns=2;i=203"
+        }
+      ],
+      "node_id": "ns=2;i=188"
+    },
+    {
+      "kind": "folder",
+      "name": "Batch",
+      "children": [
+        {
+          "kind": "folder",
+          "name": "[0]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=206"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=207"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=208"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=209"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=210"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=211"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=212"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=213"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=214"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=215"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=216"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=217"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=218"
+            }
+          ],
+          "node_id": "ns=2;i=205"
+        },
+        {
+          "kind": "folder",
+          "name": "[1]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=220"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=221"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=222"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=223"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=224"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=225"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=226"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=227"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=228"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=229"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=230"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=231"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=232"
+            }
+          ],
+          "node_id": "ns=2;i=219"
+        },
+        {
+          "kind": "folder",
+          "name": "[2]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=234"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=235"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=236"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=237"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=238"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=239"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=240"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=241"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=242"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=243"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=244"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=245"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=246"
+            }
+          ],
+          "node_id": "ns=2;i=233"
+        },
+        {
+          "kind": "folder",
+          "name": "[3]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=248"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=249"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=250"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=251"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=252"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=253"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=254"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=255"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=256"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=257"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=258"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=259"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=260"
+            }
+          ],
+          "node_id": "ns=2;i=247"
+        },
+        {
+          "kind": "folder",
+          "name": "[4]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=262"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=263"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=264"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=265"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=266"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=267"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=268"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=269"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=270"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=271"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=272"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=273"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=274"
+            }
+          ],
+          "node_id": "ns=2;i=261"
+        },
+        {
+          "kind": "folder",
+          "name": "[5]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=276"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=277"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=278"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=279"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=280"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=281"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=282"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=283"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=284"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=285"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=286"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=287"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=288"
+            }
+          ],
+          "node_id": "ns=2;i=275"
+        },
+        {
+          "kind": "folder",
+          "name": "[6]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=290"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=291"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=292"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=293"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=294"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=295"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=296"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=297"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=298"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=299"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=300"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=301"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=302"
+            }
+          ],
+          "node_id": "ns=2;i=289"
+        },
+        {
+          "kind": "folder",
+          "name": "[7]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=304"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=305"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=306"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=307"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=308"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=309"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=310"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=311"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=312"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=313"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=314"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=315"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=316"
+            }
+          ],
+          "node_id": "ns=2;i=303"
+        },
+        {
+          "kind": "folder",
+          "name": "[8]",
+          "children": [
+            {
+              "kind": "variable",
+              "display_name": "Nr",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=318"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Beer",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=319"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Recipe",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=320"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Vessel",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=321"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Phase",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=322"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Status",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=323"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Day",
+              "data_type": "Int32",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=324"
+            },
+            {
+              "kind": "variable",
+              "display_name": "OG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=325"
+            },
+            {
+              "kind": "variable",
+              "display_name": "SG",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=326"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Atten",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=327"
+            },
+            {
+              "kind": "variable",
+              "display_name": "ABV",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=328"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Volume",
+              "data_type": "Double",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=329"
+            },
+            {
+              "kind": "variable",
+              "display_name": "Started",
+              "data_type": "String",
+              "enabled": true,
+              "writable": true,
+              "node_id": "ns=2;i=330"
+            }
+          ],
+          "node_id": "ns=2;i=317"
+        }
+      ],
+      "is_array": true,
+      "node_id": "ns=2;i=204"
+    }
+  ]
+}

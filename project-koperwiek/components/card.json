@@ -1,0 +1,142 @@
+{
+  "name": "Card",
+  "description": "Panel with a title row, an optional action and a body.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "title": {
+      "type": "string",
+      "label": "Title",
+      "mode": "value"
+    },
+    "showTitle": {
+      "type": "boolean",
+      "label": "Show title row",
+      "mode": "value",
+      "defaultValue": true
+    },
+    "action": {
+      "type": "widgets",
+      "label": "Action"
+    },
+    "body": {
+      "type": "widgets",
+      "label": "Body"
+    }
+  },
+  "children": [
+    {
+      "id": "w6",
+      "type": "Container",
+      "name": "Card",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "var(--hmi-surface)",
+        "border": "1px solid var(--hmi-border)"
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "fill",
+        "grow": 1,
+        "minWidth": "0",
+        "direction": "column",
+        "gap": "0",
+        "wrap": false,
+        "align": "stretch",
+        "justify": "flex-start",
+        "radius": "2px",
+        "paddingTop": "0",
+        "paddingRight": "0",
+        "paddingBottom": "0",
+        "paddingLeft": "0"
+      },
+      "children": [
+        {
+          "id": "w4",
+          "type": "Container",
+          "name": "Title row",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent",
+            "visible": {
+              "$componentProp": "showTitle"
+            }
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "paddingTop": "14px",
+            "paddingRight": "16px",
+            "paddingBottom": "0",
+            "paddingLeft": "16px",
+            "direction": "row",
+            "gap": "12px",
+            "wrap": false,
+            "align": "center",
+            "justify": "flex-start",
+            "radius": "2px"
+          },
+          "children": [
+            {
+              "id": "w1",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "title"
+                },
+                "typography": "subheading"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w2",
+              "type": "StretchSpacer",
+              "name": "Spacer",
+              "properties": {
+                "mode": "ratio",
+                "ratio": 1
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "grow": 1
+              }
+            },
+            {
+              "id": "w3",
+              "type": "ComponentSlot",
+              "name": "ComponentSlot",
+              "properties": {
+                "slot": "action"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w5",
+          "type": "ComponentSlot",
+          "name": "Body",
+          "properties": {
+            "slot": "body"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "fill",
+            "grow": 1
+          }
+        }
+      ]
+    }
+  ]
+}

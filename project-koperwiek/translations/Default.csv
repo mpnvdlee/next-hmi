@@ -1,0 +1,165 @@
+nl-NL;en-GB
+1 u;1 h
+2 actief;2 active
+24 u;24 h
+7 d;7 d
+8 u;8 h
+Actief;Active
+Actief in brouwhuis;Active in brewhouse
+Actueel ({1});Current ({1})
+Afgerond;Completed
+Afgevuld;Packaged
+Afmaisch temperatuur;Mash-out temperature
+Afmaischen;Mash-out
+Afvulklaar;Ready to package
+Afvullen;Packaging
+Alarmen;Alarms
+Alcohol;Alcohol
+Alle;All
+Alles bevestigen;Acknowledge all
+Annuleren;Cancel
+Aromahop;Aroma hops
+BBT 1;BBT 1
+BBT 2;BBT 2
+BROUWHUIS;BREWHOUSE
+Batches;Batches
+Batchoverzicht;Batch overview
+Bedrijf;Operation
+Bijvullen gestart.;Refill started.
+Bitterhop;Bittering hops
+Brouwen;Brewing
+Brouwhuis;Brewhouse
+Brouwhuis — temperaturen;Brewhouse — temperatures
+Brouwsel;Brew
+CCT 1;CCT 1
+CCT 2;CCT 2
+CCT 3;CCT 3
+CCT 3 temperatuur hoog ({Round1(1)} °C);CCT 3 temperature high ({Round1(1)} °C)
+CCT 4;CCT 4
+CCT 5;CCT 5
+CCT 6;CCT 6
+CIP – loog;CIP – caustic
+CIP-loog geleidbaarheid laag ({Round(1)} mS/cm);CIP caustic conductivity low ({Round(1)} mS/cm)
+CIP-loog min. geleidbaarheid;CIP caustic min. conductivity
+CIP-loog temperatuur;CIP caustic temperature
+CO₂ gistkelder;Cellar CO₂
+CO₂-concentratie gistkelder hoog ({Round1(1)} vol%);Cellar CO₂ concentration high ({Round1(1)} vol%)
+CO₂-grens gistkelder;Cellar CO₂ limit
+Dag;Day
+Dry hop;Dry hop
+Eiwitrust;Protein rest
+Eiwitrust temperatuur;Protein rest temperature
+Eiwitrust tijd;Protein rest time
+Extract nu;Gravity now
+Filterkuip;Lauter tun
+GISTKELDER;CELLAR
+Geen actieve alarmen;No active alarms
+Gelijk aan opgeslagen versie;Matches saved version
+Gereed;Ready
+Gisten;Fermenting
+Gisting;Fermenting
+Gistkelder;Fermentation cellar
+Gistkelder — tanktemperaturen;Cellar — tank temperatures
+Gistkelder — temperatuur;Cellar — temperature
+Gisttemperatuur;Fermentation temp.
+Glycol;Glycol
+Glycol aanvoer;Glycol supply
+Glycol aanvoertemperatuur;Glycol supply temperature
+Glycolklep CCT 3 en koelmantel controleren.;Check CCT 3 glycol valve and jacket.
+HELDER BIER;BRIGHT BEER
+Heetwater;Hot water tank
+Heetwater setpoint;Hot water setpoint
+Helder bier;Bright beer
+Historie;History
+In brouwhuis;In brewhouse
+Inmaisch temperatuur;Mash-in temperature
+Inmaischen;Mash-in
+Journaal;Journal
+Kelder;Cellar
+Kookketel;Kettle
+Kooktijd;Boil time
+Kookvermogen;Boil power
+Koudwatertank;Cold water tank
+Koudwatertank niveau laag ({Round(1)} %);Cold water tank level low ({Round(1)} %)
+Laden;Load
+Laden in brouwhuis;Load to brewhouse
+Lageren;Lagering
+Leeg, schoon;Empty, clean
+Loog bijdoseren.;Top up caustic.
+Maischketel;Mash tun
+Maischschema;Mash schedule
+Maltoserust;Maltose rest
+Maltoserust temperatuur;Maltose rest temperature
+Maltoserust tijd;Maltose rest time
+Max. drukverschil filterkuip;Max. lauter tun pressure drop
+Mout bestellen.;Order malt.
+Moutsilo 2 bijna leeg ({Round(1)} %);Malt silo 2 nearly empty ({Round(1)} %)
+NL;EN
+Niveau;Level
+Opslaan;Save
+Opwarmsnelheid maischketel;Mash tun heating rate
+Overzicht;Overview
+PLC-01 storing;PLC-01 fault
+PLC-01 verbonden;PLC-01 connected
+Parameters;Parameters
+Pauze;Hold
+Perslucht;Compressed air
+Project Koperwiek v2.4.1;Project Koperwiek v2.4.1
+Recept;Recipe
+Recept geladen;Recipe loaded
+Recept laden?;Load recipe?
+Recept opgeslagen;Recipe saved
+Recepten;Recipes
+Regelband tanktemperatuur;Tank temperature band
+Rijpen;Conditioning
+Stamwort;Original gravity
+Stand-by;Stand-by
+Stap;Step
+Start;Start
+Stoom;Steam
+Stoomdruk setpoint;Steam pressure setpoint
+Stop;Stop
+Tankdruk tijdens rijpen;Tank pressure while maturing
+Tanks bezet;Tanks in use
+Temperatuur;Temperature
+Temperatuur setpoint;Temperature setpoint
+Uitslaan;Knock-out
+Utilities;Utilities
+Utilities & CIP;Utilities & CIP
+Vat;Vessel
+Ventilatie controleren en gistkelder niet betreden zonder meter.;Check ventilation and do not enter the cellar without a meter.
+Vergisting;Attenuation
+Versuikeren;Saccharify
+Versuikering;Saccharification
+Versuikeringsrust temperatuur;Saccharification rest temperature
+Versuikeringsrust tijd;Saccharification rest time
+Volgende: koelen naar CCT 6;Next: cool to CCT 6
+Volgende: versuikeringsrust 72 °C;Next: saccharification rest 72 °C
+Volgende: whirlpool rust 20 min;Next: whirlpool rest 20 min
+Volgorde brouwhuis;Brewhouse sequence
+Volume;Volume
+Vrijgegeven;Released
+Vroege dienst 06:00–14:00;Early shift 06:00–14:00
+Vullen;Filling
+Whirlpool;Whirlpool
+Wijzigingen gaan direct naar de PLC en worden gelogd met gebruiker en tijd.;Changes go straight to the PLC and are logged with user and time.
+Wortkoeler;Wort cooler
+Wortkoeler uitlaattemperatuur;Wort cooler outlet temperature
+apr;Apr
+aug;Aug
+dag;day
+dec;Dec
+feb;Feb
+gestart;started
+jan;Jan
+jul;Jul
+jun;Jun
+mei;May
+mrt;Mar
+nov;Nov
+okt;Oct
+sep;Sep
+uit;out
+{1} actieve alarmen, alle bevestigd;{1} active alarms, all acknowledged
+{1} onbevestigde alarmen — tik om te bekijken;{1} unacknowledged alarms — tap to view
+{1} wijzigingen t.o.v. opgeslagen;{1} changes from saved

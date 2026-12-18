@@ -1,0 +1,79 @@
+{
+  "variables": {
+    "PLC:HW/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:MT/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:LT/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:KK/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:WP/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:CCT/[0]/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:CCT/[1]/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:CCT/[2]/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:CCT/[3]/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:CCT/[4]/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:CCT/[5]/Temp": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:UT/Steam": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:UT/Glycol": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:UT/CO2": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    },
+    "PLC:UT/ColdWaterLevel": {
+      "enabled": true,
+      "minInterval": 2.0,
+      "retention": 604800.0
+    }
+  }
+}

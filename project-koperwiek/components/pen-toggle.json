@@ -1,0 +1,186 @@
+{
+  "name": "Pen toggle",
+  "description": "Trend pen button: colour swatch, name and current value.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "name": {
+      "type": "string",
+      "label": "Name",
+      "mode": "value"
+    },
+    "value": {
+      "type": "string",
+      "label": "Value",
+      "mode": "value"
+    },
+    "color": {
+      "type": "color",
+      "label": "Colour",
+      "mode": "value",
+      "defaultValue": "#B4532A"
+    },
+    "on": {
+      "type": "boolean",
+      "label": "Shown",
+      "mode": "value",
+      "defaultValue": true
+    },
+    "onPress": {
+      "type": "actions",
+      "label": "On press",
+      "mode": "value"
+    }
+  },
+  "children": [
+    {
+      "id": "w80",
+      "type": "ButtonContainer",
+      "name": "Pen toggle",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": {
+          "$if": {
+            "condition": {
+              "$componentProp": "on"
+            },
+            "true": "#FFFFFF",
+            "false": "var(--hmi-surface-raised)"
+          }
+        },
+        "border": {
+          "$if": {
+            "condition": {
+              "$componentProp": "on"
+            },
+            "true": "1px solid #9A8F89",
+            "false": "1px solid var(--hmi-border)"
+          }
+        },
+        "actions": {
+          "onPress": [
+            {
+              "type": "runComponentActions",
+              "property": "onPress"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "widthMode": "hug",
+        "heightMode": "fixed",
+        "height": "44px",
+        "paddingTop": "0",
+        "paddingRight": "14px",
+        "paddingBottom": "0",
+        "paddingLeft": "14px",
+        "direction": "row",
+        "gap": "10px",
+        "wrap": false,
+        "align": "center",
+        "justify": "flex-start",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w77",
+          "type": "Container",
+          "name": "Swatch",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": {
+              "$if": {
+                "condition": {
+                  "$componentProp": "on"
+                },
+                "true": {
+                  "$componentProp": "color"
+                },
+                "false": "#D5CCC7"
+              }
+            }
+          },
+          "layout": {
+            "widthMode": "fixed",
+            "width": "14px",
+            "heightMode": "fixed",
+            "height": "4px",
+            "direction": "row",
+            "gap": "0",
+            "wrap": false,
+            "align": "stretch",
+            "justify": "flex-start",
+            "radius": "0",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": []
+        },
+        {
+          "id": "w78",
+          "type": "Label",
+          "name": "Label",
+          "properties": {
+            "text": {
+              "$componentProp": "name"
+            },
+            "typography": "body",
+            "color": {
+              "$if": {
+                "condition": {
+                  "$componentProp": "on"
+                },
+                "true": "var(--hmi-text)",
+                "false": "var(--hmi-text-muted)"
+              }
+            },
+            "weight": 500
+          },
+          "layout": {
+            "widthMode": "hug",
+            "heightMode": "hug"
+          }
+        },
+        {
+          "id": "w79",
+          "type": "Label",
+          "name": "Label",
+          "properties": {
+            "text": {
+              "$componentProp": "value"
+            },
+            "typography": "code",
+            "color": {
+              "$if": {
+                "condition": {
+                  "$componentProp": "on"
+                },
+                "true": "var(--hmi-text)",
+                "false": "var(--hmi-text-muted)"
+              }
+            },
+            "weight": 600,
+            "visible": {
+              "$compare": {
+                "left": {
+                  "$componentProp": "value"
+                },
+                "operator": "!==",
+                "right": ""
+              }
+            }
+          },
+          "layout": {
+            "widthMode": "hug",
+            "heightMode": "hug"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4735 @@
+{
+  "version": 2,
+  "mcpEnabled": false,
+  "project": {
+    "id": "koperwiek",
+    "name": "koperwiek",
+    "createdAt": "2026-12-18T21:46:32Z",
+    "formatVersion": 12,
+    "minAppVersion": "1.2.0",
+    "lastMigration": null,
+    "defaultTheme": "koper"
+  },
+  "pages": [
+    {
+      "id": "overzicht",
+      "type": "page"
+    },
+    {
+      "id": "recepten",
+      "type": "page"
+    },
+    {
+      "id": "parameters",
+      "type": "page"
+    },
+    {
+      "id": "batches",
+      "type": "page"
+    },
+    {
+      "id": "alarmen",
+      "type": "page"
+    },
+    {
+      "id": "historie",
+      "type": "page"
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "faceplate",
+      "type": "page"
+    }
+  ],
+  "header": [
+    {
+      "id": "w115",
+      "type": "Container",
+      "name": "Top bar",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "#211B19"
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "fill",
+        "paddingTop": {
+          "$if": {
+            "condition": {
+              "$compare": {
+                "left": {
+                  "$viewport": {
+                    "field": "size"
+                  }
+                },
+                "operator": "===",
+                "right": "phone"
+              }
+            },
+            "true": "4px",
+            "false": "0"
+          }
+        },
+        "paddingRight": {
+          "$if": {
+            "condition": {
+              "$compare": {
+                "left": {
+                  "$viewport": {
+                    "field": "size"
+                  }
+                },
+                "operator": "===",
+                "right": "phone"
+              }
+            },
+            "true": "10px",
+            "false": "16px"
+          }
+        },
+        "paddingBottom": {
+          "$if": {
+            "condition": {
+              "$compare": {
+                "left": {
+                  "$viewport": {
+                    "field": "size"
+                  }
+                },
+                "operator": "===",
+                "right": "phone"
+              }
+            },
+            "true": "8px",
+            "false": "0"
+          }
+        },
+        "paddingLeft": {
+          "$if": {
+            "condition": {
+              "$compare": {
+                "left": {
+                  "$viewport": {
+                    "field": "size"
+                  }
+                },
+                "operator": "===",
+                "right": "phone"
+              }
+            },
+            "true": "10px",
+            "false": "16px"
+          }
+        },
+        "direction": "column",
+        "gap": "6px",
+        "wrap": false,
+        "align": "stretch",
+        "justify": "center",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w106",
+          "type": "Container",
+          "name": "Top row",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "fixed",
+            "height": {
+              "$if": {
+                "condition": {
+                  "$compare": {
+                    "left": {
+                      "$viewport": {
+                        "field": "size"
+                      }
+                    },
+                    "operator": "===",
+                    "right": "phone"
+                  }
+                },
+                "true": "56px",
+                "false": "fill"
+              }
+            },
+            "direction": "row",
+            "gap": {
+              "$if": {
+                "condition": {
+                  "$compare": {
+                    "left": {
+                      "$viewport": {
+                        "field": "size"
+                      }
+                    },
+                    "operator": "===",
+                    "right": "phone"
+                  }
+                },
+                "true": "8px",
+                "false": "14px"
+              }
+            },
+            "wrap": false,
+            "align": "center",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w93",
+              "type": "Image",
+              "name": "Logo",
+              "properties": {
+                "src": {
+                  "$static": {
+                    "path": "images/koperwiek-logo.svg"
+                  }
+                },
+                "alt": "Koperwiek Brouwerij",
+                "fit": "contain"
+              },
+              "layout": {
+                "widthMode": "fixed",
+                "width": {
+                  "$if": {
+                    "condition": {
+                      "$compare": {
+                        "left": {
+                          "$viewport": {
+                            "field": "size"
+                          }
+                        },
+                        "operator": "===",
+                        "right": "phone"
+                      }
+                    },
+                    "true": "150px",
+                    "false": "176px"
+                  }
+                },
+                "heightMode": "fixed",
+                "height": "42px"
+              }
+            },
+            {
+              "id": "w101",
+              "type": "ButtonContainer",
+              "name": "Alarm banner",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": "#2E2522",
+                "border": "1px solid #3D322E",
+                "visible": {
+                  "$compare": {
+                    "left": {
+                      "$viewport": {
+                        "field": "size"
+                      }
+                    },
+                    "operator": "!==",
+                    "right": "phone"
+                  }
+                },
+                "actions": {
+                  "onPress": [
+                    {
+                      "type": "navigateToPage",
+                      "pageId": "alarmen"
+                    }
+                  ]
+                }
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "fixed",
+                "height": "46px",
+                "paddingTop": "0",
+                "paddingRight": "14px",
+                "paddingBottom": "0",
+                "paddingLeft": "0",
+                "minWidth": "0",
+                "direction": "row",
+                "gap": "12px",
+                "wrap": false,
+                "align": "center",
+                "justify": "flex-start",
+                "radius": "2px"
+              },
+              "children": [
+                {
+                  "id": "w99",
+                  "type": "Container",
+                  "name": "Worst priority",
+                  "properties": {
+                    "showWhenEmpty": true,
+                    "background": {
+                      "$if": {
+                        "condition": {
+                          "$compare": {
+                            "left": {
+                              "$alarmCount": {
+                                "filter": "error"
+                              }
+                            },
+                            "operator": ">",
+                            "right": 0
+                          }
+                        },
+                        "true": "#D0312D",
+                        "false": {
+                          "$if": {
+                            "condition": {
+                              "$compare": {
+                                "left": {
+                                  "$alarmCount": {
+                                    "filter": "warning"
+                                  }
+                                },
+                                "operator": ">",
+                                "right": 0
+                              }
+                            },
+                            "true": "#E8710A",
+                            "false": {
+                              "$if": {
+                                "condition": {
+                                  "$compare": {
+                                    "left": {
+                                      "$alarmCount": {
+                                        "filter": "info"
+                                      }
+                                    },
+                                    "operator": ">",
+                                    "right": 0
+                                  }
+                                },
+                                "true": "#2F6FB3",
+                                "false": "#3D322E"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "layout": {
+                    "widthMode": "fixed",
+                    "width": "52px",
+                    "heightMode": "fill",
+                    "direction": "stack",
+                    "gap": "0",
+                    "wrap": false,
+                    "align": "center",
+                    "justify": "center",
+                    "radius": "2px",
+                    "paddingTop": "0",
+                    "paddingRight": "0",
+                    "paddingBottom": "0",
+                    "paddingLeft": "0"
+                  },
+                  "children": [
+                    {
+                      "id": "w98",
+                      "type": "Image",
+                      "name": "Image",
+                      "properties": {
+                        "src": {
+                          "$if": {
+                            "condition": {
+                              "$compare": {
+                                "left": {
+                                  "$alarmCount": {
+                                    "filter": "error"
+                                  }
+                                },
+                                "operator": ">",
+                                "right": 0
+                              }
+                            },
+                            "true": {
+                              "$static": {
+                                "path": "images/sym/prio1w.svg"
+                              }
+                            },
+                            "false": {
+                              "$if": {
+                                "condition": {
+                                  "$compare": {
+                                    "left": {
+                                      "$alarmCount": {
+                                        "filter": "warning"
+                                      }
+                                    },
+                                    "operator": ">",
+                                    "right": 0
+                                  }
+                                },
+                                "true": {
+                                  "$static": {
+                                    "path": "images/sym/prio2w.svg"
+                                  }
+                                },
+                                "false": {
+                                  "$static": {
+                                    "path": "images/sym/infow.svg"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "fit": "contain",
+                        "alt": ""
+                      },
+                      "layout": {
+                        "widthMode": "fixed",
+                        "width": "24px",
+                        "heightMode": "fixed",
+                        "height": "24px"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "w100",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$if": {
+                        "condition": {
+                          "$compare": {
+                            "left": {
+                              "$alarmCount": {
+                                "filter": "unacked"
+                              }
+                            },
+                            "operator": ">",
+                            "right": 0
+                          }
+                        },
+                        "true": {
+                          "$loc": {
+                            "key": "{1} onbevestigde alarmen — tik om te bekijken",
+                            "wildcards": {
+                              "1": {
+                                "$alarmCount": {
+                                  "filter": "unacked"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "false": {
+                          "$if": {
+                            "condition": {
+                              "$compare": {
+                                "left": {
+                                  "$alarmCount": {
+                                    "filter": "all"
+                                  }
+                                },
+                                "operator": ">",
+                                "right": 0
+                              }
+                            },
+                            "true": {
+                              "$loc": {
+                                "key": "{1} actieve alarmen, alle bevestigd",
+                                "wildcards": {
+                                  "1": {
+                                    "$alarmCount": {
+                                      "filter": "all"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "false": {
+                              "$loc": "Geen actieve alarmen"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "typography": "body",
+                    "color": "#F3ECE7",
+                    "weight": 600,
+                    "wrap": "truncate"
+                  },
+                  "layout": {
+                    "widthMode": "fill",
+                    "heightMode": "hug",
+                    "minWidth": "0"
+                  }
+                },
+                {
+                  "id": "w97",
+                  "type": "Container",
+                  "name": "Counts",
+                  "properties": {
+                    "showWhenEmpty": true,
+                    "background": "transparent"
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug",
+                    "paddingTop": "0",
+                    "paddingRight": "0",
+                    "paddingBottom": "0",
+                    "paddingLeft": "14px",
+                    "direction": "row",
+                    "gap": "14px",
+                    "wrap": false,
+                    "align": "center",
+                    "justify": "flex-start",
+                    "radius": "2px"
+                  },
+                  "children": [
+                    {
+                      "id": "w94",
+                      "type": "$component:alarm-count",
+                      "name": "alarm-count",
+                      "properties": {
+                        "icon": {
+                          "$static": {
+                            "path": "images/sym/prio1.svg"
+                          }
+                        },
+                        "count": {
+                          "$alarmCount": {
+                            "filter": "error"
+                          }
+                        },
+                        "onDark": true
+                      },
+                      "layout": {
+                        "widthMode": "hug",
+                        "heightMode": "hug"
+                      }
+                    },
+                    {
+                      "id": "w95",
+                      "type": "$component:alarm-count",
+                      "name": "alarm-count",
+                      "properties": {
+                        "icon": {
+                          "$static": {
+                            "path": "images/sym/prio2.svg"
+                          }
+                        },
+                        "count": {
+                          "$alarmCount": {
+                            "filter": "warning"
+                          }
+                        },
+                        "onDark": true
+                      },
+                      "layout": {
+                        "widthMode": "hug",
+                        "heightMode": "hug"
+                      }
+                    },
+                    {
+                      "id": "w96",
+                      "type": "$component:alarm-count",
+                      "name": "alarm-count",
+                      "properties": {
+                        "icon": {
+                          "$static": {
+                            "path": "images/sym/info.svg"
+                          }
+                        },
+                        "count": {
+                          "$alarmCount": {
+                            "filter": "info"
+                          }
+                        },
+                        "onDark": true
+                      },
+                      "layout": {
+                        "widthMode": "hug",
+                        "heightMode": "hug"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "w102",
+              "type": "StretchSpacer",
+              "name": "Phone spacer",
+              "properties": {
+                "mode": "ratio",
+                "ratio": 1,
+                "visible": {
+                  "$compare": {
+                    "left": {
+                      "$viewport": {
+                        "field": "size"
+                      }
+                    },
+                    "operator": "===",
+                    "right": "phone"
+                  }
+                }
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "grow": 1
+              }
+            },
+            {
+              "id": "w105",
+              "type": "Container",
+              "name": "Clock",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": "transparent",
+                "visible": {
+                  "$compare": {
+                    "left": {
+                      "$viewport": {
+                        "field": "width"
+                      }
+                    },
+                    "operator": ">=",
+                    "right": 1200
+                  }
+                }
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug",
+                "direction": "column",
+                "gap": "1px",
+                "wrap": false,
+                "align": "end",
+                "justify": "flex-start",
+                "radius": "2px",
+                "paddingTop": "0",
+                "paddingRight": "0",
+                "paddingBottom": "0",
+                "paddingLeft": "0"
+              },
+              "children": [
+                {
+                  "id": "w103",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$time": {
+                        "format": "HH:mm:ss"
+                      }
+                    },
+                    "typography": "code",
+                    "color": "#F3ECE7",
+                    "size": "17px",
+                    "weight": 600,
+                    "align": "right"
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug"
+                  }
+                },
+                {
+                  "id": "w104",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$stringExpr": {
+                        "template": "{1} {2} {3}",
+                        "wildcards": {
+                          "1": {
+                            "$time": {
+                              "format": "DD"
+                            }
+                          },
+                          "2": {
+                            "$switch": {
+                              "value": {
+                                "$time": {
+                                  "format": "MM"
+                                }
+                              },
+                              "cases": [
+                                {
+                                  "when": "01",
+                                  "then": {
+                                    "$loc": "jan"
+                                  }
+                                },
+                                {
+                                  "when": "02",
+                                  "then": {
+                                    "$loc": "feb"
+                                  }
+                                },
+                                {
+                                  "when": "03",
+                                  "then": {
+                                    "$loc": "mrt"
+                                  }
+                                },
+                                {
+                                  "when": "04",
+                                  "then": {
+                                    "$loc": "apr"
+                                  }
+                                },
+                                {
+                                  "when": "05",
+                                  "then": {
+                                    "$loc": "mei"
+                                  }
+                                },
+                                {
+                                  "when": "06",
+                                  "then": {
+                                    "$loc": "jun"
+                                  }
+                                },
+                                {
+                                  "when": "07",
+                                  "then": {
+                                    "$loc": "jul"
+                                  }
+                                },
+                                {
+                                  "when": "08",
+                                  "then": {
+                                    "$loc": "aug"
+                                  }
+                                },
+                                {
+                                  "when": "09",
+                                  "then": {
+                                    "$loc": "sep"
+                                  }
+                                },
+                                {
+                                  "when": "10",
+                                  "then": {
+                                    "$loc": "okt"
+                                  }
+                                },
+                                {
+                                  "when": "11",
+                                  "then": {
+                                    "$loc": "nov"
+                                  }
+                                },
+                                {
+                                  "when": "12",
+                                  "then": {
+                                    "$loc": "dec"
+                                  }
+                                }
+                              ],
+                              "default": ""
+                            }
+                          },
+                          "3": {
+                            "$time": {
+                              "format": "YYYY"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "typography": "caption",
+                    "color": "#B9ABA3",
+                    "size": "11.5px",
+                    "align": "right"
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "w86",
+              "type": "Container",
+              "name": "Language",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": "#2E2522",
+                "border": "1px solid #3D322E"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug",
+                "paddingTop": "3px",
+                "paddingRight": "3px",
+                "paddingBottom": "3px",
+                "paddingLeft": "3px",
+                "direction": "row",
+                "gap": "2px",
+                "wrap": false,
+                "align": "stretch",
+                "justify": "flex-start",
+                "radius": "2px"
+              },
+              "children": [
+                {
+                  "id": "w84",
+                  "type": "Button",
+                  "name": "Lang NL",
+                  "properties": {
+                    "label": "NL",
+                    "variant": "outline",
+                    "typography": "body",
+                    "fill": {
+                      "$if": {
+                        "condition": {
+                          "$compare": {
+                            "left": {
+                              "$loc": "NL"
+                            },
+                            "operator": "===",
+                            "right": "NL"
+                          }
+                        },
+                        "true": "#F3ECE7",
+                        "false": "transparent"
+                      }
+                    },
+                    "color": {
+                      "$if": {
+                        "condition": {
+                          "$compare": {
+                            "left": {
+                              "$loc": "NL"
+                            },
+                            "operator": "===",
+                            "right": "NL"
+                          }
+                        },
+                        "true": "#211B19",
+                        "false": "#B9ABA3"
+                      }
+                    },
+                    "radius": "2px",
+                    "borderWidth": 0,
+                    "actions": {
+                      "onPress": [
+                        {
+                          "type": "setLanguage",
+                          "language": "nl-NL"
+                        }
+                      ]
+                    }
+                  },
+                  "layout": {
+                    "widthMode": "fixed",
+                    "width": "48px",
+                    "heightMode": "fixed",
+                    "height": "38px"
+                  }
+                },
+                {
+                  "id": "w85",
+                  "type": "Button",
+                  "name": "Lang EN",
+                  "properties": {
+                    "label": "EN",
+                    "variant": "outline",
+                    "typography": "body",
+                    "fill": {
+                      "$if": {
+                        "condition": {
+                          "$not": {
+                            "value": {
+                              "$compare": {
+                                "left": {
+                                  "$loc": "NL"
+                                },
+                                "operator": "===",
+                                "right": "NL"
+                              }
+                            }
+                          }
+                        },
+                        "true": "#F3ECE7",
+                        "false": "transparent"
+                      }
+                    },
+                    "color": {
+                      "$if": {
+                        "condition": {
+                          "$not": {
+                            "value": {
+                              "$compare": {
+                                "left": {
+                                  "$loc": "NL"
+                                },
+                                "operator": "===",
+                                "right": "NL"
+                              }
+                            }
+                          }
+                        },
+                        "true": "#211B19",
+                        "false": "#B9ABA3"
+                      }
+                    },
+                    "radius": "2px",
+                    "borderWidth": 0,
+                    "actions": {
+                      "onPress": [
+                        {
+                          "type": "setLanguage",
+                          "language": "en-GB"
+                        }
+                      ]
+                    }
+                  },
+                  "layout": {
+                    "widthMode": "fixed",
+                    "width": "48px",
+                    "heightMode": "fixed",
+                    "height": "38px"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "w91",
+              "type": "Container",
+              "name": "User",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": "#2E2522",
+                "border": "1px solid #3D322E"
+              },
+              "layout": {
+                "widthMode": "fixed",
+                "width": {
+                  "$if": {
+                    "condition": {
+                      "$compare": {
+                        "left": {
+                          "$viewport": {
+                            "field": "size"
+                          }
+                        },
+                        "operator": "===",
+                        "right": "phone"
+                      }
+                    },
+                    "true": "46px",
+                    "false": "hug"
+                  }
+                },
+                "heightMode": "fixed",
+                "height": "46px",
+                "paddingTop": "0",
+                "paddingRight": {
+                  "$if": {
+                    "condition": {
+                      "$compare": {
+                        "left": {
+                          "$viewport": {
+                            "field": "size"
+                          }
+                        },
+                        "operator": "===",
+                        "right": "phone"
+                      }
+                    },
+                    "true": "0",
+                    "false": "14px"
+                  }
+                },
+                "paddingBottom": "0",
+                "paddingLeft": {
+                  "$if": {
+                    "condition": {
+                      "$compare": {
+                        "left": {
+                          "$viewport": {
+                            "field": "size"
+                          }
+                        },
+                        "operator": "===",
+                        "right": "phone"
+                      }
+                    },
+                    "true": "0",
+                    "false": "12px"
+                  }
+                },
+                "direction": "row",
+                "gap": "10px",
+                "wrap": false,
+                "align": "center",
+                "justify": "center",
+                "radius": "2px"
+              },
+              "children": [
+                {
+                  "id": "w87",
+                  "type": "Icon",
+                  "name": "Icon",
+                  "properties": {
+                    "iconName": {
+                      "$static": {
+                        "type": "builtin",
+                        "name": "user"
+                      }
+                    },
+                    "size": 20,
+                    "color": "#B9ABA3",
+                    "chrome": false
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug"
+                  }
+                },
+                {
+                  "id": "w90",
+                  "type": "Container",
+                  "name": "Container",
+                  "properties": {
+                    "showWhenEmpty": true,
+                    "background": "transparent",
+                    "visible": {
+                      "$compare": {
+                        "left": {
+                          "$viewport": {
+                            "field": "size"
+                          }
+                        },
+                        "operator": "!==",
+                        "right": "phone"
+                      }
+                    }
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug",
+                    "direction": "column",
+                    "gap": "0",
+                    "wrap": false,
+                    "align": "stretch",
+                    "justify": "flex-start",
+                    "radius": "2px",
+                    "paddingTop": "0",
+                    "paddingRight": "0",
+                    "paddingBottom": "0",
+                    "paddingLeft": "0"
+                  },
+                  "children": [
+                    {
+                      "id": "w88",
+                      "type": "Label",
+                      "name": "Label",
+                      "properties": {
+                        "text": {
+                          "$switch": {
+                            "value": {
+                              "$user": {
+                                "field": "username"
+                              }
+                            },
+                            "cases": [
+                              {
+                                "when": "jdeboer",
+                                "then": "J. de Boer"
+                              }
+                            ],
+                            "default": {
+                              "$user": {
+                                "field": "username"
+                              }
+                            }
+                          }
+                        },
+                        "typography": "body",
+                        "color": "#F3ECE7",
+                        "size": "14px",
+                        "weight": 600,
+                        "wrap": "truncate"
+                      },
+                      "layout": {
+                        "widthMode": "hug",
+                        "heightMode": "hug"
+                      }
+                    },
+                    {
+                      "id": "w89",
+                      "type": "Label",
+                      "name": "Label",
+                      "properties": {
+                        "text": {
+                          "$user": {
+                            "field": "groups"
+                          }
+                        },
+                        "typography": "caption",
+                        "color": "#B9ABA3",
+                        "size": "11.5px"
+                      },
+                      "layout": {
+                        "widthMode": "hug",
+                        "heightMode": "hug"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "w92",
+              "type": "Label",
+              "name": "Alarm value subscriptions",
+              "properties": {
+                "text": {
+                  "$stringExpr": {
+                    "template": "{1}{2}{3}{4}{5}",
+                    "wildcards": {
+                      "1": {
+                        "$var": {
+                          "path": "PLC:UT/CO2"
+                        }
+                      },
+                      "2": {
+                        "$var": {
+                          "path": "PLC:CCT/[2]/Temp"
+                        }
+                      },
+                      "3": {
+                        "$var": {
+                          "path": "PLC:UT/CIPCond"
+                        }
+                      },
+                      "4": {
+                        "$var": {
+                          "path": "PLC:UT/ColdWaterLevel"
+                        }
+                      },
+                      "5": {
+                        "$var": {
+                          "path": "PLC:UT/MaltSilo2"
+                        }
+                      }
+                    }
+                  }
+                },
+                "typography": "body",
+                "visible": false
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w114",
+          "type": "ButtonContainer",
+          "name": "Alarm banner phone",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "#2E2522",
+            "border": "1px solid #3D322E",
+            "visible": {
+              "$compare": {
+                "left": {
+                  "$viewport": {
+                    "field": "size"
+                  }
+                },
+                "operator": "===",
+                "right": "phone"
+              }
+            },
+            "actions": {
+              "onPress": [
+                {
+                  "type": "navigateToPage",
+                  "pageId": "alarmen"
+                }
+              ]
+            }
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "fixed",
+            "height": "52px",
+            "paddingTop": "0",
+            "paddingRight": "14px",
+            "paddingBottom": "0",
+            "paddingLeft": "0",
+            "minWidth": "0",
+            "direction": "row",
+            "gap": "12px",
+            "wrap": false,
+            "align": "center",
+            "justify": "flex-start",
+            "radius": "2px"
+          },
+          "children": [
+            {
+              "id": "w112",
+              "type": "Container",
+              "name": "Worst priority",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": {
+                  "$if": {
+                    "condition": {
+                      "$compare": {
+                        "left": {
+                          "$alarmCount": {
+                            "filter": "error"
+                          }
+                        },
+                        "operator": ">",
+                        "right": 0
+                      }
+                    },
+                    "true": "#D0312D",
+                    "false": {
+                      "$if": {
+                        "condition": {
+                          "$compare": {
+                            "left": {
+                              "$alarmCount": {
+                                "filter": "warning"
+                              }
+                            },
+                            "operator": ">",
+                            "right": 0
+                          }
+                        },
+                        "true": "#E8710A",
+                        "false": {
+                          "$if": {
+                            "condition": {
+                              "$compare": {
+                                "left": {
+                                  "$alarmCount": {
+                                    "filter": "info"
+                                  }
+                                },
+                                "operator": ">",
+                                "right": 0
+                              }
+                            },
+                            "true": "#2F6FB3",
+                            "false": "#3D322E"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "layout": {
+                "widthMode": "fixed",
+                "width": "52px",
+                "heightMode": "fill",
+                "direction": "stack",
+                "gap": "0",
+                "wrap": false,
+                "align": "center",
+                "justify": "center",
+                "radius": "2px",
+                "paddingTop": "0",
+                "paddingRight": "0",
+                "paddingBottom": "0",
+                "paddingLeft": "0"
+              },
+              "children": [
+                {
+                  "id": "w111",
+                  "type": "Image",
+                  "name": "Image",
+                  "properties": {
+                    "src": {
+                      "$if": {
+                        "condition": {
+                          "$compare": {
+                            "left": {
+                              "$alarmCount": {
+                                "filter": "error"
+                              }
+                            },
+                            "operator": ">",
+                            "right": 0
+                          }
+                        },
+                        "true": {
+                          "$static": {
+                            "path": "images/sym/prio1w.svg"
+                          }
+                        },
+                        "false": {
+                          "$if": {
+                            "condition": {
+                              "$compare": {
+                                "left": {
+                                  "$alarmCount": {
+                                    "filter": "warning"
+                                  }
+                                },
+                                "operator": ">",
+                                "right": 0
+                              }
+                            },
+                            "true": {
+                              "$static": {
+                                "path": "images/sym/prio2w.svg"
+                              }
+                            },
+                            "false": {
+                              "$static": {
+                                "path": "images/sym/infow.svg"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "fit": "contain",
+                    "alt": ""
+                  },
+                  "layout": {
+                    "widthMode": "fixed",
+                    "width": "24px",
+                    "heightMode": "fixed",
+                    "height": "24px"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "w113",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$if": {
+                    "condition": {
+                      "$compare": {
+                        "left": {
+                          "$alarmCount": {
+                            "filter": "unacked"
+                          }
+                        },
+                        "operator": ">",
+                        "right": 0
+                      }
+                    },
+                    "true": {
+                      "$loc": {
+                        "key": "{1} onbevestigde alarmen — tik om te bekijken",
+                        "wildcards": {
+                          "1": {
+                            "$alarmCount": {
+                              "filter": "unacked"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "false": {
+                      "$if": {
+                        "condition": {
+                          "$compare": {
+                            "left": {
+                              "$alarmCount": {
+                                "filter": "all"
+                              }
+                            },
+                            "operator": ">",
+                            "right": 0
+                          }
+                        },
+                        "true": {
+                          "$loc": {
+                            "key": "{1} actieve alarmen, alle bevestigd",
+                            "wildcards": {
+                              "1": {
+                                "$alarmCount": {
+                                  "filter": "all"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "false": {
+                          "$loc": "Geen actieve alarmen"
+                        }
+                      }
+                    }
+                  }
+                },
+                "typography": "body",
+                "color": "#F3ECE7",
+                "size": "14px",
+                "weight": 600,
+                "wrap": "wrap"
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "leftSidebar": [
+    {
+      "id": "w122",
+      "type": "Container",
+      "name": "Rail",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "#211B19"
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "fill",
+        "paddingTop": "8px",
+        "paddingRight": "8px",
+        "paddingBottom": "8px",
+        "paddingLeft": "8px",
+        "direction": "column",
+        "gap": "4px",
+        "wrap": false,
+        "align": "stretch",
+        "justify": "flex-start",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w116",
+          "type": "$component:nav-item",
+          "name": "Nav Overzicht",
+          "properties": {
+            "page": "overzicht",
+            "icon": {
+              "$static": {
+                "type": "builtin",
+                "name": "flow-arrow"
+              }
+            },
+            "text": {
+              "$loc": "Overzicht"
+            },
+            "compact": false
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0"
+          }
+        },
+        {
+          "id": "w117",
+          "type": "$component:nav-item",
+          "name": "Nav Recepten",
+          "properties": {
+            "page": "recepten",
+            "icon": {
+              "$static": {
+                "type": "builtin",
+                "name": "file-text"
+              }
+            },
+            "text": {
+              "$loc": "Recepten"
+            },
+            "compact": false
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0"
+          }
+        },
+        {
+          "id": "w118",
+          "type": "$component:nav-item",
+          "name": "Nav Parameters",
+          "properties": {
+            "page": "parameters",
+            "icon": {
+              "$static": {
+                "type": "builtin",
+                "name": "sliders-horizontal"
+              }
+            },
+            "text": {
+              "$loc": "Parameters"
+            },
+            "compact": false
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0"
+          }
+        },
+        {
+          "id": "w119",
+          "type": "$component:nav-item",
+          "name": "Nav Batches",
+          "properties": {
+            "page": "batches",
+            "icon": {
+              "$static": {
+                "type": "builtin",
+                "name": "flask"
+              }
+            },
+            "text": {
+              "$loc": "Batches"
+            },
+            "compact": false
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0"
+          }
+        },
+        {
+          "id": "w120",
+          "type": "$component:nav-item",
+          "name": "Nav Alarmen",
+          "properties": {
+            "page": "alarmen",
+            "icon": {
+              "$static": {
+                "type": "builtin",
+                "name": "bell"
+              }
+            },
+            "text": {
+              "$loc": "Alarmen"
+            },
+            "compact": false,
+            "badge": {
+              "$alarmCount": {
+                "filter": "unacked"
+              }
+            }
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0"
+          }
+        },
+        {
+          "id": "w121",
+          "type": "$component:nav-item",
+          "name": "Nav Historie",
+          "properties": {
+            "page": "historie",
+            "icon": {
+              "$static": {
+                "type": "builtin",
+                "name": "chart-line"
+              }
+            },
+            "text": {
+              "$loc": "Historie"
+            },
+            "compact": false
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "minWidth": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "rightSidebar": [],
+  "footer": [
+    {
+      "id": "w139",
+      "type": "Container",
+      "name": "Footer",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "#211B19"
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "fill",
+        "direction": "column",
+        "gap": "0",
+        "wrap": false,
+        "align": "stretch",
+        "justify": "flex-start",
+        "radius": "2px",
+        "paddingTop": "0",
+        "paddingRight": "0",
+        "paddingBottom": "0",
+        "paddingLeft": "0"
+      },
+      "children": [
+        {
+          "id": "w131",
+          "type": "Container",
+          "name": "Status bar",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent",
+            "visible": {
+              "$compare": {
+                "left": {
+                  "$viewport": {
+                    "field": "size"
+                  }
+                },
+                "operator": "!==",
+                "right": "phone"
+              }
+            }
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "fill",
+            "paddingTop": "0",
+            "paddingRight": "16px",
+            "paddingBottom": "0",
+            "paddingLeft": "16px",
+            "direction": "row",
+            "gap": "18px",
+            "wrap": false,
+            "align": "center",
+            "justify": "flex-start",
+            "radius": "2px"
+          },
+          "children": [
+            {
+              "id": "w123",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$stringExpr": {
+                    "template": "{1}",
+                    "wildcards": {
+                      "1": {
+                        "$device": {
+                          "field": "hostname"
+                        }
+                      }
+                    }
+                  }
+                },
+                "typography": "code",
+                "color": "#B9ABA3",
+                "size": "12px"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w126",
+              "type": "Container",
+              "name": "Container",
+              "properties": {
+                "showWhenEmpty": true,
+                "background": "transparent"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug",
+                "direction": "row",
+                "gap": "6px",
+                "wrap": false,
+                "align": "center",
+                "justify": "flex-start",
+                "radius": "2px",
+                "paddingTop": "0",
+                "paddingRight": "0",
+                "paddingBottom": "0",
+                "paddingLeft": "0"
+              },
+              "children": [
+                {
+                  "id": "w124",
+                  "type": "Image",
+                  "name": "Image",
+                  "properties": {
+                    "src": {
+                      "$if": {
+                        "condition": {
+                          "$var": {
+                            "path": "PLC:UT/PlcOk"
+                          }
+                        },
+                        "true": {
+                          "$static": {
+                            "path": "images/sym/state-run.svg"
+                          }
+                        },
+                        "false": {
+                          "$static": {
+                            "path": "images/sym/state-hold.svg"
+                          }
+                        }
+                      }
+                    },
+                    "fit": "contain",
+                    "alt": ""
+                  },
+                  "layout": {
+                    "widthMode": "fixed",
+                    "width": "8px",
+                    "heightMode": "fixed",
+                    "height": "8px"
+                  }
+                },
+                {
+                  "id": "w125",
+                  "type": "Label",
+                  "name": "Label",
+                  "properties": {
+                    "text": {
+                      "$if": {
+                        "condition": {
+                          "$var": {
+                            "path": "PLC:UT/PlcOk"
+                          }
+                        },
+                        "true": {
+                          "$loc": "PLC-01 verbonden"
+                        },
+                        "false": {
+                          "$loc": "PLC-01 storing"
+                        }
+                      }
+                    },
+                    "typography": "code",
+                    "color": "#B9ABA3",
+                    "size": "12px"
+                  },
+                  "layout": {
+                    "widthMode": "hug",
+                    "heightMode": "hug"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "w127",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$loc": "Project Koperwiek v2.4.1"
+                },
+                "typography": "code",
+                "color": "#B9ABA3",
+                "size": "12px"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w128",
+              "type": "StretchSpacer",
+              "name": "Spacer",
+              "properties": {
+                "mode": "ratio",
+                "ratio": 1
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "grow": 1
+              }
+            },
+            {
+              "id": "w129",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$loc": "Vroege dienst 06:00–14:00"
+                },
+                "typography": "code",
+                "color": "#B9ABA3",
+                "size": "12px"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w130",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$stringExpr": {
+                    "template": "{1} {2} {3}",
+                    "wildcards": {
+                      "1": {
+                        "$time": {
+                          "format": "DD"
+                        }
+                      },
+                      "2": {
+                        "$switch": {
+                          "value": {
+                            "$time": {
+                              "format": "MM"
+                            }
+                          },
+                          "cases": [
+                            {
+                              "when": "01",
+                              "then": {
+                                "$loc": "jan"
+                              }
+                            },
+                            {
+                              "when": "02",
+                              "then": {
+                                "$loc": "feb"
+                              }
+                            },
+                            {
+                              "when": "03",
+                              "then": {
+                                "$loc": "mrt"
+                              }
+                            },
+                            {
+                              "when": "04",
+                              "then": {
+                                "$loc": "apr"
+                              }
+                            },
+                            {
+                              "when": "05",
+                              "then": {
+                                "$loc": "mei"
+                              }
+                            },
+                            {
+                              "when": "06",
+                              "then": {
+                                "$loc": "jun"
+                              }
+                            },
+                            {
+                              "when": "07",
+                              "then": {
+                                "$loc": "jul"
+                              }
+                            },
+                            {
+                              "when": "08",
+                              "then": {
+                                "$loc": "aug"
+                              }
+                            },
+                            {
+                              "when": "09",
+                              "then": {
+                                "$loc": "sep"
+                              }
+                            },
+                            {
+                              "when": "10",
+                              "then": {
+                                "$loc": "okt"
+                              }
+                            },
+                            {
+                              "when": "11",
+                              "then": {
+                                "$loc": "nov"
+                              }
+                            },
+                            {
+                              "when": "12",
+                              "then": {
+                                "$loc": "dec"
+                              }
+                            }
+                          ],
+                          "default": ""
+                        }
+                      },
+                      "3": {
+                        "$time": {
+                          "format": "YYYY"
+                        }
+                      }
+                    }
+                  }
+                },
+                "typography": "code",
+                "color": "#B9ABA3",
+                "size": "12px"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w138",
+          "type": "Container",
+          "name": "Bottom nav",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent",
+            "visible": {
+              "$compare": {
+                "left": {
+                  "$viewport": {
+                    "field": "size"
+                  }
+                },
+                "operator": "===",
+                "right": "phone"
+              }
+            }
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "fill",
+            "paddingTop": "4px",
+            "paddingRight": "4px",
+            "paddingBottom": "4px",
+            "paddingLeft": "4px",
+            "direction": "row",
+            "gap": "2px",
+            "wrap": false,
+            "align": "stretch",
+            "justify": "flex-start",
+            "radius": "2px"
+          },
+          "children": [
+            {
+              "id": "w132",
+              "type": "$component:nav-item",
+              "name": "Nav Overzicht",
+              "properties": {
+                "page": "overzicht",
+                "icon": {
+                  "$static": {
+                    "type": "builtin",
+                    "name": "flow-arrow"
+                  }
+                },
+                "text": {
+                  "$loc": "Overzicht"
+                },
+                "compact": true
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            },
+            {
+              "id": "w133",
+              "type": "$component:nav-item",
+              "name": "Nav Recepten",
+              "properties": {
+                "page": "recepten",
+                "icon": {
+                  "$static": {
+                    "type": "builtin",
+                    "name": "file-text"
+                  }
+                },
+                "text": {
+                  "$loc": "Recepten"
+                },
+                "compact": true
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            },
+            {
+              "id": "w134",
+              "type": "$component:nav-item",
+              "name": "Nav Parameters",
+              "properties": {
+                "page": "parameters",
+                "icon": {
+                  "$static": {
+                    "type": "builtin",
+                    "name": "sliders-horizontal"
+                  }
+                },
+                "text": {
+                  "$loc": "Parameters"
+                },
+                "compact": true
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            },
+            {
+              "id": "w135",
+              "type": "$component:nav-item",
+              "name": "Nav Batches",
+              "properties": {
+                "page": "batches",
+                "icon": {
+                  "$static": {
+                    "type": "builtin",
+                    "name": "flask"
+                  }
+                },
+                "text": {
+                  "$loc": "Batches"
+                },
+                "compact": true
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            },
+            {
+              "id": "w136",
+              "type": "$component:nav-item",
+              "name": "Nav Alarmen",
+              "properties": {
+                "page": "alarmen",
+                "icon": {
+                  "$static": {
+                    "type": "builtin",
+                    "name": "bell"
+                  }
+                },
+                "text": {
+                  "$loc": "Alarmen"
+                },
+                "compact": true,
+                "badge": {
+                  "$alarmCount": {
+                    "filter": "unacked"
+                  }
+                }
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            },
+            {
+              "id": "w137",
+              "type": "$component:nav-item",
+              "name": "Nav Historie",
+              "properties": {
+                "page": "historie",
+                "icon": {
+                  "$static": {
+                    "type": "builtin",
+                    "name": "chart-line"
+                  }
+                },
+                "text": {
+                  "$loc": "Historie"
+                },
+                "compact": true
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shell": {
+    "appTitle": "Koperwiek Brouwerij",
+    "appIcon": "images/koperwiek-mark.svg",
+    "hmiScale": 1,
+    "showScrollbars": false,
+    "lockedFeedback": "flash",
+    "header": {
+      "enabled": true,
+      "expandedSize": {
+        "$if": {
+          "condition": {
+            "$compare": {
+              "left": {
+                "$viewport": {
+                  "field": "size"
+                }
+              },
+              "operator": "===",
+              "right": "phone"
+            }
+          },
+          "true": "126px",
+          "false": "64px"
+        }
+      },
+      "defaultState": "expanded",
+      "background": "#211B19"
+    },
+    "leftSidebar": {
+      "enabled": {
+        "$compare": {
+          "left": {
+            "$viewport": {
+              "field": "size"
+            }
+          },
+          "operator": "!==",
+          "right": "phone"
+        }
+      },
+      "expandedSize": "92px",
+      "collapsedSize": "92px",
+      "defaultState": "expanded",
+      "fullHeight": false,
+      "background": "#211B19"
+    },
+    "rightSidebar": {
+      "enabled": false
+    },
+    "footer": {
+      "enabled": true,
+      "expandedSize": {
+        "$if": {
+          "condition": {
+            "$compare": {
+              "left": {
+                "$viewport": {
+                  "field": "size"
+                }
+              },
+              "operator": "===",
+              "right": "phone"
+            }
+          },
+          "true": "66px",
+          "false": "32px"
+        }
+      },
+      "defaultState": "expanded",
+      "background": "#211B19"
+    }
+  },
+  "globalEvents": {
+    "onHmiLoaded": [
+      {
+        "type": "setLanguage",
+        "language": "nl-NL"
+      },
+      {
+        "type": "if",
+        "condition": {
+          "$var": {
+            "path": "HMI:Init"
+          }
+        },
+        "then": [],
+        "else": [
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/Name"
+              }
+            },
+            "value": "Heetwater"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/SP"
+              }
+            },
+            "value": 80.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/Step"
+              }
+            },
+            "value": "Gereed"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/Batch"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/Beer"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/Remain"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/Progress"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:HW/State"
+              }
+            },
+            "value": 1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/Name"
+              }
+            },
+            "value": "Maischketel"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/SP"
+              }
+            },
+            "value": 63.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/Step"
+              }
+            },
+            "value": "Maltoserust"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/Batch"
+              }
+            },
+            "value": "#1248"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/Beer"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/Remain"
+              }
+            },
+            "value": "23:11"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/Progress"
+              }
+            },
+            "value": 41
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:MT/State"
+              }
+            },
+            "value": 1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/Name"
+              }
+            },
+            "value": "Filterkuip"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/SP"
+              }
+            },
+            "value": 76.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/Level"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/Step"
+              }
+            },
+            "value": "Gereed"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/Batch"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/Beer"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/Remain"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/Progress"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:LT/State"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/Name"
+              }
+            },
+            "value": "Kookketel"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/SP"
+              }
+            },
+            "value": 100.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/Step"
+              }
+            },
+            "value": "Uitslaan"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/Batch"
+              }
+            },
+            "value": "#1247"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/Beer"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/Remain"
+              }
+            },
+            "value": "08:40"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/Progress"
+              }
+            },
+            "value": 88
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:KK/State"
+              }
+            },
+            "value": 1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/Name"
+              }
+            },
+            "value": "Whirlpool"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/SP"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/Step"
+              }
+            },
+            "value": "Vullen"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/Batch"
+              }
+            },
+            "value": "#1247"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/Beer"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/Remain"
+              }
+            },
+            "value": "12:05"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/Progress"
+              }
+            },
+            "value": 12
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WP/State"
+              }
+            },
+            "value": 1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:WK/State"
+              }
+            },
+            "value": "Stand-by"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/Name"
+              }
+            },
+            "value": "CCT 1"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/Beer"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/Batch"
+              }
+            },
+            "value": "#1238"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/Phase"
+              }
+            },
+            "value": "Lageren"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/Day"
+              }
+            },
+            "value": 18
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/SP"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/Level"
+              }
+            },
+            "value": 82
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[0]/State"
+              }
+            },
+            "value": 2
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/Name"
+              }
+            },
+            "value": "CCT 2"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/Beer"
+              }
+            },
+            "value": "Koperen Tripel"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/Batch"
+              }
+            },
+            "value": "#1241"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/Phase"
+              }
+            },
+            "value": "Rijpen"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/Day"
+              }
+            },
+            "value": 9
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/SP"
+              }
+            },
+            "value": 12.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/Level"
+              }
+            },
+            "value": 78
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[1]/State"
+              }
+            },
+            "value": 2
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/Name"
+              }
+            },
+            "value": "CCT 3"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/Beer"
+              }
+            },
+            "value": "Hopduiker IPA"
+          },
+          {
+            "type": "delay",
+            "duration": 1000
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/Batch"
+              }
+            },
+            "value": "#1244"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/Phase"
+              }
+            },
+            "value": "Dry hop"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/Day"
+              }
+            },
+            "value": 5
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/SP"
+              }
+            },
+            "value": 19.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/Level"
+              }
+            },
+            "value": 88
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[2]/State"
+              }
+            },
+            "value": 1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/Name"
+              }
+            },
+            "value": "CCT 4"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/Beer"
+              }
+            },
+            "value": "Witte Wiek"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/Batch"
+              }
+            },
+            "value": "#1246"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/Phase"
+              }
+            },
+            "value": "Gisting"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/Day"
+              }
+            },
+            "value": 2
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/SP"
+              }
+            },
+            "value": 20.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/Level"
+              }
+            },
+            "value": 84
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[3]/State"
+              }
+            },
+            "value": 1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/Name"
+              }
+            },
+            "value": "CCT 5"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/Beer"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/Batch"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/Phase"
+              }
+            },
+            "value": "CIP – loog"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/Day"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/SP"
+              }
+            },
+            "value": 80.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/Gravity"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/Level"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[4]/State"
+              }
+            },
+            "value": 3
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/Name"
+              }
+            },
+            "value": "CCT 6"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/Beer"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/Batch"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/Phase"
+              }
+            },
+            "value": "Leeg, schoon"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/Day"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/SP"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/Gravity"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/Level"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:CCT/[5]/State"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[0]/Name"
+              }
+            },
+            "value": "BBT 1"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[0]/Beer"
+              }
+            },
+            "value": "Zomerblond"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[0]/Batch"
+              }
+            },
+            "value": "#1233"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[0]/Phase"
+              }
+            },
+            "value": "Afvulklaar"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[0]/SP"
+              }
+            },
+            "value": 2.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[0]/Level"
+              }
+            },
+            "value": 76
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[0]/State"
+              }
+            },
+            "value": 1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[1]/Name"
+              }
+            },
+            "value": "BBT 2"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[1]/Beer"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[1]/Batch"
+              }
+            },
+            "value": ""
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[1]/Phase"
+              }
+            },
+            "value": "Leeg, schoon"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[1]/SP"
+              }
+            },
+            "value": 2.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[1]/Level"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:BBT/[1]/State"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:UT/PlcOk"
+              }
+            },
+            "value": true
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Pump/P110"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Pump/P211"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Pump/P221"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Pump/P231"
+              }
+            },
+            "value": true
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Pump/P241"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Pump/P311"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Pump/P411"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV101"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV201"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV202"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV231"
+              }
+            },
+            "value": true
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV232"
+              }
+            },
+            "value": true
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV241"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "delay",
+            "duration": 1000
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV301"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV302"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Valve/XV401"
+              }
+            },
+            "value": false
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/HW_SP"
+              }
+            },
+            "value": 80.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/MashRate"
+              }
+            },
+            "value": 1.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/LauterDP"
+              }
+            },
+            "value": 120.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/BoilPower"
+              }
+            },
+            "value": 85.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/WortOut"
+              }
+            },
+            "value": 18.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/CCTBand"
+              }
+            },
+            "value": 0.5
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/GlycolSP"
+              }
+            },
+            "value": -4.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/TopPress"
+              }
+            },
+            "value": 0.8
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/CO2Max"
+              }
+            },
+            "value": 0.5
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/SteamSP"
+              }
+            },
+            "value": 2.5
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/CIPTemp"
+              }
+            },
+            "value": 80.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Par/CIPCond"
+              }
+            },
+            "value": 50.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/MashIn"
+              }
+            },
+            "value": 52
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Rest1T"
+              }
+            },
+            "value": 52
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Rest1Min"
+              }
+            },
+            "value": 10
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Rest2T"
+              }
+            },
+            "value": 63
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Rest2Min"
+              }
+            },
+            "value": 35
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Rest3T"
+              }
+            },
+            "value": 72
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Rest3Min"
+              }
+            },
+            "value": 25
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/MashOut"
+              }
+            },
+            "value": 78
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/BoilMin"
+              }
+            },
+            "value": 70
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/HopBitter"
+              }
+            },
+            "value": 180
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/HopAroma"
+              }
+            },
+            "value": 120
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/FermT"
+              }
+            },
+            "value": 10.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/OG"
+              }
+            },
+            "value": 11.8
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Volume"
+              }
+            },
+            "value": 40
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Rec/Name"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Nr"
+              }
+            },
+            "value": "#1248"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Beer"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Recipe"
+              }
+            },
+            "value": "v3.2"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Vessel"
+              }
+            },
+            "value": "Maischketel"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Phase"
+              }
+            },
+            "value": "Brouwen"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Status"
+              }
+            },
+            "value": "Actief"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Day"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/OG"
+              }
+            },
+            "value": 11.8
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/SG"
+              }
+            },
+            "value": 11.8
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Atten"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/ABV"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Volume"
+              }
+            },
+            "value": 40.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[0]/Started"
+              }
+            },
+            "value": "18-12 06:12"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Nr"
+              }
+            },
+            "value": "#1247"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Beer"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Recipe"
+              }
+            },
+            "value": "v3.2"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Vessel"
+              }
+            },
+            "value": "Kookketel"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Phase"
+              }
+            },
+            "value": "Brouwen"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Status"
+              }
+            },
+            "value": "Actief"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Day"
+              }
+            },
+            "value": 0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/OG"
+              }
+            },
+            "value": 11.9
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/SG"
+              }
+            },
+            "value": 11.9
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Atten"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/ABV"
+              }
+            },
+            "value": 0.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Volume"
+              }
+            },
+            "value": 41.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[1]/Started"
+              }
+            },
+            "value": "18-12 01:40"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Nr"
+              }
+            },
+            "value": "#1246"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Beer"
+              }
+            },
+            "value": "Witte Wiek"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Recipe"
+              }
+            },
+            "value": "v2.0"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Vessel"
+              }
+            },
+            "value": "CCT 4"
+          },
+          {
+            "type": "delay",
+            "duration": 1000
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Phase"
+              }
+            },
+            "value": "Gisten"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Status"
+              }
+            },
+            "value": "Actief"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Day"
+              }
+            },
+            "value": 2
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/OG"
+              }
+            },
+            "value": 12.4
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/SG"
+              }
+            },
+            "value": 6.9
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Atten"
+              }
+            },
+            "value": 44.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/ABV"
+              }
+            },
+            "value": 2.9
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Volume"
+              }
+            },
+            "value": 40.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[2]/Started"
+              }
+            },
+            "value": "16-12 09:05"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Nr"
+              }
+            },
+            "value": "#1244"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Beer"
+              }
+            },
+            "value": "Hopduiker IPA"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Recipe"
+              }
+            },
+            "value": "v1.7"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Vessel"
+              }
+            },
+            "value": "CCT 3"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Phase"
+              }
+            },
+            "value": "Gisten"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Status"
+              }
+            },
+            "value": "Actief"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Day"
+              }
+            },
+            "value": 5
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/OG"
+              }
+            },
+            "value": 15.4
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/SG"
+              }
+            },
+            "value": 3.6
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Atten"
+              }
+            },
+            "value": 77.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/ABV"
+              }
+            },
+            "value": 6.3
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Volume"
+              }
+            },
+            "value": 40.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[3]/Started"
+              }
+            },
+            "value": "13-12 16:42"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Nr"
+              }
+            },
+            "value": "#1241"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Beer"
+              }
+            },
+            "value": "Koperen Tripel"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Recipe"
+              }
+            },
+            "value": "v4.1"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Vessel"
+              }
+            },
+            "value": "CCT 2"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Phase"
+              }
+            },
+            "value": "Lageren"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Status"
+              }
+            },
+            "value": "Actief"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Day"
+              }
+            },
+            "value": 9
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/OG"
+              }
+            },
+            "value": 19.5
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/SG"
+              }
+            },
+            "value": 2.6
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Atten"
+              }
+            },
+            "value": 87.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/ABV"
+              }
+            },
+            "value": 9.1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Volume"
+              }
+            },
+            "value": 38.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[4]/Started"
+              }
+            },
+            "value": "09-12 07:30"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Nr"
+              }
+            },
+            "value": "#1238"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Beer"
+              }
+            },
+            "value": "Koperwiek Pils"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Recipe"
+              }
+            },
+            "value": "v3.2"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Vessel"
+              }
+            },
+            "value": "CCT 1"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Phase"
+              }
+            },
+            "value": "Lageren"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Status"
+              }
+            },
+            "value": "Actief"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Day"
+              }
+            },
+            "value": 18
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/OG"
+              }
+            },
+            "value": 11.8
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/SG"
+              }
+            },
+            "value": 2.3
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Atten"
+              }
+            },
+            "value": 81.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/ABV"
+              }
+            },
+            "value": 5.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Volume"
+              }
+            },
+            "value": 40.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[5]/Started"
+              }
+            },
+            "value": "30-11 06:20"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Nr"
+              }
+            },
+            "value": "#1233"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Beer"
+              }
+            },
+            "value": "Zomerblond"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Recipe"
+              }
+            },
+            "value": "v1.3"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Vessel"
+              }
+            },
+            "value": "BBT 1"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Phase"
+              }
+            },
+            "value": "Helder bier"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Status"
+              }
+            },
+            "value": "Actief"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Day"
+              }
+            },
+            "value": 26
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/OG"
+              }
+            },
+            "value": 11.2
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/SG"
+              }
+            },
+            "value": 2.1
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Atten"
+              }
+            },
+            "value": 81.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/ABV"
+              }
+            },
+            "value": 4.8
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Volume"
+              }
+            },
+            "value": 39.0
+          },
+          {
+            "type": "delay",
+            "duration": 1000
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[6]/Started"
+              }
+            },
+            "value": "22-11 06:05"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Nr"
+              }
+            },
+            "value": "#1229"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Beer"
+              }
+            },
+            "value": "Witte Wiek"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Recipe"
+              }
+            },
+            "value": "v2.0"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Vessel"
+              }
+            },
+            "value": "—"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Phase"
+              }
+            },
+            "value": "Afgevuld"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Status"
+              }
+            },
+            "value": "Afgerond"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Day"
+              }
+            },
+            "value": 31
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/OG"
+              }
+            },
+            "value": 12.4
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/SG"
+              }
+            },
+            "value": 2.4
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Atten"
+              }
+            },
+            "value": 81.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/ABV"
+              }
+            },
+            "value": 5.2
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Volume"
+              }
+            },
+            "value": 40.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[7]/Started"
+              }
+            },
+            "value": "17-11 08:10"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Nr"
+              }
+            },
+            "value": "#1226"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Beer"
+              }
+            },
+            "value": "Koperen Tripel"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Recipe"
+              }
+            },
+            "value": "v4.0"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Vessel"
+              }
+            },
+            "value": "—"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Phase"
+              }
+            },
+            "value": "Afgevuld"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Status"
+              }
+            },
+            "value": "Afgerond"
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Day"
+              }
+            },
+            "value": 38
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/OG"
+              }
+            },
+            "value": 19.4
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/SG"
+              }
+            },
+            "value": 2.5
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Atten"
+              }
+            },
+            "value": 87.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/ABV"
+              }
+            },
+            "value": 9.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Volume"
+              }
+            },
+            "value": 37.0
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "PLC:Batch/[8]/Started"
+              }
+            },
+            "value": "10-11 06:45"
+          },
+          {
+            "type": "delay",
+            "duration": 1000
+          },
+          {
+            "type": "writeDataVariable",
+            "target": {
+              "$var": {
+                "path": "HMI:Init"
+              }
+            },
+            "value": true
+          }
+        ]
+      }
+    ]
+  },
+  "valueMaps": [
+    {
+      "id": "plc-text",
+      "type": "String",
+      "cases": [
+        {
+          "when": "Gereed",
+          "then": {
+            "$loc": "Gereed"
+          }
+        },
+        {
+          "when": "Maltoserust",
+          "then": {
+            "$loc": "Maltoserust"
+          }
+        },
+        {
+          "when": "Uitslaan",
+          "then": {
+            "$loc": "Uitslaan"
+          }
+        },
+        {
+          "when": "Vullen",
+          "then": {
+            "$loc": "Vullen"
+          }
+        },
+        {
+          "when": "Lageren",
+          "then": {
+            "$loc": "Lageren"
+          }
+        },
+        {
+          "when": "Rijpen",
+          "then": {
+            "$loc": "Rijpen"
+          }
+        },
+        {
+          "when": "Dry hop",
+          "then": {
+            "$loc": "Dry hop"
+          }
+        },
+        {
+          "when": "Gisting",
+          "then": {
+            "$loc": "Gisting"
+          }
+        },
+        {
+          "when": "CIP – loog",
+          "then": {
+            "$loc": "CIP – loog"
+          }
+        },
+        {
+          "when": "Leeg, schoon",
+          "then": {
+            "$loc": "Leeg, schoon"
+          }
+        },
+        {
+          "when": "Afvulklaar",
+          "then": {
+            "$loc": "Afvulklaar"
+          }
+        },
+        {
+          "when": "Brouwen",
+          "then": {
+            "$loc": "Brouwen"
+          }
+        },
+        {
+          "when": "Gisten",
+          "then": {
+            "$loc": "Gisten"
+          }
+        },
+        {
+          "when": "Helder bier",
+          "then": {
+            "$loc": "Helder bier"
+          }
+        },
+        {
+          "when": "Afgevuld",
+          "then": {
+            "$loc": "Afgevuld"
+          }
+        },
+        {
+          "when": "Actief",
+          "then": {
+            "$loc": "Actief"
+          }
+        },
+        {
+          "when": "Afgerond",
+          "then": {
+            "$loc": "Afgerond"
+          }
+        },
+        {
+          "when": "Stand-by",
+          "then": {
+            "$loc": "Stand-by"
+          }
+        }
+      ]
+    }
+  ]
+}

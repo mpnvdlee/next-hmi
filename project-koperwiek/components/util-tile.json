@@ -1,0 +1,207 @@
+{
+  "name": "Utility tile",
+  "description": "Site utility: name, tag, value and unit.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "label": {
+      "type": "string",
+      "label": "Label",
+      "mode": "value"
+    },
+    "tag": {
+      "type": "string",
+      "label": "Tag",
+      "mode": "value"
+    },
+    "value": {
+      "type": "string",
+      "label": "Value",
+      "mode": "value"
+    },
+    "unit": {
+      "type": "string",
+      "label": "Unit",
+      "mode": "value"
+    },
+    "warn": {
+      "type": "boolean",
+      "label": "Out of range",
+      "mode": "value",
+      "defaultValue": false
+    }
+  },
+  "children": [
+    {
+      "id": "w50",
+      "type": "Container",
+      "name": "Utility tile",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "var(--hmi-surface)",
+        "border": {
+          "$if": {
+            "condition": {
+              "$componentProp": "warn"
+            },
+            "true": "1px solid #E8710A",
+            "false": "1px solid var(--hmi-border)"
+          }
+        }
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "hug",
+        "paddingTop": "10px",
+        "paddingRight": "12px",
+        "paddingBottom": "10px",
+        "paddingLeft": "12px",
+        "minWidth": "130px",
+        "direction": "column",
+        "gap": "4px",
+        "wrap": false,
+        "align": "stretch",
+        "justify": "flex-start",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w46",
+          "type": "Container",
+          "name": "Container",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug",
+            "direction": "row",
+            "gap": "6px",
+            "wrap": false,
+            "align": "start",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w44",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "label"
+                },
+                "typography": "caption",
+                "color": "var(--hmi-text-muted)"
+              },
+              "layout": {
+                "widthMode": "fill",
+                "heightMode": "hug",
+                "minWidth": "0"
+              }
+            },
+            {
+              "id": "w45",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "tag"
+                },
+                "typography": "code",
+                "color": "var(--hmi-text-muted)",
+                "size": "11px",
+                "visible": {
+                  "$compare": {
+                    "left": {
+                      "$componentProp": "tag"
+                    },
+                    "operator": "!==",
+                    "right": ""
+                  }
+                }
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w49",
+          "type": "Container",
+          "name": "Container",
+          "properties": {
+            "showWhenEmpty": true,
+            "background": "transparent"
+          },
+          "layout": {
+            "widthMode": "hug",
+            "heightMode": "hug",
+            "direction": "row",
+            "gap": "6px",
+            "wrap": false,
+            "align": "baseline",
+            "justify": "flex-start",
+            "radius": "2px",
+            "paddingTop": "0",
+            "paddingRight": "0",
+            "paddingBottom": "0",
+            "paddingLeft": "0"
+          },
+          "children": [
+            {
+              "id": "w47",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "value"
+                },
+                "typography": "value",
+                "color": {
+                  "$if": {
+                    "condition": {
+                      "$componentProp": "warn"
+                    },
+                    "true": "#E8710A",
+                    "false": "var(--hmi-text)"
+                  }
+                }
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            },
+            {
+              "id": "w48",
+              "type": "Label",
+              "name": "Label",
+              "properties": {
+                "text": {
+                  "$componentProp": "unit"
+                },
+                "typography": "caption",
+                "color": "var(--hmi-text-muted)"
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

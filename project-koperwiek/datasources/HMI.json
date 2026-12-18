@@ -1,0 +1,161 @@
+{
+  "type": "static",
+  "name": "HMI",
+  "settings": {},
+  "variables": [
+    {
+      "kind": "variable",
+      "display_name": "BatchFilter",
+      "data_type": "String",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "BatchIdx",
+      "data_type": "Integer",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "RecIdx",
+      "data_type": "Integer",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "HistRange",
+      "data_type": "String",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenHW",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenMT",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenLT",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenKK",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenWP",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenC0",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenC1",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenC2",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenC3",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenC4",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenC5",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenST",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenGL",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenCO",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "PenCW",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "AlarmTab",
+      "data_type": "String",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "HistGroup",
+      "data_type": "String",
+      "enabled": true,
+      "writable": true
+    },
+    {
+      "kind": "variable",
+      "display_name": "Init",
+      "data_type": "Boolean",
+      "enabled": true,
+      "writable": true
+    }
+  ]
+}

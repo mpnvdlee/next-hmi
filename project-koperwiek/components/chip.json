@@ -1,0 +1,134 @@
+{
+  "name": "State chip",
+  "description": "Square marker plus state text.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "text": {
+      "type": "string",
+      "label": "Text",
+      "mode": "value"
+    },
+    "state": {
+      "type": "integer",
+      "label": "State (0 idle, 1 run, 2 hold, 3 cip)",
+      "mode": "value",
+      "defaultValue": 0
+    },
+    "onDark": {
+      "type": "boolean",
+      "label": "On dark",
+      "mode": "value",
+      "defaultValue": false
+    }
+  },
+  "children": [
+    {
+      "id": "w18",
+      "type": "Container",
+      "name": "Chip",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "transparent"
+      },
+      "layout": {
+        "widthMode": "hug",
+        "heightMode": "hug",
+        "direction": "row",
+        "gap": "7px",
+        "wrap": false,
+        "align": "center",
+        "justify": "flex-start",
+        "radius": "2px",
+        "paddingTop": "0",
+        "paddingRight": "0",
+        "paddingBottom": "0",
+        "paddingLeft": "0"
+      },
+      "children": [
+        {
+          "id": "w16",
+          "type": "Image",
+          "name": "State square",
+          "properties": {
+            "src": {
+              "$switch": {
+                "value": {
+                  "$componentProp": "state"
+                },
+                "cases": [
+                  {
+                    "when": 1,
+                    "then": {
+                      "$static": {
+                        "path": "images/sym/state-run.svg"
+                      }
+                    }
+                  },
+                  {
+                    "when": 2,
+                    "then": {
+                      "$static": {
+                        "path": "images/sym/state-hold.svg"
+                      }
+                    }
+                  },
+                  {
+                    "when": 3,
+                    "then": {
+                      "$static": {
+                        "path": "images/sym/state-cip.svg"
+                      }
+                    }
+                  }
+                ],
+                "default": {
+                  "$static": {
+                    "path": "images/sym/state-idle.svg"
+                  }
+                }
+              }
+            },
+            "fit": "contain",
+            "alt": ""
+          },
+          "layout": {
+            "widthMode": "fixed",
+            "width": "10px",
+            "heightMode": "fixed",
+            "height": "10px"
+          }
+        },
+        {
+          "id": "w17",
+          "type": "Label",
+          "name": "Label",
+          "properties": {
+            "text": {
+              "$componentProp": "text"
+            },
+            "typography": "caption",
+            "color": {
+              "$if": {
+                "condition": {
+                  "$componentProp": "onDark"
+                },
+                "true": "#F3ECE7",
+                "false": "var(--hmi-text)"
+              }
+            },
+            "weight": 600,
+            "wrap": "truncate"
+          },
+          "layout": {
+            "widthMode": "hug",
+            "heightMode": "hug"
+          }
+        }
+      ]
+    }
+  ]
+}

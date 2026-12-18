@@ -1,0 +1,2661 @@
+{
+  "id": "batches",
+  "title": {
+    "$loc": "Batches"
+  },
+  "icon": "flask",
+  "mainPadding": "16px",
+  "sections": {
+    "content": [
+      {
+        "id": "w359",
+        "type": "Container",
+        "name": "Page head",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "16px",
+          "wrap": true,
+          "align": "center",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w357",
+            "type": "Label",
+            "name": "Label",
+            "properties": {
+              "text": {
+                "$loc": "Batchoverzicht"
+              },
+              "typography": "heading"
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug"
+            }
+          },
+          {
+            "id": "w358",
+            "type": "StretchSpacer",
+            "name": "Spacer",
+            "properties": {
+              "mode": "ratio",
+              "ratio": 1
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "grow": 1
+            }
+          },
+          {
+            "id": "w303",
+            "type": "ButtonRow",
+            "name": "Filter",
+            "properties": {
+              "options": [
+                {
+                  "label": {
+                    "$loc": "Actief"
+                  },
+                  "value": ""
+                },
+                {
+                  "label": {
+                    "$loc": "Afgerond"
+                  },
+                  "value": "Afgerond"
+                },
+                {
+                  "label": {
+                    "$loc": "Alle"
+                  },
+                  "value": "*"
+                }
+              ],
+              "variable": {
+                "$var": {
+                  "path": "HMI:BatchFilter"
+                }
+              }
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w363",
+        "type": "Container",
+        "name": "Batches body",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "16px",
+          "wrap": true,
+          "align": "start",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w361",
+            "type": "$component:card",
+            "name": "Batch list card",
+            "properties": {
+              "showTitle": false
+            },
+            "layout": {
+              "widthMode": "fixed",
+              "width": {
+                "$if": {
+                  "condition": {
+                    "$compare": {
+                      "left": {
+                        "$viewport": {
+                          "field": "size"
+                        }
+                      },
+                      "operator": "===",
+                      "right": "phone"
+                    }
+                  },
+                  "true": "fill",
+                  "false": "440px"
+                }
+              },
+              "heightMode": "hug",
+              "minWidth": {
+                "$if": {
+                  "condition": {
+                    "$compare": {
+                      "left": {
+                        "$viewport": {
+                          "field": "size"
+                        }
+                      },
+                      "operator": "===",
+                      "right": "phone"
+                    }
+                  },
+                  "true": "100%",
+                  "false": "0"
+                }
+              }
+            },
+            "children": [
+              {
+                "id": "w360",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "paddingTop": "8px",
+                  "paddingRight": "8px",
+                  "paddingBottom": "8px",
+                  "paddingLeft": "8px",
+                  "direction": "column",
+                  "gap": "10px",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px"
+                },
+                "children": [
+                  {
+                    "id": "w306",
+                    "type": "Repeater",
+                    "name": "Batch list",
+                    "properties": {
+                      "items": {
+                        "$var": {
+                          "path": "PLC:Batch"
+                        }
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "direction": "column",
+                      "gap": "4px",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "0",
+                      "paddingTop": "0",
+                      "paddingRight": "0",
+                      "paddingBottom": "0",
+                      "paddingLeft": "0",
+                      "name": "Batch list"
+                    },
+                    "children": [
+                      {
+                        "id": "w305",
+                        "type": "ButtonContainer",
+                        "name": "Batch press",
+                        "properties": {
+                          "showWhenEmpty": true,
+                          "background": "transparent",
+                          "visible": {
+                            "$or": [
+                              {
+                                "$compare": {
+                                  "left": {
+                                    "$var": {
+                                      "path": "HMI:BatchFilter"
+                                    }
+                                  },
+                                  "operator": "===",
+                                  "right": "*"
+                                }
+                              },
+                              {
+                                "$compare": {
+                                  "left": {
+                                    "$repeatItem": {
+                                      "member": "Status"
+                                    }
+                                  },
+                                  "operator": "===",
+                                  "right": {
+                                    "$switch": {
+                                      "value": {
+                                        "$var": {
+                                          "path": "HMI:BatchFilter"
+                                        }
+                                      },
+                                      "cases": [
+                                        {
+                                          "when": "",
+                                          "then": "Actief"
+                                        }
+                                      ],
+                                      "default": {
+                                        "$var": {
+                                          "path": "HMI:BatchFilter"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "onPress": [
+                              {
+                                "type": "writeDataVariable",
+                                "target": {
+                                  "$var": {
+                                    "path": "HMI:BatchIdx"
+                                  }
+                                },
+                                "value": {
+                                  "$repeatItem": {
+                                    "field": "index"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug",
+                          "direction": "row",
+                          "gap": "0",
+                          "wrap": false,
+                          "align": "stretch",
+                          "justify": "flex-start",
+                          "radius": "2px",
+                          "paddingTop": "0",
+                          "paddingRight": "0",
+                          "paddingBottom": "0",
+                          "paddingLeft": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "w304",
+                            "type": "$component:batch-row",
+                            "name": "batch-row",
+                            "properties": {
+                              "nr": {
+                                "$repeatItem": {
+                                  "member": "Nr"
+                                }
+                              },
+                              "beer": {
+                                "$repeatItem": {
+                                  "member": "Beer"
+                                }
+                              },
+                              "sub": {
+                                "$stringExpr": {
+                                  "template": "{1} · {2} {3}",
+                                  "wildcards": {
+                                    "1": {
+                                      "$repeatItem": {
+                                        "member": "Vessel"
+                                      }
+                                    },
+                                    "2": {
+                                      "$loc": "dag"
+                                    },
+                                    "3": {
+                                      "$repeatItem": {
+                                        "member": "Day"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "phase": {
+                                "$map": {
+                                  "id": "plc-text",
+                                  "value": {
+                                    "$repeatItem": {
+                                      "member": "Phase"
+                                    }
+                                  }
+                                }
+                              },
+                              "state": {
+                                "$if": {
+                                  "condition": {
+                                    "$compare": {
+                                      "left": {
+                                        "$repeatItem": {
+                                          "member": "Status"
+                                        }
+                                      },
+                                      "operator": "===",
+                                      "right": "Actief"
+                                    }
+                                  },
+                                  "true": 1,
+                                  "false": 0
+                                }
+                              },
+                              "color": {
+                                "$switch": {
+                                  "value": {
+                                    "$repeatItem": {
+                                      "member": "Beer"
+                                    }
+                                  },
+                                  "cases": [
+                                    {
+                                      "when": "Koperwiek Pils",
+                                      "then": "#E7BE4F"
+                                    },
+                                    {
+                                      "when": "Witte Wiek",
+                                      "then": "#F1DA8C"
+                                    },
+                                    {
+                                      "when": "Hopduiker IPA",
+                                      "then": "#C98A2B"
+                                    },
+                                    {
+                                      "when": "Koperen Tripel",
+                                      "then": "#DDA03A"
+                                    },
+                                    {
+                                      "when": "Zomerblond",
+                                      "then": "#EBCB63"
+                                    }
+                                  ],
+                                  "default": "#D9A441"
+                                }
+                              },
+                              "selected": {
+                                "$compare": {
+                                  "left": {
+                                    "$repeatItem": {
+                                      "field": "index"
+                                    }
+                                  },
+                                  "operator": "===",
+                                  "right": {
+                                    "$var": {
+                                      "path": "HMI:BatchIdx"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "slot": "body"
+              }
+            ]
+          },
+          {
+            "id": "w362",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "minWidth": {
+                "$if": {
+                  "condition": {
+                    "$compare": {
+                      "left": {
+                        "$viewport": {
+                          "field": "size"
+                        }
+                      },
+                      "operator": "===",
+                      "right": "phone"
+                    }
+                  },
+                  "true": "100%",
+                  "false": "480px"
+                }
+              },
+              "direction": "column",
+              "gap": "16px",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px",
+              "paddingTop": "0",
+              "paddingRight": "0",
+              "paddingBottom": "0",
+              "paddingLeft": "0"
+            },
+            "children": [
+              {
+                "id": "w336",
+                "type": "$component:card",
+                "name": "Batch detail",
+                "properties": {
+                  "showTitle": false
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                },
+                "children": [
+                  {
+                    "id": "w335",
+                    "type": "Repeater",
+                    "name": "Selected batch",
+                    "properties": {
+                      "items": {
+                        "$var": {
+                          "path": "PLC:Batch"
+                        }
+                      },
+                      "startOffset": {
+                        "$var": {
+                          "path": "HMI:BatchIdx"
+                        }
+                      },
+                      "maxItems": 1
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "direction": "column",
+                      "gap": "0",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "0",
+                      "paddingTop": "0",
+                      "paddingRight": "0",
+                      "paddingBottom": "0",
+                      "paddingLeft": "0",
+                      "name": "Selected batch"
+                    },
+                    "children": [
+                      {
+                        "id": "w334",
+                        "type": "Container",
+                        "name": "Container",
+                        "properties": {
+                          "showWhenEmpty": true,
+                          "background": "transparent"
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug",
+                          "paddingTop": "16px",
+                          "paddingRight": "16px",
+                          "paddingBottom": "16px",
+                          "paddingLeft": "16px",
+                          "direction": "column",
+                          "gap": "14px",
+                          "wrap": false,
+                          "align": "stretch",
+                          "justify": "flex-start",
+                          "radius": "2px"
+                        },
+                        "children": [
+                          {
+                            "id": "w326",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug",
+                              "direction": "row",
+                              "gap": "12px",
+                              "wrap": false,
+                              "align": "center",
+                              "justify": "flex-start",
+                              "radius": "2px",
+                              "paddingTop": "0",
+                              "paddingRight": "0",
+                              "paddingBottom": "0",
+                              "paddingLeft": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "w318",
+                                "type": "Container",
+                                "name": "Swatch",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": {
+                                    "$switch": {
+                                      "value": {
+                                        "$repeatItem": {
+                                          "member": "Beer"
+                                        }
+                                      },
+                                      "cases": [
+                                        {
+                                          "when": "Koperwiek Pils",
+                                          "then": "#E7BE4F"
+                                        },
+                                        {
+                                          "when": "Witte Wiek",
+                                          "then": "#F1DA8C"
+                                        },
+                                        {
+                                          "when": "Hopduiker IPA",
+                                          "then": "#C98A2B"
+                                        },
+                                        {
+                                          "when": "Koperen Tripel",
+                                          "then": "#DDA03A"
+                                        },
+                                        {
+                                          "when": "Zomerblond",
+                                          "then": "#EBCB63"
+                                        }
+                                      ],
+                                      "default": "#D9A441"
+                                    }
+                                  },
+                                  "border": "1px solid rgba(0,0,0,.15)"
+                                },
+                                "layout": {
+                                  "widthMode": "fixed",
+                                  "width": "40px",
+                                  "heightMode": "fixed",
+                                  "height": "40px",
+                                  "direction": "row",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": []
+                              },
+                              {
+                                "id": "w324",
+                                "type": "Container",
+                                "name": "Container",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "transparent"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "minWidth": "0",
+                                  "direction": "column",
+                                  "gap": "2px",
+                                  "wrap": false,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w322",
+                                    "type": "Container",
+                                    "name": "Container",
+                                    "properties": {
+                                      "showWhenEmpty": true,
+                                      "background": "transparent"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug",
+                                      "direction": "row",
+                                      "gap": "6px",
+                                      "wrap": false,
+                                      "align": "baseline",
+                                      "justify": "flex-start",
+                                      "radius": "2px",
+                                      "paddingTop": "0",
+                                      "paddingRight": "0",
+                                      "paddingBottom": "0",
+                                      "paddingLeft": "0"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "w319",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$loc": "Brouwsel"
+                                          },
+                                          "typography": "subheading"
+                                        },
+                                        "layout": {
+                                          "widthMode": "hug",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w320",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$repeatItem": {
+                                              "member": "Nr"
+                                            }
+                                          },
+                                          "typography": "subheading",
+                                          "color": "#B4532A"
+                                        },
+                                        "layout": {
+                                          "widthMode": "hug",
+                                          "heightMode": "hug"
+                                        }
+                                      },
+                                      {
+                                        "id": "w321",
+                                        "type": "Label",
+                                        "name": "Label",
+                                        "properties": {
+                                          "text": {
+                                            "$stringExpr": {
+                                              "template": "· {1}",
+                                              "wildcards": {
+                                                "1": {
+                                                  "$repeatItem": {
+                                                    "member": "Beer"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "typography": "subheading",
+                                          "wrap": "truncate"
+                                        },
+                                        "layout": {
+                                          "widthMode": "fill",
+                                          "heightMode": "hug",
+                                          "minWidth": "0"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "w323",
+                                    "type": "Label",
+                                    "name": "Label",
+                                    "properties": {
+                                      "text": {
+                                        "$stringExpr": {
+                                          "template": "{1} {2} · {3} {4}",
+                                          "wildcards": {
+                                            "1": {
+                                              "$loc": "Recept"
+                                            },
+                                            "2": {
+                                              "$repeatItem": {
+                                                "member": "Recipe"
+                                              }
+                                            },
+                                            "3": {
+                                              "$loc": "gestart"
+                                            },
+                                            "4": {
+                                              "$repeatItem": {
+                                                "member": "Started"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "typography": "caption",
+                                      "color": "var(--hmi-text-muted)"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "w325",
+                                "type": "$component:chip",
+                                "name": "chip",
+                                "properties": {
+                                  "text": {
+                                    "$repeatItem": {
+                                      "member": "Vessel"
+                                    }
+                                  },
+                                  "state": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$repeatItem": {
+                                              "member": "Status"
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": "Actief"
+                                        }
+                                      },
+                                      "true": 1,
+                                      "false": 0
+                                    }
+                                  }
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "w317",
+                            "type": "Container",
+                            "name": "Phase steps",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug",
+                              "direction": "row",
+                              "gap": "4px",
+                              "wrap": false,
+                              "align": "stretch",
+                              "justify": "flex-start",
+                              "radius": "2px",
+                              "paddingTop": "0",
+                              "paddingRight": "0",
+                              "paddingBottom": "0",
+                              "paddingLeft": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "w308",
+                                "type": "Container",
+                                "name": "Phase Brouwen",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$switch": {
+                                              "value": {
+                                                "$repeatItem": {
+                                                  "member": "Phase"
+                                                }
+                                              },
+                                              "cases": [
+                                                {
+                                                  "when": "Brouwen",
+                                                  "then": 0
+                                                },
+                                                {
+                                                  "when": "Gisten",
+                                                  "then": 1
+                                                },
+                                                {
+                                                  "when": "Lageren",
+                                                  "then": 2
+                                                },
+                                                {
+                                                  "when": "Helder bier",
+                                                  "then": 3
+                                                },
+                                                {
+                                                  "when": "Afgevuld",
+                                                  "then": 4
+                                                }
+                                              ],
+                                              "default": 0
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": 0
+                                        }
+                                      },
+                                      "true": "#B4532A",
+                                      "false": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": ">",
+                                              "right": 0
+                                            }
+                                          },
+                                          "true": "#F9E8DE",
+                                          "false": "var(--hmi-surface-raised)"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "fixed",
+                                  "height": "36px",
+                                  "minWidth": "0",
+                                  "direction": "stack",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "center",
+                                  "justify": "center",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w307",
+                                    "type": "Label",
+                                    "name": "Label",
+                                    "properties": {
+                                      "text": {
+                                        "$loc": "Brouwen"
+                                      },
+                                      "typography": "caption",
+                                      "color": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": 0
+                                            }
+                                          },
+                                          "true": "#FFFFFF",
+                                          "false": {
+                                            "$if": {
+                                              "condition": {
+                                                "$compare": {
+                                                  "left": {
+                                                    "$switch": {
+                                                      "value": {
+                                                        "$repeatItem": {
+                                                          "member": "Phase"
+                                                        }
+                                                      },
+                                                      "cases": [
+                                                        {
+                                                          "when": "Brouwen",
+                                                          "then": 0
+                                                        },
+                                                        {
+                                                          "when": "Gisten",
+                                                          "then": 1
+                                                        },
+                                                        {
+                                                          "when": "Lageren",
+                                                          "then": 2
+                                                        },
+                                                        {
+                                                          "when": "Helder bier",
+                                                          "then": 3
+                                                        },
+                                                        {
+                                                          "when": "Afgevuld",
+                                                          "then": 4
+                                                        }
+                                                      ],
+                                                      "default": 0
+                                                    }
+                                                  },
+                                                  "operator": ">",
+                                                  "right": 0
+                                                }
+                                              },
+                                              "true": "#B4532A",
+                                              "false": "var(--hmi-text-muted)"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "weight": 600,
+                                      "align": "center",
+                                      "wrap": "truncate"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "w310",
+                                "type": "Container",
+                                "name": "Phase Gisten",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$switch": {
+                                              "value": {
+                                                "$repeatItem": {
+                                                  "member": "Phase"
+                                                }
+                                              },
+                                              "cases": [
+                                                {
+                                                  "when": "Brouwen",
+                                                  "then": 0
+                                                },
+                                                {
+                                                  "when": "Gisten",
+                                                  "then": 1
+                                                },
+                                                {
+                                                  "when": "Lageren",
+                                                  "then": 2
+                                                },
+                                                {
+                                                  "when": "Helder bier",
+                                                  "then": 3
+                                                },
+                                                {
+                                                  "when": "Afgevuld",
+                                                  "then": 4
+                                                }
+                                              ],
+                                              "default": 0
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": 1
+                                        }
+                                      },
+                                      "true": "#B4532A",
+                                      "false": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": ">",
+                                              "right": 1
+                                            }
+                                          },
+                                          "true": "#F9E8DE",
+                                          "false": "var(--hmi-surface-raised)"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "fixed",
+                                  "height": "36px",
+                                  "minWidth": "0",
+                                  "direction": "stack",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "center",
+                                  "justify": "center",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w309",
+                                    "type": "Label",
+                                    "name": "Label",
+                                    "properties": {
+                                      "text": {
+                                        "$loc": "Gisten"
+                                      },
+                                      "typography": "caption",
+                                      "color": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": 1
+                                            }
+                                          },
+                                          "true": "#FFFFFF",
+                                          "false": {
+                                            "$if": {
+                                              "condition": {
+                                                "$compare": {
+                                                  "left": {
+                                                    "$switch": {
+                                                      "value": {
+                                                        "$repeatItem": {
+                                                          "member": "Phase"
+                                                        }
+                                                      },
+                                                      "cases": [
+                                                        {
+                                                          "when": "Brouwen",
+                                                          "then": 0
+                                                        },
+                                                        {
+                                                          "when": "Gisten",
+                                                          "then": 1
+                                                        },
+                                                        {
+                                                          "when": "Lageren",
+                                                          "then": 2
+                                                        },
+                                                        {
+                                                          "when": "Helder bier",
+                                                          "then": 3
+                                                        },
+                                                        {
+                                                          "when": "Afgevuld",
+                                                          "then": 4
+                                                        }
+                                                      ],
+                                                      "default": 0
+                                                    }
+                                                  },
+                                                  "operator": ">",
+                                                  "right": 1
+                                                }
+                                              },
+                                              "true": "#B4532A",
+                                              "false": "var(--hmi-text-muted)"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "weight": 600,
+                                      "align": "center",
+                                      "wrap": "truncate"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "w312",
+                                "type": "Container",
+                                "name": "Phase Lageren",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$switch": {
+                                              "value": {
+                                                "$repeatItem": {
+                                                  "member": "Phase"
+                                                }
+                                              },
+                                              "cases": [
+                                                {
+                                                  "when": "Brouwen",
+                                                  "then": 0
+                                                },
+                                                {
+                                                  "when": "Gisten",
+                                                  "then": 1
+                                                },
+                                                {
+                                                  "when": "Lageren",
+                                                  "then": 2
+                                                },
+                                                {
+                                                  "when": "Helder bier",
+                                                  "then": 3
+                                                },
+                                                {
+                                                  "when": "Afgevuld",
+                                                  "then": 4
+                                                }
+                                              ],
+                                              "default": 0
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": 2
+                                        }
+                                      },
+                                      "true": "#B4532A",
+                                      "false": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": ">",
+                                              "right": 2
+                                            }
+                                          },
+                                          "true": "#F9E8DE",
+                                          "false": "var(--hmi-surface-raised)"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "fixed",
+                                  "height": "36px",
+                                  "minWidth": "0",
+                                  "direction": "stack",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "center",
+                                  "justify": "center",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w311",
+                                    "type": "Label",
+                                    "name": "Label",
+                                    "properties": {
+                                      "text": {
+                                        "$loc": "Lageren"
+                                      },
+                                      "typography": "caption",
+                                      "color": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": 2
+                                            }
+                                          },
+                                          "true": "#FFFFFF",
+                                          "false": {
+                                            "$if": {
+                                              "condition": {
+                                                "$compare": {
+                                                  "left": {
+                                                    "$switch": {
+                                                      "value": {
+                                                        "$repeatItem": {
+                                                          "member": "Phase"
+                                                        }
+                                                      },
+                                                      "cases": [
+                                                        {
+                                                          "when": "Brouwen",
+                                                          "then": 0
+                                                        },
+                                                        {
+                                                          "when": "Gisten",
+                                                          "then": 1
+                                                        },
+                                                        {
+                                                          "when": "Lageren",
+                                                          "then": 2
+                                                        },
+                                                        {
+                                                          "when": "Helder bier",
+                                                          "then": 3
+                                                        },
+                                                        {
+                                                          "when": "Afgevuld",
+                                                          "then": 4
+                                                        }
+                                                      ],
+                                                      "default": 0
+                                                    }
+                                                  },
+                                                  "operator": ">",
+                                                  "right": 2
+                                                }
+                                              },
+                                              "true": "#B4532A",
+                                              "false": "var(--hmi-text-muted)"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "weight": 600,
+                                      "align": "center",
+                                      "wrap": "truncate"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "w314",
+                                "type": "Container",
+                                "name": "Phase Helder bier",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$switch": {
+                                              "value": {
+                                                "$repeatItem": {
+                                                  "member": "Phase"
+                                                }
+                                              },
+                                              "cases": [
+                                                {
+                                                  "when": "Brouwen",
+                                                  "then": 0
+                                                },
+                                                {
+                                                  "when": "Gisten",
+                                                  "then": 1
+                                                },
+                                                {
+                                                  "when": "Lageren",
+                                                  "then": 2
+                                                },
+                                                {
+                                                  "when": "Helder bier",
+                                                  "then": 3
+                                                },
+                                                {
+                                                  "when": "Afgevuld",
+                                                  "then": 4
+                                                }
+                                              ],
+                                              "default": 0
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": 3
+                                        }
+                                      },
+                                      "true": "#B4532A",
+                                      "false": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": ">",
+                                              "right": 3
+                                            }
+                                          },
+                                          "true": "#F9E8DE",
+                                          "false": "var(--hmi-surface-raised)"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "fixed",
+                                  "height": "36px",
+                                  "minWidth": "0",
+                                  "direction": "stack",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "center",
+                                  "justify": "center",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w313",
+                                    "type": "Label",
+                                    "name": "Label",
+                                    "properties": {
+                                      "text": {
+                                        "$loc": "Helder bier"
+                                      },
+                                      "typography": "caption",
+                                      "color": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": 3
+                                            }
+                                          },
+                                          "true": "#FFFFFF",
+                                          "false": {
+                                            "$if": {
+                                              "condition": {
+                                                "$compare": {
+                                                  "left": {
+                                                    "$switch": {
+                                                      "value": {
+                                                        "$repeatItem": {
+                                                          "member": "Phase"
+                                                        }
+                                                      },
+                                                      "cases": [
+                                                        {
+                                                          "when": "Brouwen",
+                                                          "then": 0
+                                                        },
+                                                        {
+                                                          "when": "Gisten",
+                                                          "then": 1
+                                                        },
+                                                        {
+                                                          "when": "Lageren",
+                                                          "then": 2
+                                                        },
+                                                        {
+                                                          "when": "Helder bier",
+                                                          "then": 3
+                                                        },
+                                                        {
+                                                          "when": "Afgevuld",
+                                                          "then": 4
+                                                        }
+                                                      ],
+                                                      "default": 0
+                                                    }
+                                                  },
+                                                  "operator": ">",
+                                                  "right": 3
+                                                }
+                                              },
+                                              "true": "#B4532A",
+                                              "false": "var(--hmi-text-muted)"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "weight": 600,
+                                      "align": "center",
+                                      "wrap": "truncate"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "w316",
+                                "type": "Container",
+                                "name": "Phase Afgevuld",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$switch": {
+                                              "value": {
+                                                "$repeatItem": {
+                                                  "member": "Phase"
+                                                }
+                                              },
+                                              "cases": [
+                                                {
+                                                  "when": "Brouwen",
+                                                  "then": 0
+                                                },
+                                                {
+                                                  "when": "Gisten",
+                                                  "then": 1
+                                                },
+                                                {
+                                                  "when": "Lageren",
+                                                  "then": 2
+                                                },
+                                                {
+                                                  "when": "Helder bier",
+                                                  "then": 3
+                                                },
+                                                {
+                                                  "when": "Afgevuld",
+                                                  "then": 4
+                                                }
+                                              ],
+                                              "default": 0
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": 4
+                                        }
+                                      },
+                                      "true": "#B4532A",
+                                      "false": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": ">",
+                                              "right": 4
+                                            }
+                                          },
+                                          "true": "#F9E8DE",
+                                          "false": "var(--hmi-surface-raised)"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "fixed",
+                                  "height": "36px",
+                                  "minWidth": "0",
+                                  "direction": "stack",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "center",
+                                  "justify": "center",
+                                  "radius": "2px",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": [
+                                  {
+                                    "id": "w315",
+                                    "type": "Label",
+                                    "name": "Label",
+                                    "properties": {
+                                      "text": {
+                                        "$loc": "Afgevuld"
+                                      },
+                                      "typography": "caption",
+                                      "color": {
+                                        "$if": {
+                                          "condition": {
+                                            "$compare": {
+                                              "left": {
+                                                "$switch": {
+                                                  "value": {
+                                                    "$repeatItem": {
+                                                      "member": "Phase"
+                                                    }
+                                                  },
+                                                  "cases": [
+                                                    {
+                                                      "when": "Brouwen",
+                                                      "then": 0
+                                                    },
+                                                    {
+                                                      "when": "Gisten",
+                                                      "then": 1
+                                                    },
+                                                    {
+                                                      "when": "Lageren",
+                                                      "then": 2
+                                                    },
+                                                    {
+                                                      "when": "Helder bier",
+                                                      "then": 3
+                                                    },
+                                                    {
+                                                      "when": "Afgevuld",
+                                                      "then": 4
+                                                    }
+                                                  ],
+                                                  "default": 0
+                                                }
+                                              },
+                                              "operator": "===",
+                                              "right": 4
+                                            }
+                                          },
+                                          "true": "#FFFFFF",
+                                          "false": {
+                                            "$if": {
+                                              "condition": {
+                                                "$compare": {
+                                                  "left": {
+                                                    "$switch": {
+                                                      "value": {
+                                                        "$repeatItem": {
+                                                          "member": "Phase"
+                                                        }
+                                                      },
+                                                      "cases": [
+                                                        {
+                                                          "when": "Brouwen",
+                                                          "then": 0
+                                                        },
+                                                        {
+                                                          "when": "Gisten",
+                                                          "then": 1
+                                                        },
+                                                        {
+                                                          "when": "Lageren",
+                                                          "then": 2
+                                                        },
+                                                        {
+                                                          "when": "Helder bier",
+                                                          "then": 3
+                                                        },
+                                                        {
+                                                          "when": "Afgevuld",
+                                                          "then": 4
+                                                        }
+                                                      ],
+                                                      "default": 0
+                                                    }
+                                                  },
+                                                  "operator": ">",
+                                                  "right": 4
+                                                }
+                                              },
+                                              "true": "#B4532A",
+                                              "false": "var(--hmi-text-muted)"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "weight": 600,
+                                      "align": "center",
+                                      "wrap": "truncate"
+                                    },
+                                    "layout": {
+                                      "widthMode": "fill",
+                                      "heightMode": "hug"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "w333",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "fill",
+                              "heightMode": "hug",
+                              "direction": "row",
+                              "gap": "8px",
+                              "wrap": true,
+                              "align": "stretch",
+                              "justify": "flex-start",
+                              "radius": "2px",
+                              "paddingTop": "0",
+                              "paddingRight": "0",
+                              "paddingBottom": "0",
+                              "paddingLeft": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "w327",
+                                "type": "$component:stat",
+                                "name": "stat",
+                                "properties": {
+                                  "label": {
+                                    "$loc": "Dag"
+                                  },
+                                  "value": {
+                                    "$stringExpr": {
+                                      "template": "{1}",
+                                      "wildcards": {
+                                        "1": {
+                                          "$repeatItem": {
+                                            "member": "Day"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "unit": ""
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "minWidth": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$viewport": {
+                                              "field": "size"
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": "phone"
+                                        }
+                                      },
+                                      "true": "100px",
+                                      "false": "120px"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "id": "w328",
+                                "type": "$component:stat",
+                                "name": "stat",
+                                "properties": {
+                                  "label": {
+                                    "$loc": "Stamwort"
+                                  },
+                                  "value": {
+                                    "$stringExpr": {
+                                      "template": "{Round1(1)}",
+                                      "wildcards": {
+                                        "1": {
+                                          "$repeatItem": {
+                                            "member": "OG"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "unit": "°P"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "minWidth": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$viewport": {
+                                              "field": "size"
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": "phone"
+                                        }
+                                      },
+                                      "true": "100px",
+                                      "false": "120px"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "id": "w329",
+                                "type": "$component:stat",
+                                "name": "stat",
+                                "properties": {
+                                  "label": {
+                                    "$loc": "Extract nu"
+                                  },
+                                  "value": {
+                                    "$stringExpr": {
+                                      "template": "{Round1(1)}",
+                                      "wildcards": {
+                                        "1": {
+                                          "$repeatItem": {
+                                            "member": "SG"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "unit": "°P"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "minWidth": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$viewport": {
+                                              "field": "size"
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": "phone"
+                                        }
+                                      },
+                                      "true": "100px",
+                                      "false": "120px"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "id": "w330",
+                                "type": "$component:stat",
+                                "name": "stat",
+                                "properties": {
+                                  "label": {
+                                    "$loc": "Vergisting"
+                                  },
+                                  "value": {
+                                    "$stringExpr": {
+                                      "template": "{Round(1)}",
+                                      "wildcards": {
+                                        "1": {
+                                          "$repeatItem": {
+                                            "member": "Atten"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "unit": "%"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "minWidth": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$viewport": {
+                                              "field": "size"
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": "phone"
+                                        }
+                                      },
+                                      "true": "100px",
+                                      "false": "120px"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "id": "w331",
+                                "type": "$component:stat",
+                                "name": "stat",
+                                "properties": {
+                                  "label": {
+                                    "$loc": "Alcohol"
+                                  },
+                                  "value": {
+                                    "$stringExpr": {
+                                      "template": "{Round1(1)}",
+                                      "wildcards": {
+                                        "1": {
+                                          "$repeatItem": {
+                                            "member": "ABV"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "unit": "vol%"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "minWidth": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$viewport": {
+                                              "field": "size"
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": "phone"
+                                        }
+                                      },
+                                      "true": "100px",
+                                      "false": "120px"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "id": "w332",
+                                "type": "$component:stat",
+                                "name": "stat",
+                                "properties": {
+                                  "label": {
+                                    "$loc": "Volume"
+                                  },
+                                  "value": {
+                                    "$stringExpr": {
+                                      "template": "{Round(1)}",
+                                      "wildcards": {
+                                        "1": {
+                                          "$repeatItem": {
+                                            "member": "Volume"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "unit": "hl"
+                                },
+                                "layout": {
+                                  "widthMode": "fill",
+                                  "heightMode": "hug",
+                                  "minWidth": {
+                                    "$if": {
+                                      "condition": {
+                                        "$compare": {
+                                          "left": {
+                                            "$viewport": {
+                                              "field": "size"
+                                            }
+                                          },
+                                          "operator": "===",
+                                          "right": "phone"
+                                        }
+                                      },
+                                      "true": "100px",
+                                      "false": "120px"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "slot": "body"
+                  }
+                ]
+              },
+              {
+                "id": "w356",
+                "type": "$component:card",
+                "name": "Cellar trend",
+                "properties": {
+                  "showTitle": true,
+                  "title": {
+                    "$loc": "Gistkelder — temperatuur"
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                },
+                "children": [
+                  {
+                    "id": "w355",
+                    "type": "Container",
+                    "name": "Container",
+                    "properties": {
+                      "showWhenEmpty": true,
+                      "background": "transparent"
+                    },
+                    "layout": {
+                      "widthMode": "fill",
+                      "heightMode": "hug",
+                      "paddingTop": "10px",
+                      "paddingRight": "16px",
+                      "paddingBottom": "16px",
+                      "paddingLeft": "16px",
+                      "direction": "column",
+                      "gap": "10px",
+                      "wrap": false,
+                      "align": "stretch",
+                      "justify": "flex-start",
+                      "radius": "2px"
+                    },
+                    "children": [
+                      {
+                        "id": "w353",
+                        "type": "Container",
+                        "name": "Pens",
+                        "properties": {
+                          "showWhenEmpty": true,
+                          "background": "transparent"
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "hug",
+                          "direction": "row",
+                          "gap": "18px",
+                          "wrap": true,
+                          "align": "center",
+                          "justify": "flex-start",
+                          "radius": "2px",
+                          "paddingTop": "0",
+                          "paddingRight": "0",
+                          "paddingBottom": "0",
+                          "paddingLeft": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "w340",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "hug",
+                              "heightMode": "hug",
+                              "direction": "row",
+                              "gap": "6px",
+                              "wrap": false,
+                              "align": "center",
+                              "justify": "flex-start",
+                              "radius": "2px",
+                              "paddingTop": "0",
+                              "paddingRight": "0",
+                              "paddingBottom": "0",
+                              "paddingLeft": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "w337",
+                                "type": "Container",
+                                "name": "Pen colour",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "#B4532A"
+                                },
+                                "layout": {
+                                  "widthMode": "fixed",
+                                  "width": "12px",
+                                  "heightMode": "fixed",
+                                  "height": "12px",
+                                  "direction": "row",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "0",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": []
+                              },
+                              {
+                                "id": "w338",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": "CCT 1",
+                                  "typography": "caption",
+                                  "weight": 600
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              },
+                              {
+                                "id": "w339",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": {
+                                    "$stringExpr": {
+                                      "template": "{Round1(1)} °C",
+                                      "wildcards": {
+                                        "1": {
+                                          "$var": {
+                                            "path": "PLC:CCT/[0]/Temp"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "typography": "code",
+                                  "color": "var(--hmi-text-muted)"
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "w344",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "hug",
+                              "heightMode": "hug",
+                              "direction": "row",
+                              "gap": "6px",
+                              "wrap": false,
+                              "align": "center",
+                              "justify": "flex-start",
+                              "radius": "2px",
+                              "paddingTop": "0",
+                              "paddingRight": "0",
+                              "paddingBottom": "0",
+                              "paddingLeft": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "w341",
+                                "type": "Container",
+                                "name": "Pen colour",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "#2E9AA6"
+                                },
+                                "layout": {
+                                  "widthMode": "fixed",
+                                  "width": "12px",
+                                  "heightMode": "fixed",
+                                  "height": "12px",
+                                  "direction": "row",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "0",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": []
+                              },
+                              {
+                                "id": "w342",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": "CCT 2",
+                                  "typography": "caption",
+                                  "weight": 600
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              },
+                              {
+                                "id": "w343",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": {
+                                    "$stringExpr": {
+                                      "template": "{Round1(1)} °C",
+                                      "wildcards": {
+                                        "1": {
+                                          "$var": {
+                                            "path": "PLC:CCT/[1]/Temp"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "typography": "code",
+                                  "color": "var(--hmi-text-muted)"
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "w348",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "hug",
+                              "heightMode": "hug",
+                              "direction": "row",
+                              "gap": "6px",
+                              "wrap": false,
+                              "align": "center",
+                              "justify": "flex-start",
+                              "radius": "2px",
+                              "paddingTop": "0",
+                              "paddingRight": "0",
+                              "paddingBottom": "0",
+                              "paddingLeft": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "w345",
+                                "type": "Container",
+                                "name": "Pen colour",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "#D9A441"
+                                },
+                                "layout": {
+                                  "widthMode": "fixed",
+                                  "width": "12px",
+                                  "heightMode": "fixed",
+                                  "height": "12px",
+                                  "direction": "row",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "0",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": []
+                              },
+                              {
+                                "id": "w346",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": "CCT 3",
+                                  "typography": "caption",
+                                  "weight": 600
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              },
+                              {
+                                "id": "w347",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": {
+                                    "$stringExpr": {
+                                      "template": "{Round1(1)} °C",
+                                      "wildcards": {
+                                        "1": {
+                                          "$var": {
+                                            "path": "PLC:CCT/[2]/Temp"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "typography": "code",
+                                  "color": "var(--hmi-text-muted)"
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "w352",
+                            "type": "Container",
+                            "name": "Container",
+                            "properties": {
+                              "showWhenEmpty": true,
+                              "background": "transparent"
+                            },
+                            "layout": {
+                              "widthMode": "hug",
+                              "heightMode": "hug",
+                              "direction": "row",
+                              "gap": "6px",
+                              "wrap": false,
+                              "align": "center",
+                              "justify": "flex-start",
+                              "radius": "2px",
+                              "paddingTop": "0",
+                              "paddingRight": "0",
+                              "paddingBottom": "0",
+                              "paddingLeft": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "w349",
+                                "type": "Container",
+                                "name": "Pen colour",
+                                "properties": {
+                                  "showWhenEmpty": true,
+                                  "background": "#2F6FB3"
+                                },
+                                "layout": {
+                                  "widthMode": "fixed",
+                                  "width": "12px",
+                                  "heightMode": "fixed",
+                                  "height": "12px",
+                                  "direction": "row",
+                                  "gap": "0",
+                                  "wrap": false,
+                                  "align": "stretch",
+                                  "justify": "flex-start",
+                                  "radius": "0",
+                                  "paddingTop": "0",
+                                  "paddingRight": "0",
+                                  "paddingBottom": "0",
+                                  "paddingLeft": "0"
+                                },
+                                "children": []
+                              },
+                              {
+                                "id": "w350",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": "CCT 4",
+                                  "typography": "caption",
+                                  "weight": 600
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              },
+                              {
+                                "id": "w351",
+                                "type": "Label",
+                                "name": "Label",
+                                "properties": {
+                                  "text": {
+                                    "$stringExpr": {
+                                      "template": "{Round1(1)} °C",
+                                      "wildcards": {
+                                        "1": {
+                                          "$var": {
+                                            "path": "PLC:CCT/[3]/Temp"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "typography": "code",
+                                  "color": "var(--hmi-text-muted)"
+                                },
+                                "layout": {
+                                  "widthMode": "hug",
+                                  "heightMode": "hug"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "w354",
+                        "type": "TrendChart",
+                        "name": "TrendChart",
+                        "properties": {
+                          "source": "history",
+                          "variables": "PLC:CCT/[0]/Temp, PLC:CCT/[1]/Temp, PLC:CCT/[2]/Temp, PLC:CCT/[3]/Temp",
+                          "timeRange": "1h",
+                          "refreshInterval": 10,
+                          "showControls": false,
+                          "seriesColors": "#B4532A, #2E9AA6, #D9A441, #2F6FB3"
+                        },
+                        "layout": {
+                          "widthMode": "fill",
+                          "heightMode": "fixed",
+                          "height": "240px"
+                        }
+                      }
+                    ],
+                    "slot": "body"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

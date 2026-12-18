@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "gistkelder",
+      "title": "Gistkelder",
+      "alarms": [
+        {
+          "id": "qt350",
+          "code": "QT-350",
+          "level": "error",
+          "title": {
+            "$loc": "CO₂-concentratie gistkelder hoog ({Round1(1)} vol%)"
+          },
+          "description": {
+            "$loc": "Ventilatie controleren en gistkelder niet betreden zonder meter."
+          },
+          "image": "",
+          "auto_popup": false,
+          "resolutions": [],
+          "trigger": {
+            "type": "value_range",
+            "source_value": {
+              "$var": {
+                "path": "PLC:UT/CO2"
+              }
+            },
+            "on_true": true,
+            "min": 0.5
+          },
+          "ack_required": true,
+          "values": [
+            {
+              "$var": {
+                "path": "PLC:UT/CO2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tt303",
+          "code": "TT-303",
+          "level": "warning",
+          "title": {
+            "$loc": "CCT 3 temperatuur hoog ({Round1(1)} °C)"
+          },
+          "description": {
+            "$loc": "Glycolklep CCT 3 en koelmantel controleren."
+          },
+          "image": "",
+          "auto_popup": false,
+          "resolutions": [],
+          "trigger": {
+            "type": "value_range",
+            "source_value": {
+              "$var": {
+                "path": "PLC:CCT/[2]/Temp"
+              }
+            },
+            "on_true": true,
+            "min": 20.0
+          },
+          "ack_required": true,
+          "values": [
+            {
+              "$var": {
+                "path": "PLC:CCT/[2]/Temp"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cip",
+      "title": "CIP",
+      "alarms": [
+        {
+          "id": "qt601",
+          "code": "QT-601",
+          "level": "warning",
+          "title": {
+            "$loc": "CIP-loog geleidbaarheid laag ({Round(1)} mS/cm)"
+          },
+          "description": {
+            "$loc": "Loog bijdoseren."
+          },
+          "image": "",
+          "auto_popup": false,
+          "resolutions": [],
+          "trigger": {
+            "type": "value_range",
+            "source_value": {
+              "$var": {
+                "path": "PLC:UT/CIPCond"
+              }
+            },
+            "on_true": true,
+            "max": 50.0
+          },
+          "ack_required": true,
+          "values": [
+            {
+              "$var": {
+                "path": "PLC:UT/CIPCond"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "utilities",
+      "title": "Utilities",
+      "alarms": [
+        {
+          "id": "lt120",
+          "code": "LT-120",
+          "level": "info",
+          "title": {
+            "$loc": "Koudwatertank niveau laag ({Round(1)} %)"
+          },
+          "description": {
+            "$loc": "Bijvullen gestart."
+          },
+          "image": "",
+          "auto_popup": false,
+          "resolutions": [],
+          "trigger": {
+            "type": "value_range",
+            "source_value": {
+              "$var": {
+                "path": "PLC:UT/ColdWaterLevel"
+              }
+            },
+            "on_true": true,
+            "max": 25.0
+          },
+          "ack_required": true,
+          "values": [
+            {
+              "$var": {
+                "path": "PLC:UT/ColdWaterLevel"
+              }
+            }
+          ]
+        },
+        {
+          "id": "lt012",
+          "code": "LT-012",
+          "level": "info",
+          "title": {
+            "$loc": "Moutsilo 2 bijna leeg ({Round(1)} %)"
+          },
+          "description": {
+            "$loc": "Mout bestellen."
+          },
+          "image": "",
+          "auto_popup": false,
+          "resolutions": [],
+          "trigger": {
+            "type": "value_range",
+            "source_value": {
+              "$var": {
+                "path": "PLC:UT/MaltSilo2"
+              }
+            },
+            "on_true": true,
+            "max": 15.0
+          },
+          "ack_required": true,
+          "values": [
+            {
+              "$var": {
+                "path": "PLC:UT/MaltSilo2"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

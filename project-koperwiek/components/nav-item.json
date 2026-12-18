@@ -1,0 +1,226 @@
+{
+  "name": "Nav item",
+  "description": "Icon over label; navigates to its page and fills copper while that page shows.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "page": {
+      "type": "string",
+      "label": "Page",
+      "mode": "value",
+      "format": "page"
+    },
+    "icon": {
+      "type": "icon",
+      "label": "Icon",
+      "mode": "value",
+      "defaultValue": {
+        "type": "builtin",
+        "name": "house"
+      }
+    },
+    "text": {
+      "type": "string",
+      "label": "Text",
+      "mode": "value"
+    },
+    "compact": {
+      "type": "boolean",
+      "label": "Compact (bottom bar)",
+      "mode": "value",
+      "defaultValue": false
+    },
+    "badge": {
+      "type": "integer",
+      "label": "Badge count",
+      "mode": "value",
+      "defaultValue": 0
+    }
+  },
+  "children": [
+    {
+      "id": "w10",
+      "type": "ButtonContainer",
+      "name": "Nav item",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": {
+          "$if": {
+            "condition": {
+              "$compare": {
+                "left": {
+                  "$page": {
+                    "field": "id"
+                  }
+                },
+                "operator": "===",
+                "right": {
+                  "$componentProp": "page"
+                }
+              }
+            },
+            "true": "#B4532A",
+            "false": "transparent"
+          }
+        },
+        "actions": {
+          "onPress": [
+            {
+              "type": "navigateToPage",
+              "pageId": {
+                "$componentProp": "page"
+              }
+            }
+          ]
+        }
+      },
+      "layout": {
+        "widthMode": "fill",
+        "heightMode": "fixed",
+        "height": {
+          "$if": {
+            "condition": {
+              "$componentProp": "compact"
+            },
+            "true": "56px",
+            "false": "66px"
+          }
+        },
+        "paddingTop": "4px",
+        "paddingRight": "1px",
+        "paddingBottom": "4px",
+        "paddingLeft": "1px",
+        "minWidth": "0",
+        "direction": "column",
+        "gap": "4px",
+        "wrap": false,
+        "align": "center",
+        "justify": "center",
+        "radius": "2px"
+      },
+      "children": [
+        {
+          "id": "w8",
+          "type": "Badge",
+          "name": "Badge",
+          "properties": {
+            "badge": {
+              "$componentProp": "badge"
+            },
+            "color": "#D0312D",
+            "offset": 0,
+            "size": 11
+          },
+          "layout": {
+            "widthMode": "hug",
+            "heightMode": "hug"
+          },
+          "children": [
+            {
+              "id": "w7",
+              "type": "Icon",
+              "name": "Icon",
+              "properties": {
+                "iconName": {
+                  "$componentProp": "icon"
+                },
+                "size": 22,
+                "chrome": false,
+                "color": {
+                  "$if": {
+                    "condition": {
+                      "$compare": {
+                        "left": {
+                          "$page": {
+                            "field": "id"
+                          }
+                        },
+                        "operator": "===",
+                        "right": {
+                          "$componentProp": "page"
+                        }
+                      }
+                    },
+                    "true": "#FFFFFF",
+                    "false": "#B9ABA3"
+                  }
+                }
+              },
+              "layout": {
+                "widthMode": "hug",
+                "heightMode": "hug"
+              }
+            }
+          ]
+        },
+        {
+          "id": "w9",
+          "type": "Label",
+          "name": "Label",
+          "properties": {
+            "text": {
+              "$componentProp": "text"
+            },
+            "typography": "caption",
+            "color": {
+              "$if": {
+                "condition": {
+                  "$compare": {
+                    "left": {
+                      "$page": {
+                        "field": "id"
+                      }
+                    },
+                    "operator": "===",
+                    "right": {
+                      "$componentProp": "page"
+                    }
+                  }
+                },
+                "true": "#FFFFFF",
+                "false": "#B9ABA3"
+              }
+            },
+            "size": {
+              "$if": {
+                "condition": {
+                  "$componentProp": "compact"
+                },
+                "true": "10.5px",
+                "false": "12px"
+              }
+            },
+            "weight": {
+              "$if": {
+                "condition": {
+                  "$compare": {
+                    "left": {
+                      "$page": {
+                        "field": "id"
+                      }
+                    },
+                    "operator": "===",
+                    "right": {
+                      "$componentProp": "page"
+                    }
+                  }
+                },
+                "true": 600,
+                "false": 500
+              }
+            },
+            "align": "center",
+            "wrap": "truncate"
+          },
+          "layout": {
+            "widthMode": "fill",
+            "heightMode": "hug"
+          }
+        }
+      ]
+    }
+  ]
+}

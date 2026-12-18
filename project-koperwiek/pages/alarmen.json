@@ -1,0 +1,609 @@
+{
+  "id": "alarmen",
+  "title": {
+    "$loc": "Alarmen"
+  },
+  "icon": "bell",
+  "mainPadding": "16px",
+  "sections": {
+    "content": [
+      {
+        "id": "w378",
+        "type": "Container",
+        "name": "Page head",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "12px",
+          "wrap": true,
+          "align": "center",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w375",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug",
+              "direction": "row",
+              "gap": "18px",
+              "wrap": false,
+              "align": "center",
+              "justify": "flex-start",
+              "radius": "2px",
+              "paddingTop": "0",
+              "paddingRight": "0",
+              "paddingBottom": "0",
+              "paddingLeft": "0"
+            },
+            "children": [
+              {
+                "id": "w374",
+                "type": "Label",
+                "name": "Label",
+                "properties": {
+                  "text": {
+                    "$loc": "Alarmen"
+                  },
+                  "typography": "heading"
+                },
+                "layout": {
+                  "widthMode": "hug",
+                  "heightMode": "hug"
+                }
+              },
+              {
+                "id": "w369",
+                "type": "Container",
+                "name": "Container",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "hug",
+                  "heightMode": "hug",
+                  "direction": "row",
+                  "gap": "14px",
+                  "wrap": false,
+                  "align": "center",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w366",
+                    "type": "$component:alarm-count",
+                    "name": "alarm-count",
+                    "properties": {
+                      "icon": {
+                        "$static": {
+                          "path": "images/sym/prio1.svg"
+                        }
+                      },
+                      "count": {
+                        "$alarmCount": {
+                          "filter": "error"
+                        }
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "hug"
+                    }
+                  },
+                  {
+                    "id": "w367",
+                    "type": "$component:alarm-count",
+                    "name": "alarm-count",
+                    "properties": {
+                      "icon": {
+                        "$static": {
+                          "path": "images/sym/prio2.svg"
+                        }
+                      },
+                      "count": {
+                        "$alarmCount": {
+                          "filter": "warning"
+                        }
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "hug"
+                    }
+                  },
+                  {
+                    "id": "w368",
+                    "type": "$component:alarm-count",
+                    "name": "alarm-count",
+                    "properties": {
+                      "icon": {
+                        "$static": {
+                          "path": "images/sym/info.svg"
+                        }
+                      },
+                      "count": {
+                        "$alarmCount": {
+                          "filter": "info"
+                        }
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "hug"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "w376",
+            "type": "StretchSpacer",
+            "name": "Spacer",
+            "properties": {
+              "mode": "ratio",
+              "ratio": 1
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "grow": 1
+            }
+          },
+          {
+            "id": "w377",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug",
+              "direction": "row",
+              "gap": "12px",
+              "wrap": true,
+              "align": "center",
+              "justify": "flex-start",
+              "radius": "2px",
+              "paddingTop": "0",
+              "paddingRight": "0",
+              "paddingBottom": "0",
+              "paddingLeft": "0"
+            },
+            "children": [
+              {
+                "id": "w364",
+                "type": "ButtonRow",
+                "name": "Tab",
+                "properties": {
+                  "options": [
+                    {
+                      "label": {
+                        "$loc": {
+                          "key": "Actueel ({1})",
+                          "wildcards": {
+                            "1": {
+                              "$alarmCount": {
+                                "filter": "all"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "value": ""
+                    },
+                    {
+                      "label": {
+                        "$loc": "Journaal"
+                      },
+                      "value": "log"
+                    }
+                  ],
+                  "variable": {
+                    "$var": {
+                      "path": "HMI:AlarmTab"
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "hug",
+                  "heightMode": "fixed",
+                  "height": "48px"
+                }
+              },
+              {
+                "id": "w365",
+                "type": "Button",
+                "name": "Acknowledge all",
+                "properties": {
+                  "label": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "",
+                      "false": {
+                        "$loc": "Alles bevestigen"
+                      }
+                    }
+                  },
+                  "iconName": {
+                    "$static": {
+                      "type": "builtin",
+                      "name": "check"
+                    }
+                  },
+                  "variant": "outline",
+                  "radius": "2px",
+                  "interactable": {
+                    "$compare": {
+                      "left": {
+                        "$alarmCount": {
+                          "filter": "unacked"
+                        }
+                      },
+                      "operator": ">",
+                      "right": 0
+                    }
+                  },
+                  "actions": {
+                    "onPress": [
+                      {
+                        "type": "acknowledgeAllAlarms"
+                      }
+                    ]
+                  }
+                },
+                "layout": {
+                  "widthMode": "fixed",
+                  "width": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "48px",
+                      "false": "hug"
+                    }
+                  },
+                  "heightMode": "fixed",
+                  "height": "48px"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w380",
+        "type": "$component:card",
+        "name": "Current alarms",
+        "properties": {
+          "showTitle": false,
+          "visible": {
+            "$compare": {
+              "left": {
+                "$var": {
+                  "path": "HMI:AlarmTab"
+                }
+              },
+              "operator": "!==",
+              "right": "log"
+            }
+          }
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug"
+        },
+        "children": [
+          {
+            "id": "w379",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "paddingTop": "0",
+              "paddingRight": "0",
+              "paddingBottom": "0",
+              "paddingLeft": "0",
+              "direction": "column",
+              "gap": "0",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px"
+            },
+            "children": [
+              {
+                "id": "w370",
+                "type": "AlarmListManaged",
+                "name": "Alarms error",
+                "properties": {
+                  "title": "",
+                  "filterLevel": "error",
+                  "rowSize": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "compact",
+                      "false": "touch"
+                    }
+                  },
+                  "mark": "stripe",
+                  "show": "active",
+                  "showFilter": false,
+                  "ackMode": "off",
+                  "secondLine": "description",
+                  "visible": {
+                    "$compare": {
+                      "left": {
+                        "$alarmCount": {
+                          "filter": "error"
+                        }
+                      },
+                      "operator": ">",
+                      "right": 0
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                }
+              },
+              {
+                "id": "w371",
+                "type": "AlarmListManaged",
+                "name": "Alarms warning",
+                "properties": {
+                  "title": "",
+                  "filterLevel": "warning",
+                  "rowSize": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "compact",
+                      "false": "touch"
+                    }
+                  },
+                  "mark": "stripe",
+                  "show": "active",
+                  "showFilter": false,
+                  "ackMode": "off",
+                  "secondLine": "description",
+                  "visible": {
+                    "$compare": {
+                      "left": {
+                        "$alarmCount": {
+                          "filter": "warning"
+                        }
+                      },
+                      "operator": ">",
+                      "right": 0
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                }
+              },
+              {
+                "id": "w372",
+                "type": "AlarmListManaged",
+                "name": "Alarms info",
+                "properties": {
+                  "title": "",
+                  "filterLevel": "info",
+                  "rowSize": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "compact",
+                      "false": "touch"
+                    }
+                  },
+                  "mark": "stripe",
+                  "show": "active",
+                  "showFilter": false,
+                  "ackMode": "off",
+                  "secondLine": "description",
+                  "visible": {
+                    "$compare": {
+                      "left": {
+                        "$alarmCount": {
+                          "filter": "info"
+                        }
+                      },
+                      "operator": ">",
+                      "right": 0
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                }
+              },
+              {
+                "id": "w373",
+                "type": "Label",
+                "name": "Label",
+                "properties": {
+                  "text": {
+                    "$loc": "Geen actieve alarmen"
+                  },
+                  "typography": "body",
+                  "color": "var(--hmi-text-muted)",
+                  "align": "center",
+                  "visible": {
+                    "$compare": {
+                      "left": {
+                        "$alarmCount": {
+                          "filter": "all"
+                        }
+                      },
+                      "operator": "===",
+                      "right": 0
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "paddingTop": "32px",
+                  "paddingRight": "32px",
+                  "paddingBottom": "32px",
+                  "paddingLeft": "32px"
+                }
+              }
+            ],
+            "slot": "body"
+          }
+        ]
+      },
+      {
+        "id": "w383",
+        "type": "$component:card",
+        "name": "Journal",
+        "properties": {
+          "showTitle": false,
+          "visible": {
+            "$compare": {
+              "left": {
+                "$var": {
+                  "path": "HMI:AlarmTab"
+                }
+              },
+              "operator": "===",
+              "right": "log"
+            }
+          }
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug"
+        },
+        "children": [
+          {
+            "id": "w382",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "paddingTop": "0",
+              "paddingRight": "0",
+              "paddingBottom": "0",
+              "paddingLeft": "0",
+              "direction": "column",
+              "gap": "0",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px"
+            },
+            "children": [
+              {
+                "id": "w381",
+                "type": "AlarmListManaged",
+                "name": "AlarmListManaged",
+                "properties": {
+                  "title": "",
+                  "filterLevel": "",
+                  "rowSize": "touch",
+                  "mark": "stripe",
+                  "show": "history",
+                  "showFilter": false,
+                  "ackMode": "off",
+                  "secondLine": "description"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug"
+                }
+              }
+            ],
+            "slot": "body"
+          }
+        ]
+      }
+    ]
+  }
+}

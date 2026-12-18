@@ -1,0 +1,108 @@
+{
+  "name": "Alarm count",
+  "description": "Priority symbol with a count; dimmed at zero.",
+  "category": "Koperwiek",
+  "icon": {
+    "type": "builtin",
+    "name": "cube"
+  },
+  "componentProperties": {
+    "icon": {
+      "type": "image",
+      "label": "Symbol",
+      "mode": "value",
+      "defaultValue": {
+        "path": "images/sym/prio1.svg"
+      }
+    },
+    "count": {
+      "type": "integer",
+      "label": "Count",
+      "mode": "value",
+      "defaultValue": 0
+    },
+    "onDark": {
+      "type": "boolean",
+      "label": "On dark",
+      "mode": "value",
+      "defaultValue": false
+    }
+  },
+  "children": [
+    {
+      "id": "w83",
+      "type": "Container",
+      "name": "Alarm count",
+      "properties": {
+        "showWhenEmpty": true,
+        "background": "transparent"
+      },
+      "layout": {
+        "widthMode": "hug",
+        "heightMode": "hug",
+        "direction": "row",
+        "gap": "6px",
+        "wrap": false,
+        "align": "center",
+        "justify": "flex-start",
+        "radius": "2px",
+        "paddingTop": "0",
+        "paddingRight": "0",
+        "paddingBottom": "0",
+        "paddingLeft": "0"
+      },
+      "children": [
+        {
+          "id": "w81",
+          "type": "Image",
+          "name": "Image",
+          "properties": {
+            "src": {
+              "$componentProp": "icon"
+            },
+            "fit": "contain",
+            "alt": ""
+          },
+          "layout": {
+            "widthMode": "fixed",
+            "width": "16px",
+            "heightMode": "fixed",
+            "height": "16px"
+          }
+        },
+        {
+          "id": "w82",
+          "type": "Label",
+          "name": "Label",
+          "properties": {
+            "text": {
+              "$stringExpr": {
+                "template": "{1}",
+                "wildcards": {
+                  "1": {
+                    "$componentProp": "count"
+                  }
+                }
+              }
+            },
+            "typography": "code",
+            "color": {
+              "$if": {
+                "condition": {
+                  "$componentProp": "onDark"
+                },
+                "true": "#F3ECE7",
+                "false": "var(--hmi-text)"
+              }
+            },
+            "weight": 600
+          },
+          "layout": {
+            "widthMode": "hug",
+            "heightMode": "hug"
+          }
+        }
+      ]
+    }
+  ]
+}

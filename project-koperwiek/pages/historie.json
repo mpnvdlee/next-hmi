@@ -1,0 +1,1884 @@
+{
+  "id": "historie",
+  "title": {
+    "$loc": "Historie"
+  },
+  "icon": "chart-line",
+  "mainPadding": "16px",
+  "sections": {
+    "content": [
+      {
+        "id": "w415",
+        "type": "Container",
+        "name": "Page head",
+        "properties": {
+          "showWhenEmpty": true,
+          "background": "transparent"
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "hug",
+          "direction": "row",
+          "gap": "16px",
+          "wrap": true,
+          "align": "center",
+          "justify": "flex-start",
+          "radius": "2px",
+          "paddingTop": "0",
+          "paddingRight": "0",
+          "paddingBottom": "0",
+          "paddingLeft": "0"
+        },
+        "children": [
+          {
+            "id": "w413",
+            "type": "Label",
+            "name": "Label",
+            "properties": {
+              "text": {
+                "$loc": "Historie"
+              },
+              "typography": "heading"
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug"
+            }
+          },
+          {
+            "id": "w414",
+            "type": "StretchSpacer",
+            "name": "Spacer",
+            "properties": {
+              "mode": "ratio",
+              "ratio": 1
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug",
+              "grow": 1
+            }
+          },
+          {
+            "id": "w384",
+            "type": "ButtonRow",
+            "name": "Group",
+            "properties": {
+              "options": [
+                {
+                  "label": {
+                    "$loc": "Brouwhuis"
+                  },
+                  "value": ""
+                },
+                {
+                  "label": {
+                    "$loc": "Gistkelder"
+                  },
+                  "value": "gk"
+                },
+                {
+                  "label": {
+                    "$loc": "Utilities"
+                  },
+                  "value": "ut"
+                }
+              ],
+              "variable": {
+                "$var": {
+                  "path": "HMI:HistGroup"
+                }
+              }
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug"
+            }
+          },
+          {
+            "id": "w385",
+            "type": "ButtonRow",
+            "name": "Range",
+            "properties": {
+              "options": [
+                {
+                  "label": {
+                    "$loc": "1 u"
+                  },
+                  "value": ""
+                },
+                {
+                  "label": {
+                    "$loc": "8 u"
+                  },
+                  "value": "8h"
+                },
+                {
+                  "label": {
+                    "$loc": "24 u"
+                  },
+                  "value": "24h"
+                },
+                {
+                  "label": {
+                    "$loc": "7 d"
+                  },
+                  "value": "7d"
+                }
+              ],
+              "variable": {
+                "$var": {
+                  "path": "HMI:HistRange"
+                }
+              }
+            },
+            "layout": {
+              "widthMode": "hug",
+              "heightMode": "hug"
+            }
+          }
+        ]
+      },
+      {
+        "id": "w394",
+        "type": "$component:card",
+        "name": "Chart bh",
+        "properties": {
+          "showTitle": true,
+          "title": {
+            "$loc": "Brouwhuis — temperaturen"
+          },
+          "visible": {
+            "$compare": {
+              "left": {
+                "$var": {
+                  "path": "HMI:HistGroup"
+                }
+              },
+              "operator": "===",
+              "right": ""
+            }
+          }
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "fill"
+        },
+        "children": [
+          {
+            "id": "w393",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "fill",
+              "paddingTop": "10px",
+              "paddingRight": "16px",
+              "paddingBottom": "16px",
+              "paddingLeft": "16px",
+              "direction": "column",
+              "gap": "14px",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px"
+            },
+            "children": [
+              {
+                "id": "w391",
+                "type": "Container",
+                "name": "Pens",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "minHeight": "44px",
+                  "direction": "row",
+                  "gap": "8px",
+                  "wrap": true,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w386",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Heetwater"
+                      },
+                      "color": "#6FA8DC",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenHW"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:HW/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenHW"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w387",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Maischketel"
+                      },
+                      "color": "#B4532A",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenMT"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:MT/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenMT"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w388",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Filterkuip"
+                      },
+                      "color": "#D9A441",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenLT"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:LT/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenLT"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w389",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Kookketel"
+                      },
+                      "color": "#A8527A",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenKK"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:KK/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenKK"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w390",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Whirlpool"
+                      },
+                      "color": "#2E9AA6",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenWP"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:WP/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenWP"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "w392",
+                "type": "TrendChart",
+                "name": "TrendChart",
+                "properties": {
+                  "source": "history",
+                  "refreshInterval": 5,
+                  "showControls": false,
+                  "timeRange": {
+                    "$switch": {
+                      "value": {
+                        "$var": {
+                          "path": "HMI:HistRange"
+                        }
+                      },
+                      "cases": [
+                        {
+                          "when": "",
+                          "then": "1h"
+                        }
+                      ],
+                      "default": {
+                        "$var": {
+                          "path": "HMI:HistRange"
+                        }
+                      }
+                    }
+                  },
+                  "variables": {
+                    "$stringExpr": {
+                      "template": "{1}{2}{3}{4}{5}",
+                      "wildcards": {
+                        "1": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenHW"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:HW/Temp,"
+                          }
+                        },
+                        "2": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenMT"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:MT/Temp,"
+                          }
+                        },
+                        "3": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenLT"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:LT/Temp,"
+                          }
+                        },
+                        "4": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenKK"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:KK/Temp,"
+                          }
+                        },
+                        "5": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenWP"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:WP/Temp,"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "seriesColors": {
+                    "$stringExpr": {
+                      "template": "{1}{2}{3}{4}{5}",
+                      "wildcards": {
+                        "1": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenHW"
+                              }
+                            },
+                            "true": "",
+                            "false": "#6FA8DC,"
+                          }
+                        },
+                        "2": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenMT"
+                              }
+                            },
+                            "true": "",
+                            "false": "#B4532A,"
+                          }
+                        },
+                        "3": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenLT"
+                              }
+                            },
+                            "true": "",
+                            "false": "#D9A441,"
+                          }
+                        },
+                        "4": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenKK"
+                              }
+                            },
+                            "true": "",
+                            "false": "#A8527A,"
+                          }
+                        },
+                        "5": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenWP"
+                              }
+                            },
+                            "true": "",
+                            "false": "#2E9AA6,"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "fill",
+                  "minHeight": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "300px",
+                      "false": "420px"
+                    }
+                  }
+                }
+              }
+            ],
+            "slot": "body"
+          }
+        ]
+      },
+      {
+        "id": "w404",
+        "type": "$component:card",
+        "name": "Chart gk",
+        "properties": {
+          "showTitle": true,
+          "title": {
+            "$loc": "Gistkelder — tanktemperaturen"
+          },
+          "visible": {
+            "$compare": {
+              "left": {
+                "$var": {
+                  "path": "HMI:HistGroup"
+                }
+              },
+              "operator": "===",
+              "right": "gk"
+            }
+          }
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "fill"
+        },
+        "children": [
+          {
+            "id": "w403",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "fill",
+              "paddingTop": "10px",
+              "paddingRight": "16px",
+              "paddingBottom": "16px",
+              "paddingLeft": "16px",
+              "direction": "column",
+              "gap": "14px",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px"
+            },
+            "children": [
+              {
+                "id": "w401",
+                "type": "Container",
+                "name": "Pens",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "minHeight": "44px",
+                  "direction": "row",
+                  "gap": "8px",
+                  "wrap": true,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w395",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "CCT 1"
+                      },
+                      "color": "#B4532A",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenC0"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:CCT/[0]/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenC0"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w396",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "CCT 2"
+                      },
+                      "color": "#2E9AA6",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenC1"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:CCT/[1]/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenC1"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w397",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "CCT 3"
+                      },
+                      "color": "#D9A441",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenC2"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:CCT/[2]/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenC2"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w398",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "CCT 4"
+                      },
+                      "color": "#2F6FB3",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenC3"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:CCT/[3]/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenC3"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w399",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "CCT 5"
+                      },
+                      "color": "#A8527A",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenC4"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:CCT/[4]/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenC4"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w400",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "CCT 6"
+                      },
+                      "color": "#6B5F59",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenC5"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:CCT/[5]/Temp"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenC5"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "w402",
+                "type": "TrendChart",
+                "name": "TrendChart",
+                "properties": {
+                  "source": "history",
+                  "refreshInterval": 5,
+                  "showControls": false,
+                  "timeRange": {
+                    "$switch": {
+                      "value": {
+                        "$var": {
+                          "path": "HMI:HistRange"
+                        }
+                      },
+                      "cases": [
+                        {
+                          "when": "",
+                          "then": "1h"
+                        }
+                      ],
+                      "default": {
+                        "$var": {
+                          "path": "HMI:HistRange"
+                        }
+                      }
+                    }
+                  },
+                  "variables": {
+                    "$stringExpr": {
+                      "template": "{1}{2}{3}{4}{5}{6}",
+                      "wildcards": {
+                        "1": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC0"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:CCT/[0]/Temp,"
+                          }
+                        },
+                        "2": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC1"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:CCT/[1]/Temp,"
+                          }
+                        },
+                        "3": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC2"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:CCT/[2]/Temp,"
+                          }
+                        },
+                        "4": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC3"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:CCT/[3]/Temp,"
+                          }
+                        },
+                        "5": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC4"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:CCT/[4]/Temp,"
+                          }
+                        },
+                        "6": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC5"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:CCT/[5]/Temp,"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "seriesColors": {
+                    "$stringExpr": {
+                      "template": "{1}{2}{3}{4}{5}{6}",
+                      "wildcards": {
+                        "1": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC0"
+                              }
+                            },
+                            "true": "",
+                            "false": "#B4532A,"
+                          }
+                        },
+                        "2": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC1"
+                              }
+                            },
+                            "true": "",
+                            "false": "#2E9AA6,"
+                          }
+                        },
+                        "3": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC2"
+                              }
+                            },
+                            "true": "",
+                            "false": "#D9A441,"
+                          }
+                        },
+                        "4": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC3"
+                              }
+                            },
+                            "true": "",
+                            "false": "#2F6FB3,"
+                          }
+                        },
+                        "5": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC4"
+                              }
+                            },
+                            "true": "",
+                            "false": "#A8527A,"
+                          }
+                        },
+                        "6": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenC5"
+                              }
+                            },
+                            "true": "",
+                            "false": "#6B5F59,"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "fill",
+                  "minHeight": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "300px",
+                      "false": "420px"
+                    }
+                  }
+                }
+              }
+            ],
+            "slot": "body"
+          }
+        ]
+      },
+      {
+        "id": "w412",
+        "type": "$component:card",
+        "name": "Chart ut",
+        "properties": {
+          "showTitle": true,
+          "title": {
+            "$loc": "Utilities"
+          },
+          "visible": {
+            "$compare": {
+              "left": {
+                "$var": {
+                  "path": "HMI:HistGroup"
+                }
+              },
+              "operator": "===",
+              "right": "ut"
+            }
+          }
+        },
+        "layout": {
+          "widthMode": "fill",
+          "heightMode": "fill"
+        },
+        "children": [
+          {
+            "id": "w411",
+            "type": "Container",
+            "name": "Container",
+            "properties": {
+              "showWhenEmpty": true,
+              "background": "transparent"
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "fill",
+              "paddingTop": "10px",
+              "paddingRight": "16px",
+              "paddingBottom": "16px",
+              "paddingLeft": "16px",
+              "direction": "column",
+              "gap": "14px",
+              "wrap": false,
+              "align": "stretch",
+              "justify": "flex-start",
+              "radius": "2px"
+            },
+            "children": [
+              {
+                "id": "w409",
+                "type": "Container",
+                "name": "Pens",
+                "properties": {
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "minHeight": "44px",
+                  "direction": "row",
+                  "gap": "8px",
+                  "wrap": true,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "2px",
+                  "paddingTop": "0",
+                  "paddingRight": "0",
+                  "paddingBottom": "0",
+                  "paddingLeft": "0"
+                },
+                "children": [
+                  {
+                    "id": "w405",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Stoom"
+                      },
+                      "color": "#A8527A",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenST"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} bar",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:UT/Steam"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenST"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w406",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Glycol"
+                      },
+                      "color": "#2E9AA6",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenGL"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} °C",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:UT/Glycol"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenGL"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w407",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "CO₂ gistkelder"
+                      },
+                      "color": "#D0312D",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenCO"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} vol%",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:UT/CO2"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenCO"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  },
+                  {
+                    "id": "w408",
+                    "type": "$component:pen-toggle",
+                    "name": "pen-toggle",
+                    "properties": {
+                      "name": {
+                        "$loc": "Koudwatertank"
+                      },
+                      "color": "#6FA8DC",
+                      "on": {
+                        "$not": {
+                          "value": {
+                            "$var": {
+                              "path": "HMI:PenCW"
+                            }
+                          }
+                        }
+                      },
+                      "value": {
+                        "$if": {
+                          "condition": {
+                            "$compare": {
+                              "left": {
+                                "$viewport": {
+                                  "field": "size"
+                                }
+                              },
+                              "operator": "===",
+                              "right": "phone"
+                            }
+                          },
+                          "true": "",
+                          "false": {
+                            "$stringExpr": {
+                              "template": "{Round1(1)} %",
+                              "wildcards": {
+                                "1": {
+                                  "$var": {
+                                    "path": "PLC:UT/ColdWaterLevel"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "onPress": {
+                        "onPress": [
+                          {
+                            "type": "toggleDataVariable",
+                            "target": {
+                              "$var": {
+                                "path": "HMI:PenCW"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "layout": {
+                      "widthMode": "hug",
+                      "heightMode": "fixed",
+                      "height": "44px"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "w410",
+                "type": "TrendChart",
+                "name": "TrendChart",
+                "properties": {
+                  "source": "history",
+                  "refreshInterval": 5,
+                  "showControls": false,
+                  "timeRange": {
+                    "$switch": {
+                      "value": {
+                        "$var": {
+                          "path": "HMI:HistRange"
+                        }
+                      },
+                      "cases": [
+                        {
+                          "when": "",
+                          "then": "1h"
+                        }
+                      ],
+                      "default": {
+                        "$var": {
+                          "path": "HMI:HistRange"
+                        }
+                      }
+                    }
+                  },
+                  "variables": {
+                    "$stringExpr": {
+                      "template": "{1}{2}{3}{4}",
+                      "wildcards": {
+                        "1": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenST"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:UT/Steam,"
+                          }
+                        },
+                        "2": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenGL"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:UT/Glycol,"
+                          }
+                        },
+                        "3": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenCO"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:UT/CO2,"
+                          }
+                        },
+                        "4": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenCW"
+                              }
+                            },
+                            "true": "",
+                            "false": "PLC:UT/ColdWaterLevel,"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "seriesColors": {
+                    "$stringExpr": {
+                      "template": "{1}{2}{3}{4}",
+                      "wildcards": {
+                        "1": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenST"
+                              }
+                            },
+                            "true": "",
+                            "false": "#A8527A,"
+                          }
+                        },
+                        "2": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenGL"
+                              }
+                            },
+                            "true": "",
+                            "false": "#2E9AA6,"
+                          }
+                        },
+                        "3": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenCO"
+                              }
+                            },
+                            "true": "",
+                            "false": "#D0312D,"
+                          }
+                        },
+                        "4": {
+                          "$if": {
+                            "condition": {
+                              "$var": {
+                                "path": "HMI:PenCW"
+                              }
+                            },
+                            "true": "",
+                            "false": "#6FA8DC,"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "layout": {
+                  "widthMode": "fill",
+                  "heightMode": "fill",
+                  "minHeight": {
+                    "$if": {
+                      "condition": {
+                        "$compare": {
+                          "left": {
+                            "$viewport": {
+                              "field": "size"
+                            }
+                          },
+                          "operator": "===",
+                          "right": "phone"
+                        }
+                      },
+                      "true": "300px",
+                      "false": "420px"
+                    }
+                  }
+                }
+              }
+            ],
+            "slot": "body"
+          }
+        ]
+      }
+    ]
+  }
+}
