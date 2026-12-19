@@ -152,6 +152,20 @@ def test_delivery_keys_add_recipe_parameters_and_whole_array_elements() -> None:
     assert manager._delivery_keys({"DS:Motors/[1]"}, shared) == {"DS:Motors/[1]", "DS:Setpoint"}
 
 
+def test_shared_keys_include_alarm_value_bindings() -> None:
+    """An active alarm's `{n}` placeholders read their variables live on any
+    page, so every client receives them whether or not a screen binds them."""
+
+    class _Alarms:
+        def get_value_keys(self) -> set[str]:
+            return {"DS:Temp"}
+
+    manager = WebSocketManager()
+    manager.set_alarm_manager(_Alarms())
+
+    assert manager._shared_value_keys() == {"DS:Temp"}
+
+
 class _ParkedWebSocket(FakeWebSocket):
     """Every send parks until ``release`` is set."""
 

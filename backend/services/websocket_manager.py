@@ -377,14 +377,18 @@ class WebSocketManager:
 
     def _shared_value_keys(self) -> set[str]:
         """Keys every client reads whatever its page: a recipe's parameters,
-        which the client compares against the loaded dataset itself."""
-        if self._recipe_manager is None:
-            return set()
-        return {
-            build_var_key(ds_name, path)
-            for ds_name, paths in self._recipe_manager.get_parameter_paths_by_datasource().items()
-            for path in paths
-        }
+        which the client compares against the loaded dataset itself, and the
+        alarms' `values` bindings, which fill an active alarm's text live."""
+        keys: set[str] = set()
+        if self._recipe_manager is not None:
+            keys = {
+                build_var_key(ds_name, path)
+                for ds_name, paths in self._recipe_manager.get_parameter_paths_by_datasource().items()
+                for path in paths
+            }
+        if self._alarm_manager is not None:
+            keys |= self._alarm_manager.get_value_keys()
+        return keys
 
     def _delivery_keys(self, promoted: set[str], shared: set[str]) -> set[str]:
         """Every key a client holding *promoted* receives: those keys, the
@@ -789,7 +793,7 @@ class WebSocketManager:
         """
         if self._datasource_manager is None or self._opcua_pool is None:
             return
-        # A recipe edit changes what every client receives; cheap per client.
+        # A recipe or alarm edit changes what every client receives; cheap per client.
         shared = self._shared_value_keys()
         for client_id in list(self._client_keys):
             self._client_keys[client_id] = self._delivery_keys(

@@ -27,8 +27,9 @@ const LIVE_CONTEXT: EvaluationContext = STORE_VARIABLE_RESOLVERS;
 /**
  * Fill the `{1}`, `{Round1(2)}` … placeholders of alarm text with entry n of
  * the alarm's values: read live from `liveRefs` (its `$var` bindings) while it
- * is active, else the raw value stored when it fired. '—' where there is none —
- * a row from before values were stored, or a variable with no value yet.
+ * is active and the value has arrived, else the raw value stored when it
+ * fired. '—' where there is neither — a row from before values were stored,
+ * or a variable with no value yet.
  */
 export function formatAlarmValues(
   text: string,
@@ -37,7 +38,8 @@ export function formatAlarmValues(
 ): string {
   return fillPlaceholders(text, (key) => {
     const i = Number(key) - 1;
-    const value = liveRefs ? evaluatePropertyValue(liveRefs[i], LIVE_CONTEXT) : stored?.[i];
+    const live = liveRefs ? evaluatePropertyValue(liveRefs[i], LIVE_CONTEXT) : undefined;
+    const value = live ?? stored?.[i];
     if (value == null) return '—';
     return typeof value === 'number' ? value : String(value);
   });

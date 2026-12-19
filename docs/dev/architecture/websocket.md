@@ -260,7 +260,8 @@ integer digits keeps them too — and writes it back as a string.
     promoted as that one element.
   - `var_update` frames are per client: a client receives the keys its last
     `set_context` resolved to, the elements of any struct array it binds
-    whole, and every recipe parameter — nothing else.
+    whole, every recipe parameter and every alarm `values` binding (so an
+    active alarm's text fills live on any page) — nothing else.
   - Only enabled variables are answered or subscribed. A key naming a variable
     that is not enabled in its datasource (or that a re-browse found gone from
     the server) gets no value, cached or freshly read, and no fast

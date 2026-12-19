@@ -153,6 +153,12 @@ class AlarmManager:
                 result.setdefault(ds, set()).add(path)
             return result
 
+    def get_value_keys(self) -> set[str]:
+        """Composite keys of every alarm's `values` bindings — what a client
+        needs to fill an active alarm's `{n}` placeholders live."""
+        with self._lock:
+            return set(self._value_keys)
+
     def _rebuild_trigger_map(self) -> None:
         """Rebuild the mapping from composite variable keys to alarm definitions."""
         self._trigger_map.clear()

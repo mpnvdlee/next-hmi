@@ -132,6 +132,12 @@ describe('useAlarmText placeholders', () => {
     expect(result.current(TEXT, active)).toBe('Temp 12,0 at 2');
   });
 
+  it('falls back to the stored value while a live one has not arrived', () => {
+    useVariableStore.setState({ values: {} });
+    const { result } = renderHook(() => useAlarmText());
+    expect(result.current(TEXT, active)).toBe('Temp 80,0 at x');
+  });
+
   it('shows the value stored at fire time once cleared, and — without one', () => {
     const { result } = renderHook(() => useAlarmText());
     expect(result.current(TEXT, { id: 'hist-1', values: [80.04, 'x'] })).toBe('Temp 80,0 at x');
