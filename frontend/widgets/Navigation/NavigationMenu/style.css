@@ -1,11 +1,6 @@
-/* No width here on purpose. The root carries `.hmi-component` and
-   `selfLayoutStyle()`, so the menu sizes from the Layout panel like every other
-   widget — including the Hug the panel shows as the default, which a hard
-   `width: 100%` used to override whatever the author (or their container's
-   Align) asked for. */
-/* The colour props arrive as --hmi-navmenu-bg / -text / -active / -active-text,
-   set only when given; unset, each falls back to the theme token it replaces.
-   The flyout is portalled out of the menu, so it derives its own copy. */
+/* No width on purpose: `.hmi-component` and `selfLayoutStyle()` size the menu
+   from the Layout panel like every other widget. */
+/* Colour props, set only when given; the portalled flyout derives its own copy. */
 .hmi-navmenu,
 .hmi-navmenu__flyout {
   --hmi-navmenu-accent: var(--hmi-navmenu-active, var(--hmi-accent));
@@ -27,11 +22,9 @@
   transition: width 0.2s ease;
 }
 
-/* Sidebar chrome for a menu dropped straight into a shell region — a region
-   renders its widgets as its own DOM children, each in a `display: contents`
-   widget wrapper, so this is the bare "menu is the sidebar" shape. Chrome only: the width that used to live here pinned the
-   box against the Layout panel, which is the one thing this widget must not
-   do. */
+/* Sidebar chrome for a menu dropped straight into a shell region (each widget
+   sits in a `display: contents` wrapper). Chrome only: the width is the Layout
+   panel's. */
 [data-region] > .hmi-preview-node > .hmi-navmenu {
   background: var(--hmi-navmenu-bg, var(--hmi-surface));
   border-right: 1px solid var(--hmi-border);
@@ -259,10 +252,7 @@
 
 .hmi-navmenu__link--active-bg::before,
 .hmi-navmenu__link--active-underline::before,
-.hmi-navmenu__link--active-solid::before {
-  display: none;
-}
-
+.hmi-navmenu__link--active-solid::before,
 /* ── Icon over label: a tab-bar button, the caption under its icon ────── */
 .hmi-navmenu--icon-over-label .hmi-navmenu__link {
   flex-direction: column;
@@ -274,10 +264,6 @@
 .hmi-navmenu--icon-over-label .hmi-navmenu__title {
   flex: none;
   font-size: var(--hmi-type-caption-size);
-}
-
-.hmi-navmenu--icon-over-label .hmi-navmenu__link--active::before {
-  display: none;
 }
 
 /* ── Horizontal orientation (top-bar layout) ───────────────────────────── */
@@ -379,10 +365,7 @@
   gap: var(--hmi-space-snug);
 }
 
-/* Chrome only, for the same reason as the rule above: the width the sidebar
-   used to pin at each breakpoint is the author's to set from the Layout panel.
-   Leaving those pins behind is what made a region-hosted menu hug above
-   1024px and then jump to a hard 176px below it. */
+/* Chrome only, as above: the width stays the Layout panel's. */
 @media (max-width: 768px) {
   [data-region] > .hmi-preview-node > .hmi-navmenu {
     max-height: 220px;
