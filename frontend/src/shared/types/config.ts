@@ -605,10 +605,10 @@ export type OverlayBackdrop = 'dim' | 'none';
 /** A property source standing in for a fixed value, read when the action runs. */
 export type Sourced = { [source: `$${string}`]: unknown };
 
-/** Bounding box of a trigger element, captured for anchored placement. */
 /** Where a numpad opens; `anchored` beside the widget it edits. */
 export type NumpadPosition = 'center' | 'bottom-right' | 'anchored';
 
+/** Bounding box of a trigger element, captured for anchored placement. */
 export interface AnchorRect {
   top: number;
   left: number;

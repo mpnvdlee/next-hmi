@@ -103,7 +103,7 @@ opens either gets it. Columns is numpad-only; the keyboard's key widths come fro
 | Token | Controls | Theme JSON path | Empty means |
 | ------ | ------ | ------ | ------ |
 | `--hmi-numpad-columns` | `3`, or `4` = Back / Clear / Enter in a fourth column | `numpad.columns` | (never empty) |
-| `--hmi-numpad-key-size` | Key width and minimum height | `numpad.key_size` | Width of a three-column 188px panel; height 48px on the numpad, padding-driven on the keyboard |
+| `--hmi-numpad-key-size` | Key width and minimum height | `numpad.key_size` | Width of a three-column 188px panel; height 48px on the popup numpad, padding-driven on the keyboard and an inline keypad |
 | `--hmi-numpad-gap` | Gap between keys | `numpad.gap` | `--hmi-virtual-panel-gap-compact` |
 | `--hmi-numpad-key-font` | Key font family | `numpad.key_font` | `--hmi-type-body-font` |
 | `--hmi-numpad-key-font-size` | Key font size (numpad Back / Clear / Enter and keyboard modifiers stay caption size) | `numpad.key_font_size` | `--hmi-type-body-size` |

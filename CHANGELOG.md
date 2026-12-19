@@ -13,6 +13,11 @@ heading.
 
 ### Changed
 
+- **The numpad's range line is translated whole.** Its dictionary keys are
+  now `Min: {1} · Max: {2}`, `Min: {1}` and `Max: {1}` instead of `Min` and
+  `Max`, so a language can word and order the line; translations of `Min`
+  and `Max` need re-entering under the new keys.
+
 - **A component's Value input follows what the page passes.** A status
   text, a formatted reading, a colour chosen by a condition or a
   translation given to a component stayed as it was when the page opened,

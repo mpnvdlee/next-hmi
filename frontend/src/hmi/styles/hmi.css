@@ -859,6 +859,11 @@
   box-shadow: none;
 }
 
+/* The 48 px default is for a docked pad; an inline keypad keeps its widget's scale. */
+.hmi-virtual-input__panel--inline .hmi-virtual-input__key {
+  min-height: var(--hmi-numpad-key-size, auto);
+}
+
 @media (max-width: 820px) {
   .hmi-virtual-input__dock--center {
     bottom: var(--hmi-virtual-dock-offset-mobile);
