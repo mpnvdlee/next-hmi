@@ -740,6 +740,10 @@ async def write_value(
     """
     if datasource_manager is None:
         return WriteOutcome(False, REASON_OPCUA_UNREACHABLE)
+    ds_entry = datasource_manager.get(ds_name)
+    if ds_entry is not None and ds_entry.ds_type == "local":
+        # Its values live in each browser, which writes them itself.
+        return WriteOutcome(False, REASON_READ_ONLY)
 
     word_path, bit = split_bit(datasource_manager, ds_name, path)
     if bit is not None:

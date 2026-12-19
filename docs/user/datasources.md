@@ -158,6 +158,12 @@ No PLC handy? A **static** datasource is a variable tree you define by hand, wit
 > [!NOTE]
 > **Static values live in memory only.** Every variable starts at its **Initial** value, or its type's zero value (`0`, `false`, `""`, and `1970-01-01T00:00:00.000Z` for a DateTime) when none is set, and holds whatever the HMI writes to it while the project runs. Writes are never saved, so a restart puts the whole tree back to its initial values — the definitions persist, the runtime values don't. Changing a variable's initial value resets it on save.
 
+## Keep per-screen state in a local datasource
+
+A **local** datasource is built like a static one — **Local Variables (per browser)** in the `+` menu, the same variable table and **Initial** column — but each browser holds its own copy of the values. Use it for state that belongs to one screen rather than the plant: the selected tab, a chosen recipe line, a filter, a "show details" switch. Two panels on the same project each keep their own value; writes from a button, an input or an action change only the browser they happen in.
+
+Every variable starts at its initial value when the HMI is opened and keeps what is written to it until the page is reloaded, across page changes and a lost connection alike. The server never sees the values, so an alarm, the historian or a recipe cannot use a local variable, and a local variable cannot be bound bit by bit or as a whole struct — bind its variables (or array elements) one by one.
+
 ## Browse the address space into a tree
 
 Open the datasource and browse. Each variable is recorded with its real OPC-UA **data type**, whether it's **writable**, and (for arrays) its **length**. Variables live in a tree of four bindable shapes plus organising folders:

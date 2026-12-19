@@ -1051,3 +1051,22 @@ async def test_a_disabled_static_variable_is_refused_and_stays_unread():
     outcome = await write_service.write_value(dm, None, "DS", "Limit", 999)
     assert outcome.reason == write_service.REASON_DISABLED
     assert dm.get_cached_values({"DS:Limit"}) == {}
+
+
+@pytest.mark.asyncio
+async def test_a_local_datasource_is_described_but_never_held_or_written_by_the_server():
+    dm = DatasourceManager()
+    dm.apply_config("UI", {
+        "name": "UI",
+        "type": "local",
+        "variables": [
+            {"kind": "variable", "display_name": "Tab", "data_type": "Int32", "enabled": True,
+             "writable": True, "value": 2},
+        ],
+    })
+
+    meta = dm.variable_metadata({"UI:Tab"})["UI:Tab"]
+    assert (meta["local"], meta["initial"]) == (True, 2)
+    assert dm.snapshot() == {}
+    outcome = await write_service.write_value(dm, None, "UI", "Tab", 3)
+    assert outcome == write_service.WriteOutcome(False, write_service.REASON_READ_ONLY)

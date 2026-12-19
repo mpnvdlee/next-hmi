@@ -1,8 +1,9 @@
+import { DATASOURCE_CAPABILITIES, type DatasourceType } from '@shared/types/datasource';
 import Button from '../../ui/Button';
 import HeaderSearch from '../../ui/HeaderSearch';
 
 interface ToolbarState {
-  dsType: string;
+  dsType: DatasourceType;
   showLive: boolean;
   filter: string;
   browsing: boolean;
@@ -67,7 +68,7 @@ export default function DatasourceVariableToolbar({ state, actions }: Props) {
         placeholder="Filter by name, node ID or type…"
       />
 
-      {dsType !== 'static' && (
+      {!DATASOURCE_CAPABILITIES[dsType].inMemory && (
         <Button variant="primary" size="sm" onClick={onBrowse} disabled={browsing}>
           {browsing ? 'Browsing…' : 'Browse PLC'}
         </Button>

@@ -121,6 +121,11 @@ class DatasourceEntry:
                 meta["min"] = var_entry["min"]
             if var_entry.get("max") is not None:
                 meta["max"] = var_entry["max"]
+            if self.ds_type == "local":
+                # Each browser holds its own value, starting here; the server
+                # keeps none and sends none.
+                meta["local"] = True
+                meta["initial"] = DatasourceManager._static_default(var_entry)
             result[key] = meta
         # Struct and array-of-struct folders
         for folder_path, fentry in self.folder_registry.items():
@@ -778,7 +783,8 @@ class DatasourceManager:
         "timespan": 0.0,
     }
 
-    def _static_default(self, var_entry: dict[str, Any]) -> Any:
+    @classmethod
+    def _static_default(cls, var_entry: dict[str, Any]) -> Any:
         """Return the initial ``value`` configured on *var_entry*; without one,
         a zero-value, or an array of zeros if it's an array."""
         try:
@@ -793,12 +799,12 @@ class DatasourceManager:
         if initial is not None:
             return json_ready(initial)
         data_type = str(var_entry.get("data_type", ""))
-        if data_type.lower() not in self._STATIC_DEFAULTS:
+        if data_type.lower() not in cls._STATIC_DEFAULTS:
             logger.warning(
                 "Unknown data_type %r for variable %r — defaulting to 0",
                 data_type, var_entry.get("display_name", "?"),
             )
-        default = self._STATIC_DEFAULTS.get(data_type.lower(), 0)
+        default = cls._STATIC_DEFAULTS.get(data_type.lower(), 0)
         if is_fixed_array(var_entry):
             return [default] * var_entry["array_length"]
         if is_dynamic_array(var_entry):

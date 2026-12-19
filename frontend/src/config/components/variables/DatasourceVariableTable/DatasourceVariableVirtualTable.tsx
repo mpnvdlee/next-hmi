@@ -1,6 +1,10 @@
 import { useState, type CSSProperties } from 'react';
 import type { RefObject } from 'react';
-import type { DatasourceType, VariableEntry } from '@shared/types/datasource';
+import {
+  DATASOURCE_CAPABILITIES,
+  type DatasourceType,
+  type VariableEntry,
+} from '@shared/types/datasource';
 import { FolderRowCells, VariableRowCells, ArrayElementRowCells } from './rowRenderers';
 import { SHOW_RANGE_COLUMNS } from './useDatasourceTableRows';
 import type { RowItem } from '@config/components/ui/datasourceTreeHelpers';
@@ -248,7 +252,7 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
                 ? 'No variables match the filter.'
                 : isEditable
                   ? 'No variables configured. Right-click to add.'
-                  : dsType !== 'static'
+                  : !DATASOURCE_CAPABILITIES[dsType].inMemory
                     ? 'No variables configured. Use "Browse PLC" to discover.'
                     : 'No variables configured.'}
             </div>

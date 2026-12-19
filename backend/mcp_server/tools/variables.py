@@ -17,6 +17,7 @@ from core.storage import (
 )
 from core.validation import is_valid_datasource_name, validate_variable_write_fields
 from core.value_types import representative_opcua_type, to_simple_type
+from models.datasource import IN_MEMORY_TYPES
 from services.datasource_manager import datasource_manager
 from services.datasource_sync import apply_datasource_change, enabled_paths
 
@@ -326,7 +327,7 @@ async def variables_add(
             "display_name": name,
             "data_type": representative_opcua_type(to_simple_type(data_type)),
             "enabled": True,
-            "writable": ds_type == "static",
+            "writable": ds_type in IN_MEMORY_TYPES,
         }
         if settings:
             new_entry.update(settings)

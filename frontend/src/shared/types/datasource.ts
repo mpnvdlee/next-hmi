@@ -1,6 +1,6 @@
 // ── Datasource types ─────────────────────────────────────────────────────────
 
-export type DatasourceType = 'opcua-client' | 'static' | 'opcua-test-server';
+export type DatasourceType = 'opcua-client' | 'static' | 'opcua-test-server' | 'local';
 
 /** How the variable-table UI treats each datasource type, so call sites look up
  *  a capability instead of branching on the type string. */
@@ -13,16 +13,40 @@ interface DatasourceCapabilities {
   dualType: boolean;
   /** Variables start at a configured `value` the HMI serves itself. */
   initialValue: boolean;
+  /** Held in memory by the HMI, not on a server: no settings, nothing to
+   *  browse, always available. */
+  inMemory: boolean;
 }
 
 export const DATASOURCE_CAPABILITIES: Record<DatasourceType, DatasourceCapabilities> = {
-  'opcua-client': { editable: false, typeEditor: 'simple', dualType: true, initialValue: false },
-  static: { editable: true, typeEditor: 'simple', dualType: false, initialValue: true },
+  'opcua-client': {
+    editable: false,
+    typeEditor: 'simple',
+    dualType: true,
+    initialValue: false,
+    inMemory: false,
+  },
+  static: {
+    editable: true,
+    typeEditor: 'simple',
+    dualType: false,
+    initialValue: true,
+    inMemory: true,
+  },
   'opcua-test-server': {
     editable: true,
     typeEditor: 'opcua',
     dualType: false,
     initialValue: true,
+    inMemory: false,
+  },
+  // Like static, but each browser holds its own values, from the initial one.
+  local: {
+    editable: true,
+    typeEditor: 'simple',
+    dualType: false,
+    initialValue: true,
+    inMemory: true,
   },
 };
 
@@ -250,6 +274,7 @@ function defaultSettings(type: DatasourceType): DatasourceSettings {
         priority_ws_batch_ms: 10,
       };
     case 'static':
+    case 'local':
       return {};
     case 'opcua-test-server':
       return {

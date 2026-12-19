@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useRef } from 'react';
+import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { readStoredValue, useVariableStore } from '../store/variableStore';
 import { buildVarKey } from '@shared/types/datasource';
@@ -31,6 +31,7 @@ import { PageGroupStackContext, pickPageGroup } from '../components/PageGroupSta
 import type { EvaluationContext, ResolvedValue } from '../utils/propertySourceEval';
 import { analyzePropertyValue } from '../utils/analyzePropertyValue';
 import { useViewport, getViewportSnapshot } from './useViewport';
+import { noSubscribe } from './useLiveScalars';
 
 /** Stable, so an `accounts` list memo holds for a non-admin. */
 const NO_ACCOUNTS: UserAccount[] = [];
@@ -151,8 +152,20 @@ export function useEvalContext(stores?: number): EvaluationContext {
   const recipeConfig = useRecipeStore((s) => (follows & RECIPES ? s.config : null));
   const recipeLoaded = useRecipeStore((s) => (follows & RECIPES ? s.loaded : null));
   const deviceInfo = useDeviceInfoStore((s) => (follows & DEVICE ? s.info : null));
-  const wsConnected = useVariableStore((s) => (follows & CONNECTIONS ? s.wsConnected : null));
-  const opcuaConnected = useVariableStore((s) => (follows & CONNECTIONS ? s.opcuaConnected : null));
+  // Through useSyncExternalStore, so a reader that does not follow them
+  // registers no variable-store listener: every widget runs this hook.
+  const followsConnections = (follows & CONNECTIONS) !== 0;
+  const subscribeConnections = followsConnections ? useVariableStore.subscribe : noSubscribe;
+  const readWsConnected = () =>
+    followsConnections ? useVariableStore.getState().wsConnected : null;
+  const readOpcuaConnected = () =>
+    followsConnections ? useVariableStore.getState().opcuaConnected : null;
+  const wsConnected = useSyncExternalStore(subscribeConnections, readWsConnected, readWsConnected);
+  const opcuaConnected = useSyncExternalStore(
+    subscribeConnections,
+    readOpcuaConnected,
+    readOpcuaConnected,
+  );
   // Subscribe so consumers re-render when these change, but read them fresh
   // via getState()/getViewportSnapshot() inside resolvers — keeps the evalCtx
   // reference stable so downstream useMemos don't invalidate on every tick.
@@ -211,9 +224,11 @@ export function useEvalContext(stores?: number): EvaluationContext {
         resolveDevice: (field) => useDeviceInfoStore.getState().info?.[field] ?? null,
 
         // Only an OPC-UA client reports a connection; the HMI serves every other
-        // datasource itself, so it is reached while the backend is.
+        // datasource itself, so it is reached while the backend is — a local
+        // one, held in this browser, always.
         resolveDatasourceState: (name) => {
           const state = useVariableStore.getState();
+          if (state.localDatasources.includes(name)) return 'connected';
           if (!state.wsConnected) return 'offline';
           return state.opcuaConnected[name] === false ? 'disconnected' : 'connected';
         },

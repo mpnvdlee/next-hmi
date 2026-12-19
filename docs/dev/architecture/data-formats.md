@@ -772,6 +772,7 @@ Supported datasource types:
 - `opcua-client`
 - `static`
 - `opcua-test-server`
+- `local` — shaped like `static` (no settings, a hand-made variable tree), but each browser holds its own values from `value` on; the server keeps none (see [websocket.md](websocket.md), `var_metadata`)
 
 Example shape:
 
@@ -863,7 +864,7 @@ Leaf variables:
 Notes:
 
 - `kind` may be left out on a leaf: every node that is not a `folder` is read as a variable
-- `value` is the initial value on static and `opcua-test-server` datasources (ignored elsewhere). It is converted to `data_type` with the same conversion a write gets; on an array a list sets the elements and a scalar fills every element. A value the variable refuses is rejected on save. A static variable goes back to it when `value` (or the variable's shape) changes, and the test server starts its node at it; values written at runtime are never saved back here. A read-only test-server node still moves away from it on the simulated wave
+- `value` is the initial value on static, `local` and `opcua-test-server` datasources (ignored elsewhere). It is converted to `data_type` with the same conversion a write gets; on an array a list sets the elements and a scalar fills every element. A value the variable refuses is rejected on save. A static variable goes back to it when `value` (or the variable's shape) changes, and the test server starts its node at it; values written at runtime are never saved back here. A read-only test-server node still moves away from it on the simulated wave
 - `writable` is optional and usually present after browse or manual editing
 - `min`/`max` are optional and only meaningful on numeric variables — configured from the datasource variable table (scalars and struct fields alike). Surfaced through `variable_metadata()` (top-level `min`/`max` for scalars, `fieldRanges: { field_name: { min?, max? } }` for structs) and exposed to custom widgets via the `useVariableMeta` SDK hook (see [../reference/custom-widgets.md](../reference/custom-widgets.md)).
 - `sim_min`/`sim_max` are optional and read only by the bundled test server (`opcua-test-server`). With **both** set and `sim_min < sim_max`, the simulated wave for that node oscillates inside that band (booleans flip around its midpoint, integers round) instead of the index-derived default range; a missing, inverted or non-numeric bound falls back to the default wave, so a hand-edited file cannot break the simulation loop

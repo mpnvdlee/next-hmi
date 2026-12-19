@@ -246,18 +246,28 @@ function ingestConfigChanged(msg: ConfigChangedMsg): void {
 }
 
 /**
- * A write or toggle aimed at a Value input's local slot, applied here instead
- * of sent: every writer — an action, a widget's write-back — ends in this one
- * frame, so this is the single place a local write has to be caught.
+ * A write or toggle aimed at a Value input's local slot or a local
+ * datasource's variable, applied here instead of sent: every writer — an
+ * action, a widget's write-back — ends in this one frame, so this is the single
+ * place a local write has to be caught. `path[n]` writes one array element.
  */
 function writeLocalInput(msg: unknown): boolean {
   if (typeof msg !== 'object' || msg === null) return false;
   const { type, datasource, path, value, requestId } = msg as Record<string, unknown>;
-  if (datasource !== LOCAL_INPUT_DATASOURCE) return false;
-  if (type !== 'write_field' && type !== 'toggle_field') return false;
-  const key = `${LOCAL_INPUT_DATASOURCE}:${String(path)}`;
   const store = useVariableStore.getState();
-  store.setScalar(key, type === 'toggle_field' ? !store.values[key] : value);
+  if (datasource !== LOCAL_INPUT_DATASOURCE && !store.localDatasources.includes(String(datasource)))
+    return false;
+  if (type !== 'write_field' && type !== 'toggle_field') return false;
+  const [, base, index] = String(path).match(/^(.*?)(?:\[(\d+)\])?$/)!;
+  const key = `${String(datasource)}:${base}`;
+  const current = store.values[key];
+  if (index === undefined) {
+    store.setScalar(key, type === 'toggle_field' ? !current : value);
+  } else {
+    const items = Array.isArray(current) ? [...current] : [];
+    items[Number(index)] = type === 'toggle_field' ? !items[Number(index)] : value;
+    store.setScalar(key, items);
+  }
   // Answer like the backend would, after the caller has registered the request.
   if (typeof requestId === 'string') {
     queueMicrotask(() => resolvePending(requestId, { datasource, path }, true));
@@ -623,7 +633,9 @@ export function useWebSocket(): void {
             });
             return;
           case 'rate_limited':
-            console.warn('The server dropped messages from this client: it sent too many too fast.');
+            console.warn(
+              'The server dropped messages from this client: it sent too many too fast.',
+            );
             return;
           case 'restarting':
             // Surfaced by the projects view via its own poll; nothing else to do.

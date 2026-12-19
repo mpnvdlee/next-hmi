@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { VarType } from '@shared/types/varType';
 import { isRecord } from '@shared/types/propertyValueGuards';
+import { parseVarKey } from '@shared/types/datasource';
 
 /** Variable shape metadata sent by the backend at connection time. */
 export interface VarMeta {
@@ -16,6 +17,9 @@ export interface VarMeta {
   /** An element of a struct array only — its index in the array, from 0
    *  whatever index the PLC starts at. */
   position?: number;
+  /** A variable of a local datasource: this browser holds its value, from `initial` on. */
+  local?: boolean;
+  initial?: unknown;
 }
 
 /**
@@ -60,13 +64,20 @@ export function readStoredValue(values: Record<string, unknown>, key: string): u
   return undefined;
 }
 
-/** `next` with the local input slots of `prev` carried over. */
+/** Whether this browser holds `key` itself: a Value input slot, or a variable
+ *  of a local datasource. */
+function heldHere(key: string, localDatasources: readonly string[]): boolean {
+  return isLocalInputKey(key) || localDatasources.includes(parseVarKey(key).datasource);
+}
+
+/** `next` with the values of `prev` this browser holds carried over. */
 function keepLocalInputs(
   prev: Record<string, unknown>,
   next: Record<string, unknown>,
+  localDatasources: readonly string[],
 ): Record<string, unknown> {
   const out = { ...next };
-  for (const key of Object.keys(prev)) if (isLocalInputKey(key)) out[key] = prev[key];
+  for (const key of Object.keys(prev)) if (heldHere(key, localDatasources)) out[key] = prev[key];
   return out;
 }
 
@@ -137,6 +148,8 @@ interface VariableStore {
   wsConnected: boolean;
   /** Per-datasource OPC-UA connection state. Key = datasource name, value = connected. */
   opcuaConnected: Record<string, boolean>;
+  /** The local datasources the metadata named: their values live only here. */
+  localDatasources: string[];
 
   setScalar(id: string, value: unknown): void;
   /**
@@ -170,6 +183,7 @@ export const useVariableStore = create<VariableStore>((set) => ({
   contextReadyPageIds: [],
   wsConnected: false,
   opcuaConnected: {},
+  localDatasources: [],
 
   setScalar: (id, value) => set((state) => ({ values: { ...state.values, [id]: value } })),
 
@@ -191,7 +205,8 @@ export const useVariableStore = create<VariableStore>((set) => ({
       return values ? { values } : state;
     }),
 
-  replaceValues: (values) => set((state) => ({ values: keepLocalInputs(state.values, values) })),
+  replaceValues: (values) =>
+    set((state) => ({ values: keepLocalInputs(state.values, values, state.localDatasources) })),
 
   markSnapshotReceived: () => set({ snapshotReceived: true }),
 
@@ -219,7 +234,7 @@ export const useVariableStore = create<VariableStore>((set) => ({
     set((state) =>
       v
         ? {
-            values: keepLocalInputs(state.values, {}),
+            values: keepLocalInputs(state.values, {}, state.localDatasources),
             varMeta: {},
             prevVarMeta: {},
             metadataReceived: false,
@@ -258,19 +273,31 @@ export const useVariableStore = create<VariableStore>((set) => ({
     set((state) => {
       const meta = shareEqual(state.varMeta, next);
       const frames = [meta, state.varMeta, state.prevVarMeta];
+      const local = Object.keys(next).filter((key) => next[key].local);
+      const named = local.map((key) => parseVarKey(key).datasource);
+      const localDatasources = named.every((ds) => state.localDatasources.includes(ds))
+        ? state.localDatasources
+        : [...new Set([...state.localDatasources, ...named])];
       const values: Record<string, unknown> = {};
-      let dropped = false;
+      let changed = false;
       for (const [key, value] of Object.entries(state.values)) {
-        if (isLocalInputKey(key) || frames.some((m) => key in m)) values[key] = value;
-        else dropped = true;
+        if (heldHere(key, localDatasources) || frames.some((m) => key in m)) values[key] = value;
+        else changed = true;
+      }
+      // A local variable starts at its initial value and keeps what is written here.
+      for (const key of local) {
+        if (key in values) continue;
+        values[key] = next[key].initial;
+        changed = true;
       }
       return {
         varMeta: meta,
         prevVarMeta: state.varMeta,
         metadataReceived: true,
         metaCurrent: current ?? state.metaCurrent,
+        localDatasources,
         // Unchanged, the map keeps its identity: no subscriber re-renders for nothing.
-        values: dropped ? values : state.values,
+        values: changed ? values : state.values,
       };
     }),
 }));

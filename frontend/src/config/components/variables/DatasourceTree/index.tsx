@@ -9,10 +9,11 @@
  */
 
 import { useState } from 'react';
-import type {
-  DatasourceListItem,
-  DatasourceSettings,
-  DatasourceType,
+import {
+  DATASOURCE_CAPABILITIES,
+  type DatasourceListItem,
+  type DatasourceSettings,
+  type DatasourceType,
 } from '@shared/types/datasource';
 import { useVariablesDomainStore } from '@config/store/domains/variablesDomainStore';
 import {
@@ -42,15 +43,17 @@ const TYPE_ICONS: Record<DatasourceType, string> = {
   'opcua-client': '◉',
   static: '≡',
   'opcua-test-server': '○',
+  local: '◇',
 };
 
 const TYPE_LABELS: Record<DatasourceType, string> = {
   'opcua-client': 'OPC-UA Client',
   static: 'Static Variables',
   'opcua-test-server': 'OPC-UA Test Server',
+  local: 'Local Variables (per browser)',
 };
 
-const DS_TYPES = ['opcua-client', 'static'] as const satisfies readonly DatasourceType[];
+const DS_TYPES = ['opcua-client', 'static', 'local'] as const satisfies readonly DatasourceType[];
 
 function DatasourceTypeItems({
   onClose,
@@ -246,7 +249,7 @@ export default function DatasourceTree({
                     ? ' cfg-status-dot--connected'
                     : ds.error
                       ? ' cfg-status-dot--error'
-                      : ds.type === 'static'
+                      : DATASOURCE_CAPABILITIES[ds.type].inMemory
                         ? ' cfg-status-dot--static cfg-ds-status-dot--static'
                         : ''
                 }`}

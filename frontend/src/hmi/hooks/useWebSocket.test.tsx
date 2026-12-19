@@ -587,4 +587,21 @@ describe('useWebSocket', () => {
     await expect(refused).resolves.toBe(false);
     expect(useHmiStore.getState().pendingToasts[0].message).toMatch(/no longer active/);
   });
+
+  it("writes a local datasource's variable here, its array elements too, and sends nothing", () => {
+    render(<Probe />);
+    const live = FakeSocket.instances[FakeSocket.instances.length - 1];
+    act(() => live.open());
+    useVariableStore.setState({ localDatasources: ['UI'], values: { 'UI:Flags': [false, false] } });
+    const sent = live.sent.length;
+
+    sendWsMessage({ type: 'write_field', datasource: 'UI', path: 'Tab', value: 3 });
+    sendWsMessage({ type: 'toggle_field', datasource: 'UI', path: 'Flags[1]' });
+
+    expect(useVariableStore.getState().values).toMatchObject({
+      'UI:Tab': 3,
+      'UI:Flags': [false, true],
+    });
+    expect(live.sent).toHaveLength(sent);
+  });
 });

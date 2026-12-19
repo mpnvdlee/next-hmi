@@ -133,6 +133,12 @@ On accept, the backend sends, in order:
    in that array whatever the PLC's lower bound (`[1]` of an `ARRAY[1..10]` is
    position 0); a frame may hold only the elements a page binds, so the client
    finds a bound index's element by its `position`.
+   `local: true` and `initial` are on every scalar of a `local` datasource:
+   the server holds and sends no value for it, so the client seeds the key
+   with `initial` the first time it sees it, applies writes to it itself
+   (`writeLocalInput` in `useWebSocket.ts`, a `[n]` path one element) and keeps
+   the value across frames and reconnects until the page is reloaded. A
+   `write_field` that reaches the server for one is refused as `read_only`.
    `writable` is on every scalar: the variable's own `writable` flag (an
    OPC-UA node's access level as browsed, the authored flag on a static or
    test-server variable), `false` when unset. The runtime binding check reads

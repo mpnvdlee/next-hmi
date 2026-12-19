@@ -32,6 +32,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from models.datasource import (
     EDITOR_VISIBLE,
+    IN_MEMORY_TYPES,
     CertGenerateBody,
     CertGenerateResult,
     CertInfo,
@@ -73,7 +74,7 @@ DatasourceAction = Literal["start", "restart"]
 
 _RESERVED_FILENAMES = {"", ".", ".."}
 # The datasources whose variables start at their configured `value`.
-_INITIAL_VALUE_TYPES = ("static", "opcua-test-server")
+_INITIAL_VALUE_TYPES = ("static", "opcua-test-server", "local")
 
 
 def _sanitize_cert_filename(raw_name: str | None) -> str:
@@ -433,7 +434,7 @@ async def put_datasource(name: str, body: DatasourceUpsertBody) -> dict[str, Any
                 )
             except UnrestorableSecretError as exc:
                 raise DatasourceValidationError(str(exc)) from exc
-        if payload.get("type") == "static":
+        if payload.get("type") in IN_MEMORY_TYPES:
             validate_static_data_types(payload.get("variables") or [])
         if payload.get("type") in _INITIAL_VALUE_TYPES:
             validate_initial_values(payload.get("variables") or [])
@@ -487,7 +488,7 @@ async def put_variables(name: str, body: list[Any]) -> list[Any]:
     # it, a settings save committing meanwhile would be written back old.
     def with_variables() -> dict[str, Any]:
         current = _require_datasource(name)
-        if current.ds_type == "static":
+        if current.ds_type in IN_MEMORY_TYPES:
             validate_static_data_types(body)
         if current.ds_type in _INITIAL_VALUE_TYPES:
             validate_initial_values(body)

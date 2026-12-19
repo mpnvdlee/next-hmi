@@ -41,6 +41,7 @@ describe('variableStore', () => {
       contextReadyPageIds: [],
       wsConnected: false,
       opcuaConnected: {},
+      localDatasources: [],
     });
   });
 
@@ -192,6 +193,18 @@ describe('variableStore', () => {
       useVariableStore.getState().setVarMeta({ [`PLC:${page}`]: INTEGER });
     }
     expect(useVariableStore.getState().values).toEqual({ [input]: 7 });
+  });
+
+  it('seeds a local datasource variable once and keeps it across frames and reconnects', () => {
+    const { applyBatch, setVarMeta, setWsConnected } = useVariableStore.getState();
+    setVarMeta({ 'UI:Tab': { ...INTEGER, local: true, initial: 2 } });
+    expect(useVariableStore.getState().values).toEqual({ 'UI:Tab': 2 });
+
+    applyBatch({ 'UI:Tab': 5 });
+    setWsConnected(true);
+    for (const page of ['B', 'C', 'D', 'E']) setVarMeta({ [`PLC:${page}`]: INTEGER });
+    setVarMeta({ 'UI:Tab': { ...INTEGER, local: true, initial: 2 } });
+    expect(useVariableStore.getState().values).toEqual({ 'UI:Tab': 5 });
   });
 
   it('starts the kept frames over on a reconnect', () => {

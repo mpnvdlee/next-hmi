@@ -27,6 +27,7 @@ import type {
   TreeNode,
 } from '@shared/types/datasource';
 import {
+  DATASOURCE_CAPABILITIES,
   isFolder,
   isOpcuaClientSettings,
   isTestServerSettings,
@@ -154,7 +155,7 @@ export default function DatasourcePropertiesPanel({
             <span className="cfg-ds-props__status">
               <span
                 className={`cfg-status-dot${
-                  config.type === 'static'
+                  DATASOURCE_CAPABILITIES[config.type].inMemory
                     ? ' cfg-status-dot--static'
                     : connected
                       ? ' cfg-status-dot--connected'
@@ -165,15 +166,17 @@ export default function DatasourcePropertiesPanel({
               />
               {config.type === 'static'
                 ? 'Static (always available)'
-                : config.type === 'opcua-test-server'
-                  ? connected
-                    ? 'Running'
-                    : effectiveError
-                      ? 'Failed to start'
-                      : 'Stopped'
-                  : connected
-                    ? 'Connected'
-                    : 'Disconnected'}
+                : config.type === 'local'
+                  ? 'Local (held by each browser)'
+                  : config.type === 'opcua-test-server'
+                    ? connected
+                      ? 'Running'
+                      : effectiveError
+                        ? 'Failed to start'
+                        : 'Stopped'
+                    : connected
+                      ? 'Connected'
+                      : 'Disconnected'}
             </span>
             {!connected && effectiveError && !heldForCertificate && (
               <span className="cfg-ds-props__error" role="alert">
@@ -221,7 +224,7 @@ export default function DatasourcePropertiesPanel({
       )}
 
       {/* Settings — only for OPC-UA types */}
-      {config.type !== 'static' && (
+      {!DATASOURCE_CAPABILITIES[config.type].inMemory && (
         <div className="cfg-section">
           <div className="cfg-section__title">Settings</div>
 

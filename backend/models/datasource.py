@@ -15,7 +15,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-DatasourceType = Literal["opcua-client", "static", "opcua-test-server"]
+DatasourceType = Literal["opcua-client", "static", "opcua-test-server", "local"]
+# Variables the HMI holds itself, typed as authored: a static datasource on the
+# server, a local one in each browser.
+IN_MEMORY_TYPES = ("static", "local")
 
 
 # ── Request models ────────────────────────────────────────────────────────────
