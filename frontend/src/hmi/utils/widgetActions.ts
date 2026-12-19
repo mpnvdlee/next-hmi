@@ -341,6 +341,8 @@ export function executeWidgetActions(
             ? undefined
             : Boolean(evaluatePropertyValue(negative, evalCtx)),
         position: action.position ?? 'center',
+        anchorRect:
+          action.position === 'anchored' ? anchorRectFor('trigger-below', anchorEl) : undefined,
         currentValue: typeof previous === 'number' ? formatNumber(previous, decimals) : undefined,
         apply: (value) => {
           const requestId = beginAsyncAction(action, scope, inputScopeProps, { value, previous });

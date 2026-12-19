@@ -717,7 +717,7 @@ exports) is skipped, never guessed.
 | `write-target-type` | error | A Write Data Variable or Toggle target the write path cannot write: a struct (a write addresses one variable — a whole array or one element of it — never a struct folder), a variable not known to be writable, or the Repeat item of a Repeater over a list rather than a variable |
 | `toggle-target-type` | error | A Toggle target that is not a single Boolean — a toggle reads the current value and inverts it |
 | `edit-target-type` | error | An Edit Value target that is not a single Integer or Float — the numpad enters one number |
-| `numpad-position-invalid` | error | An Edit Value `position` other than `center` or `bottom-right` |
+| `numpad-position-invalid` | error | An Edit Value `position` other than `center`, `bottom-right` or `anchored` |
 | `navigate-target-invalid` | error | A Navigate To Page `pageId` that is neither a page id nor a `$componentProp` |
 | `navigate-input-not-page` | error | A Navigate To Page `$componentProp` naming an input not declared here with `format: "page"`, or used where no inputs exist |
 | `page-input-binding` | error | An input declared as a Binding (a struct always is one) on a page or page group of the Pages section, whose inputs are Values only |

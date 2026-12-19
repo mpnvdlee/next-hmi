@@ -738,6 +738,7 @@ def test_a_whole_array_toggle_or_edit_target_asks_for_its_element(ctx, action, f
         _toggle("PLC:Flags", index=2),
         _edit("PLC:Count", min=0, max=50.5, decimals=1, title="Cycles", position="bottom-right"),
         _edit("PLC:Setpoint"),
+        _edit("PLC:Count", position="anchored"),
     ],
 )
 def test_a_target_the_action_can_write(ctx, action):

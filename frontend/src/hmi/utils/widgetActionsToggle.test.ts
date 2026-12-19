@@ -232,6 +232,18 @@ describe('a $componentProp write target', () => {
     );
   });
 
+  it('opens an anchored Edit Value beside the widget that fired it', async () => {
+    const { useHmiStore } = await import('@hmi/store/hmiStore');
+    const anchorEl = document.createElement('button');
+    anchorEl.getBoundingClientRect = () =>
+      ({ top: 10, left: 20, right: 120, bottom: 42, width: 100, height: 32 }) as DOMRect;
+    executeWidgetActions([{ type: 'editValue', target, position: 'anchored' }], {
+      ...ctx,
+      anchorEl,
+    });
+    expect(useHmiStore.getState().numpadRequest?.anchorRect).toMatchObject({ top: 10, left: 20 });
+  });
+
   it('writes nothing when the input is not a variable', () => {
     executeWidgetActions([{ type: 'writeDataVariable', target, value: 7 }], {
       scope: 'runtime',

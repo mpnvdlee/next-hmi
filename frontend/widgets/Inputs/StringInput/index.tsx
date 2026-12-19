@@ -44,6 +44,19 @@ export const schema = {
       { label: 'Keypad', value: 'keypad' },
     ],
   },
+  numpadPosition: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Numpad position',
+    group: 'Appearance',
+    defaultValue: 'center',
+    visibleWhen: { property: 'keyboard', equals: 'numeric' },
+    options: [
+      { label: 'Center', value: 'center' },
+      { label: 'Bottom right', value: 'bottom-right' },
+      { label: 'Beside the field', value: 'anchored' },
+    ],
+  },
   autoFocus: {
     type: 'boolean' as const,
     label: 'Focus when shown',
@@ -103,6 +116,9 @@ export default function StringInput({ id, properties, layout }: HmiWidgetProps) 
   const disabled = getPropBoolean(properties, 'disabled', false, evalCtx);
   const keyboard = usePropString(properties, 'keyboard', 'text');
   const numeric = keyboard === 'numeric';
+  const position = usePropString(properties, 'numpadPosition', 'center');
+  const numpadPosition =
+    position === 'bottom-right' || position === 'anchored' ? position : 'center';
   const autoFocus = usePropBoolean(properties, 'autoFocus', false);
 
   useEffect(() => {
@@ -264,8 +280,8 @@ export default function StringInput({ id, properties, layout }: HmiWidgetProps) 
           }}
           anchorRef={wrapperRef}
           title={label || undefined}
-          // Centred like Edit Value's, over the dialog a PIN field sits in.
-          dockPosition="center"
+          // Centred by default like Edit Value's, over the dialog a PIN field sits in.
+          dockPosition={numpadPosition}
           decimals={0}
           allowNegative={false}
           password={masked}

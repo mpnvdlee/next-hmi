@@ -17,6 +17,7 @@
 import { useContext, useMemo, type ComponentType, type ReactNode } from 'react';
 import type {
   ButtonAction,
+  NumpadPosition,
   OverlayPlacement,
   OverlaySize,
   PageNode,
@@ -1320,10 +1321,11 @@ const EditValueEditor: EditorFor<'editValue'> = ({ action, ctx }) => {
       <ActionFieldRow ctx={ctx} fieldKey="position" schema={POSITION_SCHEMA} label="Position">
         <Select
           value={action.position ?? 'center'}
-          onChange={(v) => ctx.update({ position: v as 'center' | 'bottom-right' })}
+          onChange={(v) => ctx.update({ position: v as NumpadPosition })}
         >
           <option value="center">Center</option>
           <option value="bottom-right">Bottom right</option>
+          <option value="anchored">Beside the widget</option>
         </Select>
       </ActionFieldRow>
       <ResultHandlersSubrows action={action} actionType="editValue" ctx={ctx} />

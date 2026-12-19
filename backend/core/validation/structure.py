@@ -2295,7 +2295,7 @@ def _validate_action(action: Any, ctx: ValidationContext, path: str, report: Val
             )
     if kind == "editValue":
         position = action.get("position")
-        if isinstance(position, str) and position not in ("center", "bottom-right"):
+        if isinstance(position, str) and position not in ("center", "bottom-right", "anchored"):
             report.warn(
                 f"{path}/position",
                 f"unknown numpad position '{position}'",

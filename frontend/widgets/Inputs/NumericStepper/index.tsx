@@ -36,6 +36,7 @@ export const schema = {
     options: [
       { label: 'Bottom right', value: 'bottom-right' },
       { label: 'Center', value: 'center' },
+      { label: 'Beside the field', value: 'anchored' },
     ],
   },
 };
@@ -88,10 +89,9 @@ export default function NumericStepper({ properties, layout }: HmiWidgetProps) {
   const decimals = usePropNumber(properties, 'decimals', 0);
   const showRangeOnNumpad = getPropBoolean(properties, 'showRangeOnNumpad', true, evalCtx);
   const allowNegative = getPropBoolean(properties, 'allowNegative', true, evalCtx);
+  const position = getPropString(properties, 'numpadPosition', 'bottom-right', evalCtx);
   const numpadPosition =
-    getPropString(properties, 'numpadPosition', 'bottom-right', evalCtx) === 'center'
-      ? 'center'
-      : 'bottom-right';
+    position === 'center' || position === 'anchored' ? position : 'bottom-right';
   const isInteger = meta?.type.kind === 'scalar' && meta.type.base === 'Integer';
 
   // Widget-configured min/max win when set; otherwise fall back to the

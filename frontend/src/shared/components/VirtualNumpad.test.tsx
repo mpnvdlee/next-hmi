@@ -19,7 +19,15 @@ function NumpadHarness({
   allowNegative?: boolean;
   showRange?: boolean;
   rangeMessage?: string;
-  dockPosition?: 'center' | 'bottom-right';
+  dockPosition?: 'center' | 'bottom-right' | 'anchored';
+  anchorRect?: {
+    top: number;
+    left: number;
+    right: number;
+    bottom: number;
+    width: number;
+    height: number;
+  };
 }) {
   const [value, setValue] = useState('');
   return (
@@ -63,20 +71,38 @@ describe('VirtualNumpad', () => {
   it("names its bounds in the operator's language", async () => {
     useTranslationStore.setState({
       languages: [{ code: 'en-EN' }, { code: 'nl-NL' }],
-      translations: { Max: { 'nl-NL': 'Maximaal' } },
+      translations: { 'Min: {1} · Max: {2}': { 'nl-NL': 'Bereik {1} tot {2}' } },
       activeLanguage: 'nl-NL',
     } as never);
     const user = userEvent.setup();
-    render(<NumpadHarness min={0} max={100} unit="ms" />);
+    const { rerender } = render(<NumpadHarness min={0} max={100} unit="ms" />);
 
-    // A name without a dictionary row stays English.
-    expect(screen.getByText('Min: 0 \u00b7 Maximaal: 100')).toBeInTheDocument();
+    // The whole line is one dictionary row, so a language words and orders it.
+    expect(screen.getByText('Bereik 0 tot 100')).toBeInTheDocument();
     await user.type(field(), '500');
 
     expect(document.querySelector('.hmi-virtual-input__key--accent')).toBeDisabled();
     // Out of range, the range itself is the error, in place of the hint.
-    expect(screen.getByRole('alert')).toHaveTextContent('Min: 0 \u00b7 Maximaal: 100');
-    expect(screen.getAllByText('Min: 0 \u00b7 Maximaal: 100')).toHaveLength(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('Bereik 0 tot 100');
+    expect(screen.getAllByText('Bereik 0 tot 100')).toHaveLength(1);
+
+    // A form without a dictionary row stays English.
+    rerender(<NumpadHarness max={100} unit="ms" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Max: 100');
+  });
+
+  it('opens below the field it edits when anchored, and centred with nothing to anchor to', () => {
+    const anchorRect = { top: 100, left: 40, right: 240, bottom: 132, width: 200, height: 32 };
+    const { rerender } = render(<NumpadHarness dockPosition="anchored" anchorRect={anchorRect} />);
+    const dock = document.querySelector('.hmi-virtual-input__dock') as HTMLElement;
+    expect(dock).toHaveClass('hmi-virtual-input__dock--anchored');
+    expect(dock.style.getPropertyValue('--hmi-numpad-x')).toBe('40px');
+    expect(dock.style.getPropertyValue('--hmi-numpad-y')).toBe('138px');
+
+    rerender(<NumpadHarness dockPosition="anchored" />);
+    expect(document.querySelector('.hmi-virtual-input__dock')).toHaveClass(
+      'hmi-virtual-input__dock--middle',
+    );
   });
 
   it("says the widget's own words when it gives them, beside the range", async () => {

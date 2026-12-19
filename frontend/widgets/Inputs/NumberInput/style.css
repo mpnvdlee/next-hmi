@@ -32,6 +32,14 @@
   transition: border-color var(--hmi-motion-fast) ease;
 }
 
+.hmi-number-input--border-subtle .hmi-number-input__input-wrap {
+  border-color: var(--hmi-border);
+}
+
+.hmi-number-input--border-full .hmi-number-input__input-wrap {
+  border-color: var(--hmi-border-strong);
+}
+
 .hmi-number-input__input-wrap:focus-within {
   border-color: var(--hmi-accent);
 }

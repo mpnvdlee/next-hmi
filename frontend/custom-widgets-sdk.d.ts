@@ -1296,7 +1296,17 @@ interface VirtualNumpadProps {
   onCancel: () => void;
   anchorRef?: { readonly current: Element | null };
   title?: string;
-  dockPosition?: 'center' | 'bottom-right';
+  /** `anchored` opens it beside `anchorRef`'s element (or `anchorRect`), below it
+   *  unless only above fits; centred when there is neither. */
+  dockPosition?: 'center' | 'bottom-right' | 'anchored';
+  anchorRect?: {
+    top: number;
+    left: number;
+    right: number;
+    bottom: number;
+    width: number;
+    height: number;
+  };
   /** Bounds a value must sit inside to be applied; out of range, Enter is disabled and the panel says why. */
   min?: number;
   max?: number;

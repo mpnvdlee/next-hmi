@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type {
   AnchorRect,
   ButtonAction,
+  NumpadPosition,
   OverlayBackdrop,
   OverlaySize,
   OverlayPlacement,
@@ -143,7 +144,9 @@ export interface NumpadRequest {
   max?: number;
   decimals?: number;
   allowNegative?: boolean;
-  position: 'center' | 'bottom-right';
+  position: NumpadPosition;
+  /** Where the widget that fired the action sat, for `anchored`. */
+  anchorRect?: AnchorRect;
   currentValue?: string;
   apply: (value: number) => void;
 }

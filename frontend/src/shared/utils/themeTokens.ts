@@ -297,7 +297,7 @@ export const THEME_TOKENS: ThemeTokenEntry[] = [
     themePath: 'numpad.key_size',
     section: 'numpad',
     inputType: 'text',
-    placeholder: 'auto',
+    placeholder: '48px',
     label: 'Key size',
   },
   {

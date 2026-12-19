@@ -151,6 +151,17 @@ describe('NumberInput', () => {
     expect(root.style.getPropertyValue('--hmi-number-input-color')).toBe('var(--hmi-warn)');
   });
 
+  it('draws no field border by default, and the one Border picks', () => {
+    const { container, rerender } = renderInput({ variable: BINDING });
+    expect(container.querySelector('.hmi-number-input--border-none')).not.toBeNull();
+    rerender(
+      <MemoryRouter>
+        <NumberInput properties={{ variable: BINDING, border: 'subtle' }} />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('.hmi-number-input--border-subtle')).not.toBeNull();
+  });
+
   it('writes a decimal comma, no digit groups, and a typographic minus', () => {
     useVariableStore.setState({ values: { [VAR_KEY]: 4920 } });
     const { unmount } = renderInput({ variable: BINDING });

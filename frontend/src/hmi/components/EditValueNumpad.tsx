@@ -30,6 +30,7 @@ function Panel({ request }: { request: NumpadRequest }) {
       allowNegative={request.allowNegative}
       currentValue={request.currentValue}
       dockPosition={request.position}
+      anchorRect={request.anchorRect}
     />
   );
 }

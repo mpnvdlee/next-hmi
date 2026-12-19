@@ -36,6 +36,19 @@ export const schema = {
     defaultToken: '--hmi-text',
     group: 'Appearance',
   },
+  border: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Border',
+    group: 'Appearance',
+    defaultValue: 'none',
+    description: 'The field outline: none, a subtle line, or the strong border colour.',
+    options: [
+      { label: 'None', value: 'none' },
+      { label: 'Subtle', value: 'subtle' },
+      { label: 'Full', value: 'full' },
+    ],
+  },
   showRangeOnNumpad: {
     type: 'boolean' as const,
     label: 'Show range on numpad',
@@ -51,6 +64,7 @@ export const schema = {
     options: [
       { label: 'Bottom right', value: 'bottom-right' },
       { label: 'Center', value: 'center' },
+      { label: 'Beside the field', value: 'anchored' },
     ],
   },
   onChange: { type: 'actions' as const, label: 'On Change', event: 'onChange' },
@@ -86,10 +100,10 @@ export default function NumberInput({ properties, layout }: HmiWidgetProps) {
   const rangeMessage = usePropString(properties, 'rangeMessage', '');
   const color = usePropString(properties, 'color', '');
   const decimals = usePropNumber(properties, 'decimals', null);
+  const border = getPropString(properties, 'border', 'none', evalCtx);
+  const position = getPropString(properties, 'numpadPosition', 'bottom-right', evalCtx);
   const numpadPosition =
-    getPropString(properties, 'numpadPosition', 'bottom-right', evalCtx) === 'center'
-      ? 'center'
-      : 'bottom-right';
+    position === 'center' || position === 'anchored' ? position : 'bottom-right';
 
   // Widget-configured min/max win when set; otherwise fall back to the
   // range configured on the bound variable itself.
@@ -142,7 +156,7 @@ export default function NumberInput({ properties, layout }: HmiWidgetProps) {
 
   return (
     <div
-      className={`hmi-component hmi-number-input${!canWrite ? ' hmi-number-input--disabled' : ''}`}
+      className={`hmi-component hmi-number-input hmi-number-input--border-${border}${!canWrite ? ' hmi-number-input--disabled' : ''}`}
       style={
         color
           ? { ...selfLayoutStyle(layout), '--hmi-number-input-color': color }

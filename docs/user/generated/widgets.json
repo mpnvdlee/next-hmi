@@ -2027,6 +2027,13 @@
             "group": "Appearance"
           },
           {
+            "key": "border",
+            "label": "Border",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "none"
+          },
+          {
             "key": "showRangeOnNumpad",
             "label": "Show range on numpad",
             "type": "Boolean",
@@ -2195,6 +2202,13 @@
             "type": "String",
             "group": "Appearance",
             "defaultValue": "text"
+          },
+          {
+            "key": "numpadPosition",
+            "label": "Numpad position",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "center"
           },
           {
             "key": "autoFocus",

@@ -1191,7 +1191,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "ed63067037486ee0",
+    "buildTs": "6dde644adac1400a",
     "displayName": "Number Input",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -1229,6 +1229,9 @@
       "color": {
         "type": "color"
       },
+      "border": {
+        "type": "string"
+      },
       "showRangeOnNumpad": {
         "type": "boolean"
       },
@@ -1250,7 +1253,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "2e5aacce46359e41",
+    "buildTs": "c5674790e75e7afd",
     "displayName": "Numeric Stepper",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -1302,7 +1305,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "340130831d6b542b",
+    "buildTs": "87f005f96ca11981",
     "displayName": "String Input",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -1329,6 +1332,9 @@
         "type": "boolean"
       },
       "keyboard": {
+        "type": "string"
+      },
+      "numpadPosition": {
         "type": "string"
       },
       "autoFocus": {

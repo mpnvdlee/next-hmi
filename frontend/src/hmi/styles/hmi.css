@@ -535,6 +535,12 @@
   bottom: var(--hmi-virtual-dock-offset);
 }
 
+/* Beside the field it edits: VirtualNumpad measures where, and flips it into the viewport. */
+.hmi-virtual-input__dock--anchored {
+  left: var(--hmi-numpad-x);
+  top: var(--hmi-numpad-y);
+}
+
 .hmi-virtual-input__panel {
   display: flex;
   flex-direction: column;
@@ -830,8 +836,8 @@
 }
 
 .hmi-virtual-input__panel--compact .hmi-virtual-input__key {
-  /* No key size set: the padding gives the height, as before the token existed. */
-  min-height: var(--hmi-numpad-key-size, auto);
+  /* No key size set: a fingertip's 48 px. */
+  min-height: var(--hmi-numpad-key-size, 48px);
   padding: var(--hmi-virtual-key-padding-y-compact) var(--hmi-virtual-key-padding-x-compact);
   font-family: var(--hmi-numpad-key-font);
   font-size: var(--hmi-numpad-key-font-size);

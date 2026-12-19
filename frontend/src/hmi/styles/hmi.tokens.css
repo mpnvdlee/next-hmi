@@ -196,7 +196,8 @@
      Editable in Themes → Numpad & keyboard. An empty theme value removes the inline
      property and these defaults show, derived from the rest of the theme.
      --hmi-numpad-key-size has no default here: unset, keys keep the width of
-     a three-column 188px panel and the height their padding gives them. */
+     a three-column 188px panel, numpad keys a 48px fingertip height and
+     keyboard keys the height their padding gives them. */
   --hmi-numpad-columns: 3;
   --hmi-numpad-gap: var(--hmi-virtual-panel-gap-compact);
   --hmi-numpad-key-width: var(

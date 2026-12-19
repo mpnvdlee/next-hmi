@@ -488,6 +488,7 @@ A numeric entry field that writes a number to a variable.
 | `allowNegative` | Allow negative values | `Boolean` |
 | `decimals` | Decimal places | `Integer` |
 | `color` | Value color | `color` |
+| `border` | Border | `String` |
 | `showRangeOnNumpad` | Show range on numpad | `Boolean` |
 | `numpadPosition` | Numpad position | `String` |
 | `onChange` | On Change | `actions` |
@@ -526,6 +527,7 @@ A text field that writes what the operator types to a bound variable or input, a
 | `value` | Value | `String` |
 | `isPassword` | Password field | `Boolean` |
 | `keyboard` | Keyboard | `String` |
+| `numpadPosition` | Numpad position | `String` |
 | `autoFocus` | Focus when shown | `Boolean` |
 | `disabled` | Disabled | `Boolean` |
 | `onSubmit` | On Submit | `actions` |

@@ -528,7 +528,7 @@ nested inside other actions (`onSuccess` / `onFailed` / `onSettled`, `then` /
 | `pageGroupGoTo` | `groupId` as above, `index` — the position among the group's children, from 0, as any Integer property value; one outside them does nothing |
 | `writeDataVariable` | `target`, `value` (a literal, or a property source such as `$componentProp`, `$repeatItem` or `$formula`, resolved when the action fires; a `$formula` into an integer tag must come out whole), `onSuccess` / `onFailed` / `onSettled` |
 | `toggleDataVariable` | `target`, `onSuccess` / `onFailed` / `onSettled` |
-| `editValue` | `target`, `title`, `unit`, `min`, `max`, `decimals`, `allowNegative`, `position` (`center` \| `bottom-right`), `onSuccess` / `onFailed` / `onSettled` |
+| `editValue` | `target`, `title`, `unit`, `min`, `max`, `decimals`, `allowNegative`, `position` (`center` \| `bottom-right` \| `anchored`), `onSuccess` / `onFailed` / `onSettled` |
 | `if` | `condition` (a Boolean property value), `then`, `else` |
 | `loginUser` | `username`, `password`, `onSuccess` / `onFailed` / `onSettled` |
 | `logoutUser` | `onSuccess` / `onFailed` / `onSettled` |

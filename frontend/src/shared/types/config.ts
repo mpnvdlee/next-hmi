@@ -606,6 +606,9 @@ export type OverlayBackdrop = 'dim' | 'none';
 export type Sourced = { [source: `$${string}`]: unknown };
 
 /** Bounding box of a trigger element, captured for anchored placement. */
+/** Where a numpad opens; `anchored` beside the widget it edits. */
+export type NumpadPosition = 'center' | 'bottom-right' | 'anchored';
+
 export interface AnchorRect {
   top: number;
   left: number;
@@ -741,7 +744,8 @@ export type ButtonAction =
       decimals?: unknown;
       /** Empty: allowed unless the lower bound is 0 or more. */
       allowNegative?: unknown;
-      position?: 'center' | 'bottom-right';
+      /** `anchored`: beside the widget that fired the action. */
+      position?: NumpadPosition;
       onSuccess?: ButtonAction[];
       onFailed?: ButtonAction[];
       onSettled?: ButtonAction[];

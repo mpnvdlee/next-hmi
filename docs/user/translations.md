@@ -38,7 +38,7 @@ Need live values in the sentence? Write them as placeholders in the phrase itsel
 
 ## Translate the product's own captions
 
-The text the built-in widgets draw themselves — *Acknowledge All*, *No active alarms*, the time-range buttons on a Trend Chart, the numpad's *Min* and *Max* — is looked up in the same dictionaries. Its English text is the key: add a row `Acknowledge All` to any dictionary and fill the Dutch column, and every Alarm List shows the Dutch caption. Without such a row the English shows. Dates and times in those widgets (alarm times, chart axes) follow the active language code when it is a valid locale (`nl-NL`, `de-DE`), the browser's settings otherwise. Numbers keep the decimal comma in every language.
+The text the built-in widgets draw themselves — *Acknowledge All*, *No active alarms*, the time-range buttons on a Trend Chart, the numpad's range line — is looked up in the same dictionaries. Its English text is the key: add a row `Acknowledge All` to any dictionary and fill the Dutch column, and every Alarm List shows the Dutch caption. A caption with values in it is one row with placeholders, so a language can word and order it whole: the numpad's range is `Min: {1} · Max: {2}` (or `Min: {1}`, `Max: {1}` with one bound), translated as, say, `Bereik {1} tot {2}`. Without such a row the English shows. Dates and times in those widgets (alarm times, chart axes) follow the active language code when it is a valid locale (`nl-NL`, `de-DE`), the browser's settings otherwise. Numbers keep the decimal comma in every language.
 
 ## Let operators switch language
 
