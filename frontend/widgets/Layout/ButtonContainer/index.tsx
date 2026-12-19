@@ -52,8 +52,8 @@ export const flowsChildren = true;
 export default function ButtonContainer(props: HmiWidgetProps) {
   const evalCtx = useEvalContext();
   const scope = useHmiScope();
-  const onPress = (props.properties?.actions as ActionsConfig | undefined)?.onPress;
-  const onRelease = (props.properties?.onRelease as ActionsConfig | undefined)?.onRelease;
+  const onPress = actionList(props.properties?.actions);
+  const onRelease = actionList(props.properties?.onRelease, 'onRelease');
   const pressHandlers = usePress(
     (el) => executeWidgetActions(onPress, { scope, evalCtx, anchorEl: el }),
     (el) => executeWidgetActions(onRelease, { scope, evalCtx, anchorEl: el }),

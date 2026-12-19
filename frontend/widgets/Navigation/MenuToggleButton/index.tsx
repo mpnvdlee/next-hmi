@@ -35,8 +35,11 @@ export default function MenuToggleButton({ properties, layout }: HmiWidgetProps)
   const customIconUrl = isCustomIconAssetPath(iconName) ? withBase(iconName) : null;
 
   function handleClick(e: React.MouseEvent<HTMLButtonElement>) {
-    const actions = properties?.actions as ActionsConfig | undefined;
-    executeWidgetActions(actions?.onPress, { scope, evalCtx, anchorEl: e.currentTarget });
+    executeWidgetActions(actionList(properties?.actions), {
+      scope,
+      evalCtx,
+      anchorEl: e.currentTarget,
+    });
     // An unknown state has no inverse to write; the actions above still run.
     if (bound !== null) writeBound(!bound);
   }

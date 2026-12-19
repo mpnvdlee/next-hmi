@@ -199,13 +199,15 @@ export default function Button({ properties, layout }: HmiWidgetProps) {
   const momentary = usePropBoolean(properties, 'momentary', false);
   const pressHandlers = usePress(
     (el) => {
-      const actions = properties?.actions as ActionsConfig | undefined;
-      executeWidgetActions(actions?.onPress, { scope, evalCtx, anchorEl: el });
+      executeWidgetActions(actionList(properties?.actions), { scope, evalCtx, anchorEl: el });
       writeVariable(true);
     },
     (el) => {
-      const actions = properties?.onRelease as ActionsConfig | undefined;
-      executeWidgetActions(actions?.onRelease, { scope, evalCtx, anchorEl: el });
+      executeWidgetActions(actionList(properties?.onRelease, 'onRelease'), {
+        scope,
+        evalCtx,
+        anchorEl: el,
+      });
       if (momentary) writeVariable(false);
     },
   );

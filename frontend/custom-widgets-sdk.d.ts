@@ -656,6 +656,10 @@ declare function executeWidgetActions(
     repeatItem?: { index: number; item: unknown; arrayKey?: string; structArray?: boolean };
   },
 ): void;
+/** The actions an `actions` property holds for `event` (default `onPress`):
+ *  its `{ [event]: [...] }` map, or a bare list — a form a component's Actions
+ *  input may be given in. Pass the result to `executeWidgetActions`. */
+declare function actionList(value: unknown, event?: string): ComponentAction[] | undefined;
 /** Returns a function that publishes a value at once — call it before running
  *  actions in the handler that changed the value, so they read the new one. */
 declare function usePublishWidgetProp(

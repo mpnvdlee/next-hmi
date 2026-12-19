@@ -83,7 +83,7 @@ import {
 import AlarmDetailDialog from '@hmi/components/AlarmDetailDialog';
 import { usePageGroup } from '@hmi/components/PageGroupStackContext';
 import { usePageTitle, resolvePageTitle } from '@shared/utils/pageTree';
-import { executeWidgetActions } from '@hmi/utils/widgetActions';
+import { actionList, executeWidgetActions } from '@hmi/utils/widgetActions';
 import { bindingKey } from '@shared/types/config';
 import { parseVarKey } from '@shared/types/datasource';
 import { VirtualKeyboard } from '@shared/components/VirtualKeyboard';
@@ -167,6 +167,7 @@ export const nextHmiSdk = {
   apiJson,
   isApiError,
   executeWidgetActions,
+  actionList,
   useRecipeConfig,
   useRecipeState,
   recipeDownload,

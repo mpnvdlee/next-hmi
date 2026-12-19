@@ -280,6 +280,14 @@ describe('executeWidgetActions — runComponentActions', () => {
     expect(useHmiStore.getState().openPageOverlays.map((o) => o.pageId)).toEqual(['p1']);
   });
 
+  it('runs a bare list passed in as well', () => {
+    executeWidgetActions([{ type: 'runComponentActions', property: 'actions' }], {
+      evalCtx: { inputScopeProps: { actions: [{ type: 'openPageOverlay', pageId: 'p2' }] } },
+    });
+
+    expect(useHmiStore.getState().openPageOverlays.map((o) => o.pageId)).toEqual(['p2']);
+  });
+
   it('does nothing when the instance sets no actions', () => {
     executeWidgetActions([{ type: 'runComponentActions', property: 'actions' }], {
       evalCtx: { inputScopeProps: {} },

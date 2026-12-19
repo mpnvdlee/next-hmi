@@ -405,6 +405,7 @@ hand-edited JSON or a `widgets` property wired to an ancestor.
 
 ### Actions and other helpers
 
+- `actionList(value, event = 'onPress')` — the action array an `actions` property holds for `event`: its `{ [event]: [...] }` map, or a bare list, the form a component's Actions input may be given in.
 - `executeWidgetActions(actions, ctx?)` — runs an action array through the shared action pipeline. Optional `ctx` accepts `{ scope?, evalCtx?, anchorEl?, repeatItem? }` so you can run actions in a non-default scope or with a custom evaluation context; `anchorEl` is the element that fired the action, which a `trigger-*` overlay placement opens against, and `repeatItem` the element of the widget's own items they run for (see `repeatsOver` under [Schema](#schema)).
 - `selfLayoutStyle(layout)` — converts the editor's layout config into a `style` object for the wrapper.
 - `containerLayoutProps(layout)` — the `--container-*` half of the same layout, plus the `data-flow-direction`/`data-flow-align` attributes that tell each child's own `widthMode`/`heightMode` which screen axis is main, for a widget that declares `hostsChildren` and places its children itself. Returns `{ style, 'data-flow-direction', 'data-flow-align' }` — spread the whole object onto whichever element is actually `display: flex`. That element must carry `hmi-component` (or `hmi-container`), which is where the shared layout barrier resets every `--container-*` and `--w-*`/`--h-*`. A host split across two elements can destructure instead — `style` onto the outer, class-carrying element and the two `data-flow-*` fields onto the inner one that actually flexes, since `--container-*` still reaches the inner element by ordinary CSS inheritance — see the `hostsChildren` note under [Schema](#schema). `style` still carries the four padding longhands (`paddingTop`/`Right`/`Bottom`/`Left`) if the layout sets them — a widget with its own padding should usually peel those back off before applying `style` to the flex-item element and reapply them one level in, the way `Container` does (see the note there): that element is also whatever a Fill-mode ancestor gives `flex-grow`/`flex-basis: 0`, and a border-box element's own padding sets a floor under that math, skewing a configured Fill weight — worse, *inconsistently*, whenever a sibling picks up a padding-free wrapper (e.g. `WidgetRenderer`'s binding/lock overlay) and this widget doesn't.
@@ -718,10 +719,11 @@ Custom components can run the same action pipeline as built-in components throug
 
 ```tsx
 export default function MyActionButton({ properties, layout }: HmiWidgetProps) {
-  const actions = properties?.actions as { onPress?: ComponentAction[] } | undefined;
-
   return (
-    <button style={selfLayoutStyle(layout)} onClick={() => executeWidgetActions(actions?.onPress)}>
+    <button
+      style={selfLayoutStyle(layout)}
+      onClick={() => executeWidgetActions(actionList(properties?.actions))}
+    >
       Run Actions
     </button>
   );
@@ -854,7 +856,7 @@ A variable fits a token when its array-ness and base type match exactly — a `f
 | `struct`            | `usePropStruct` (or `useStructVariable`)   |
 | `option-list`       | `useOptionListProp`                        |
 | `item-list`         | `useItemListProp`                          |
-| `actions`           | `executeWidgetActions(props[key][event])`  |
+| `actions`           | `executeWidgetActions(actionList(props[key], event))` |
 | `groups`            | read `properties.<key>` as `string[]`      |
 | `image-indicators`  | consumed by `ImageIndicators` widget       |
 | `process-layout`    | consumed by `ProcessFlow` widget           |

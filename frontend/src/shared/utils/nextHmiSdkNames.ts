@@ -96,6 +96,7 @@ export const SDK_NAMES = [
   'apiJson',
   'isApiError',
   'executeWidgetActions',
+  'actionList',
   'useRecipeConfig',
   'useRecipeState',
   'recipeDownload',

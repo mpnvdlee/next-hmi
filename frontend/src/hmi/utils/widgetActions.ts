@@ -126,6 +126,13 @@ function storeEvalContext(scope: string): EvaluationContext {
   };
 }
 
+/** The actions an `actions` property holds for `event`: its `{ [event]: [...] }`
+ *  map, or a bare list — a form a component's Actions input may be given in. */
+export function actionList(value: unknown, event = 'onPress'): ButtonAction[] | undefined {
+  if (Array.isArray(value)) return value as ButtonAction[];
+  return (value as ActionsConfig | undefined)?.[event];
+}
+
 export function executeWidgetActions(
   actions: ButtonAction[] | undefined,
   context: ActionContext = {},
@@ -204,8 +211,7 @@ export function executeWidgetActions(
     }
 
     if (action.type === 'runComponentActions') {
-      const passed = inputScopeProps?.[action.property] as ActionsConfig | undefined;
-      executeWidgetActions(passed?.onPress, context);
+      executeWidgetActions(actionList(inputScopeProps?.[action.property]), context);
       continue;
     }
 
