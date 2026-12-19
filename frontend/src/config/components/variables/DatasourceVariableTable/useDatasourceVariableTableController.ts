@@ -43,6 +43,7 @@ export function useDatasourceVariableTableController({ datasource, onVariablesCh
   // browsable type that's also editable); for opcua-client editable is already
   // false, for static there's no browse flow.
   const isEditable = DATASOURCE_CAPABILITIES[dsType].editable && !hasPendingBrowse;
+  const showInitial = DATASOURCE_CAPABILITIES[dsType].initialValue;
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -131,7 +132,7 @@ export function useDatasourceVariableTableController({ datasource, onVariablesCh
     filter,
     collapsed,
     showLive,
-    showInitial: DATASOURCE_CAPABILITIES[dsType].initialValue,
+    showInitial,
     isEditable,
     scrollRef,
   });
@@ -154,6 +155,7 @@ export function useDatasourceVariableTableController({ datasource, onVariablesCh
     setFilter,
     showLive,
     setShowLive,
+    showInitial,
     collapseAll,
     expandAll,
     browsing,

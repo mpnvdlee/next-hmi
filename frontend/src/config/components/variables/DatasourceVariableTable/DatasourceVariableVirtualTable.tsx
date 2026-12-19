@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react';
 import type { RefObject } from 'react';
-import { DATASOURCE_CAPABILITIES } from '@shared/types/datasource';
 import type { DatasourceType, VariableEntry } from '@shared/types/datasource';
 import { FolderRowCells, VariableRowCells, ArrayElementRowCells } from './rowRenderers';
 import { SHOW_RANGE_COLUMNS } from './useDatasourceTableRows';
@@ -21,6 +20,7 @@ interface VirtualTableState {
   scrollRef: RefObject<HTMLDivElement | null>;
   colsTmpl: string;
   showLive: boolean;
+  showInitial: boolean;
   isEditable: boolean;
   rows: RowItem[];
   rowVirtualizer: VirtualizerRenderLike;
@@ -54,6 +54,7 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
     scrollRef,
     colsTmpl,
     showLive,
+    showInitial,
     isEditable,
     rows,
     rowVirtualizer,
@@ -75,7 +76,6 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
     onUpdateArrayLength,
     onRenameFolder,
   } = actions;
-  const showInitial = DATASOURCE_CAPABILITIES[dsType].initialValue;
 
   // ── Helpers ─────────────────────────────────────────────────────────────
   /** Returns true when the path is inside a non-first struct array element (e.g. tst6[1]/…). */

@@ -555,8 +555,10 @@ export function VariableRowCells({
                 opcuaTypes ? (opcuaType ?? UNSUPPORTED_OPCUA_TYPE) : toSimpleType(entry.data_type)
               }
               onChange={(v) =>
+                // A kept initial value may not convert to the new type and would block Save.
                 onUpdateVar(path, entry.node_id, {
                   data_type: opcuaTypes ? v : representativeOpcuaType(v),
+                  value: undefined,
                 })
               }
             >

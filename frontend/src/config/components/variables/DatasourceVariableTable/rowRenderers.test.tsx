@@ -294,7 +294,12 @@ describe('VariableRowCells test-server type editor', () => {
     expect(getByRole('option', { name: label })).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(getByRole('option', { name: 'Float' }));
 
-    expect(onUpdateVar).toHaveBeenCalledWith('Line/Counter', undefined, { data_type: 'Float' });
+    // The initial value goes with the old type: it may not convert to the new one.
+    expect(onUpdateVar.mock.lastCall).toStrictEqual([
+      'Line/Counter',
+      undefined,
+      { data_type: 'Float', value: undefined },
+    ]);
   });
 });
 

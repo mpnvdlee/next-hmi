@@ -256,6 +256,18 @@ def test_put_variables_rejects_unknown_data_type(ds_client):
     assert entry.config["variables"] == []
 
 
+def test_put_variables_rejects_an_unconvertible_initial_value(ds_client):
+    client, manager = ds_client
+    manager.save("plc1", {"name": "plc1", "type": "static", "variables": []})
+    resp = client.put(
+        "/api/datasources/plc1/variables",
+        json=[{"kind": "variable", "display_name": "N", "data_type": "Int32", "value": "abc"}],
+    )
+    assert resp.status_code == 422
+    assert "Initial value 'abc'" in resp.text
+    assert manager.get("plc1").config["variables"] == []
+
+
 def test_put_variables_unknown_data_type_allowed_for_non_static(ds_client):
     """Validation is scoped to static datasources — opcua types aren't in _STATIC_DEFAULTS."""
     client, manager = ds_client

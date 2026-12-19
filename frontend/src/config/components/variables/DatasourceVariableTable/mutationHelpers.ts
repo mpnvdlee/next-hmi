@@ -179,9 +179,10 @@ export function changeArrayLength(tree: TreeNode[], path: string, newLength: num
       }
       const varPath = prefix ? `${prefix}/${node.display_name}` : node.display_name;
       if (varPath === path && isArrayShape(node)) {
-        if (newLength > 0) return { ...node, is_array: true, array_length: newLength };
+        // An initial list of the old length would no longer fit, so it goes too.
+        const { array_length: _dropped, value: _value, ...rest } = node;
+        if (newLength > 0) return { ...rest, is_array: true, array_length: newLength };
         // 0/negative clears the fixed length, making the array dynamic.
-        const { array_length: _dropped, ...rest } = node;
         return { ...rest, is_array: true } as VariableEntry;
       }
       return node;
