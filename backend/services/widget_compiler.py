@@ -115,6 +115,7 @@ SDK_NAMES: tuple[str, ...] = (
     "apiJson",
     "isApiError",
     "executeWidgetActions",
+    "actionList",
     "useRecipeConfig",
     "useRecipeState",
     "recipeDownload",
