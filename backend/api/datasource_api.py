@@ -54,6 +54,7 @@ from services import users_manager, write_service
 from services.datasource_manager import (
     DatasourceEntry,
     datasource_manager,
+    validate_initial_values,
     validate_static_data_types,
 )
 from services.datasource_sync import (
@@ -71,6 +72,8 @@ _write_credentials = HTTPBasic(auto_error=False)
 DatasourceAction = Literal["start", "restart"]
 
 _RESERVED_FILENAMES = {"", ".", ".."}
+# The datasources whose variables start at their configured `value`.
+_INITIAL_VALUE_TYPES = ("static", "opcua-test-server")
 
 
 def _sanitize_cert_filename(raw_name: str | None) -> str:
@@ -432,6 +435,8 @@ async def put_datasource(name: str, body: DatasourceUpsertBody) -> dict[str, Any
                 raise DatasourceValidationError(str(exc)) from exc
         if payload.get("type") == "static":
             validate_static_data_types(payload.get("variables") or [])
+        if payload.get("type") in _INITIAL_VALUE_TYPES:
+            validate_initial_values(payload.get("variables") or [])
         return payload
 
     old_entry = datasource_manager.get(name)
@@ -484,6 +489,8 @@ async def put_variables(name: str, body: list[Any]) -> list[Any]:
         current = _require_datasource(name)
         if current.ds_type == "static":
             validate_static_data_types(body)
+        if current.ds_type in _INITIAL_VALUE_TYPES:
+            validate_initial_values(body)
         return {**current.config, "variables": body}
 
     entry = await datasource_manager.save_async(name, with_variables)

@@ -21,6 +21,7 @@ from core.exceptions import DatasourceConflictError, DatasourceValidationError
 from core.project_packer import safe_filename
 from core.storage import active_certs_dir
 from core.value_types import is_array_shape, is_fixed_array
+from services.write_service import WriteCoercionError, initial_value
 
 from opcua.security import (
     SECURE_POLICY_NAMES,
@@ -128,6 +129,19 @@ _VARIANT_MAP: dict[str, ua.VariantType] = {
     "string": ua.VariantType.String,
     "datetime": ua.VariantType.DateTime,
 }
+
+
+def _configured_start(node: dict, array_length: int) -> Any:
+    """The node's configured initial ``value`` as a write converts it, or None
+    without one — or with one its type refuses, which a save already rejects."""
+    try:
+        return initial_value(node, array_length)
+    except WriteCoercionError as exc:
+        logger.warning(
+            "Initial value %r of %r does not fit (%s) — starting at the default",
+            node.get("value"), node.get("display_name"), exc.reason,
+        )
+        return None
 
 
 def _variant_type(data_type: Any, display_name: str) -> ua.VariantType:
@@ -295,14 +309,11 @@ class TestServerInstance:
                 )
                 variant_type = _variant_type(data_type_str, display_name)
                 default = _DEFAULT_VALUES.get(variant_type, 0.0)
-                if node_is_array:
-                    initial_value = ua.Variant(
-                        [default] * array_length, variant_type,
-                    )
-                else:
-                    initial_value = ua.Variant(default, variant_type)
+                start = _configured_start(node, array_length)
+                if start is None:
+                    start = [default] * array_length if node_is_array else default
                 var_node = await parent.add_variable(
-                    idx, display_name, initial_value,
+                    idx, display_name, ua.Variant(start, variant_type),
                 )
                 if node_is_array:
                     # Set ValueRank=1 and ArrayDimensions so OPC-UA clients

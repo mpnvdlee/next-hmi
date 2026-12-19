@@ -36,6 +36,8 @@ from models.datasource import (
     parse_var_key,
 )
 
+from services.write_service import COERCION_MESSAGES, WriteCoercionError, initial_value
+
 logger = logging.getLogger(__name__)
 
 # The ``[N]`` suffix an array-of-struct element folder's name ends in — bare
@@ -777,7 +779,19 @@ class DatasourceManager:
     }
 
     def _static_default(self, var_entry: dict[str, Any]) -> Any:
-        """Return a zero-value for *var_entry*, or an array of zeros if it's an array."""
+        """Return the initial ``value`` configured on *var_entry*; without one,
+        a zero-value, or an array of zeros if it's an array."""
+        try:
+            initial = initial_value(var_entry)
+        except WriteCoercionError as exc:
+            # Refused on save; only a hand-edited file gets here.
+            logger.warning(
+                "Initial value %r of %r does not fit (%s) — starting at zero",
+                var_entry.get("value"), var_entry.get("display_name", "?"), exc.reason,
+            )
+            initial = None
+        if initial is not None:
+            return json_ready(initial)
         data_type = str(var_entry.get("data_type", ""))
         if data_type.lower() not in self._STATIC_DEFAULTS:
             logger.warning(
@@ -801,17 +815,16 @@ class DatasourceManager:
     def _load_static_values(
         self, entry: DatasourceEntry, old_entry: DatasourceEntry | None = None
     ) -> None:
-        """For static datasources, initialise the cache with zero-values derived
-        from each variable's data type and array length.
-
-        Values are generated from the type definition — not read from the config —
-        so they reset to a neutral zero-state on process startup (``old_entry=None``).
+        """For static datasources, initialise the cache with each variable's
+        configured initial ``value``, else a zero-value derived from its data
+        type and array length — so they reset on process startup
+        (``old_entry=None``).
         When re-applying a config on a live server (``old_entry`` given — e.g. a
         settings-only save), a variable that still exists with the same shape
-        carries forward its previous cached value instead of being zero-reset;
-        only genuinely new or shape-changed variables get a fresh default.
-        Runtime writes update only the in-memory cache and are never persisted
-        to disk.
+        and initial value carries forward its previous cached value instead of
+        being reset; only new, shape-changed or re-initialised variables start
+        afresh. Runtime writes update only the in-memory cache and are never
+        persisted to disk.
         """
         old_registry = old_entry.registry if old_entry is not None else {}
         for path, var_entry in entry.registry.items():
@@ -819,7 +832,11 @@ class DatasourceManager:
                 continue
             key = build_var_key(entry.name, path)
             old_var_entry = old_registry.get(path)
-            if old_var_entry is not None and self._same_shape(old_var_entry, var_entry):
+            if (
+                old_var_entry is not None
+                and self._same_shape(old_var_entry, var_entry)
+                and old_var_entry.get("value") == var_entry.get("value")
+            ):
                 old_key = build_var_key(old_entry.name, path)
                 if old_key in old_entry.cache:
                     with self._lock:
@@ -1655,6 +1672,19 @@ def _build_metadata_soon(entries: list[DatasourceEntry]) -> None:
 def _safe_filename(name: str) -> str:
     """Sanitize a datasource name for use as a filename."""
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in name)
+
+
+def validate_initial_values(variables: list[Any]) -> None:
+    """Reject an initial ``value`` a static or test-server variable would refuse
+    as a write: one its data type, shape or min/max does not take."""
+    for path, entry in flatten_with_paths(variables):
+        try:
+            initial_value(entry)
+        except WriteCoercionError as exc:
+            raise DatasourceValidationError(
+                f"Initial value {entry.get('value')!r} for variable '{path}': "
+                f"{COERCION_MESSAGES.get(exc.reason, exc.reason)}"
+            ) from exc
 
 
 def validate_static_data_types(variables: list[Any]) -> None:

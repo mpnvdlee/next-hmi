@@ -131,6 +131,7 @@ export function useDatasourceVariableTableController({ datasource, onVariablesCh
     filter,
     collapsed,
     showLive,
+    showInitial: DATASOURCE_CAPABILITIES[dsType].initialValue,
     isEditable,
     scrollRef,
   });

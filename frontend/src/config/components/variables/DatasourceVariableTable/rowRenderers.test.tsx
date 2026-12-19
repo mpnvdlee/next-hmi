@@ -179,6 +179,70 @@ describe('VariableRowCells min/max range editing', () => {
   });
 });
 
+describe('VariableRowCells initial value', () => {
+  function renderRow(entry: VariableEntry) {
+    const onUpdateVar = vi.fn();
+    const utils = render(
+      <VariableRowCells
+        entry={entry}
+        depth={0}
+        path="Tank/Level"
+        dsName="Sim"
+        dsType="static"
+        showLive={false}
+        isEditable
+        rangeEditable
+        showRange={false}
+        showInitial
+        liveValues={{}}
+        onUpdateVar={onUpdateVar}
+        onRemoveNode={() => {}}
+      />,
+    );
+    return { ...utils, onUpdateVar };
+  }
+
+  it('reads typed text as JSON but keeps a string variable verbatim', () => {
+    const level = renderRow({
+      kind: 'variable',
+      display_name: 'Level',
+      data_type: 'Double',
+      enabled: true,
+    });
+    const input = level.getByPlaceholderText('default');
+    fireEvent.change(input, { target: { value: '42.5' } });
+    fireEvent.blur(input);
+    expect(level.onUpdateVar).toHaveBeenCalledWith('Tank/Level', undefined, { value: 42.5 });
+    level.unmount();
+
+    const name = renderRow({
+      kind: 'variable',
+      display_name: 'Name',
+      data_type: 'String',
+      enabled: true,
+    });
+    const text = name.getByPlaceholderText('default');
+    fireEvent.change(text, { target: { value: '42' } });
+    fireEvent.blur(text);
+    expect(name.onUpdateVar).toHaveBeenCalledWith('Tank/Level', undefined, { value: '42' });
+  });
+
+  it('clears the initial value when the field is emptied', () => {
+    const { getByPlaceholderText, onUpdateVar } = renderRow({
+      kind: 'variable',
+      display_name: 'Level',
+      data_type: 'Double',
+      enabled: true,
+      value: 3,
+    });
+    const input = getByPlaceholderText('default');
+    expect((input as HTMLInputElement).value).toBe('3');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.blur(input);
+    expect(onUpdateVar).toHaveBeenCalledWith('Tank/Level', undefined, { value: undefined });
+  });
+});
+
 describe('VariableRowCells test-server type editor', () => {
   function renderTestServerRow(dataType: unknown) {
     const onUpdateVar = vi.fn();

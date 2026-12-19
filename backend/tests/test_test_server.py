@@ -414,6 +414,26 @@ async def test_populate_nodes_scalar_creates_scalar_node():
     assert node.attrs == {}
 
 
+@pytest.mark.asyncio
+async def test_populate_nodes_starts_at_the_configured_value():
+    instance = ServerInstance("ts")
+    parent = _FakeParentNode()
+    variables = [
+        {"display_name": "Setpoint", "data_type": "Int16", "value": 12, "writable": True},
+        {
+            "display_name": "Flags",
+            "data_type": "Boolean",
+            "is_array": True,
+            "array_length": 2,
+            "value": True,
+        },
+    ]
+    await instance._populate_nodes(parent, 2, variables, 0)
+    (_, setpoint, _), (_, flags, _) = parent.added_variables
+    assert (setpoint.Value, setpoint.VariantType) == (12, ua.VariantType.Int16)
+    assert flags.Value == [True, True]
+
+
 # ── Simulation bounds ─────────────────────────────────────────────────────────
 
 

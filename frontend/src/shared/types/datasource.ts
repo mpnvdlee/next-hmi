@@ -11,12 +11,19 @@ interface DatasourceCapabilities {
   typeEditor: 'simple' | 'opcua';
   /** Read-only rows show a dual local(simple)/remote(raw) type display. */
   dualType: boolean;
+  /** Variables start at a configured `value` the HMI serves itself. */
+  initialValue: boolean;
 }
 
 export const DATASOURCE_CAPABILITIES: Record<DatasourceType, DatasourceCapabilities> = {
-  'opcua-client': { editable: false, typeEditor: 'simple', dualType: true },
-  static: { editable: true, typeEditor: 'simple', dualType: false },
-  'opcua-test-server': { editable: true, typeEditor: 'opcua', dualType: false },
+  'opcua-client': { editable: false, typeEditor: 'simple', dualType: true, initialValue: false },
+  static: { editable: true, typeEditor: 'simple', dualType: false, initialValue: true },
+  'opcua-test-server': {
+    editable: true,
+    typeEditor: 'opcua',
+    dualType: false,
+    initialValue: true,
+  },
 };
 
 // ── Settings per datasource type ─────────────────────────────────────────────
@@ -130,6 +137,9 @@ export interface VariableEntry {
   // VariableEntry nodes nested inside a folder).
   min?: number;
   max?: number;
+  // Initial value of a static or test-server variable, converted to data_type
+  // like a write. A scalar for an array fills every element.
+  value?: unknown;
   // false = variable is in the saved tree but no longer present on the OPC-UA
   // server. Subscriptions are skipped for stale vars; cleared on reappearance.
   present_on_server?: boolean;

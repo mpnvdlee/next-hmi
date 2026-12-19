@@ -241,7 +241,8 @@
 }
 
 /* ── Numeric range (Min / Max) ──────────────────────────────── */
-.cfg-vtable-cell--range {
+.cfg-vtable-cell--range,
+.cfg-vtable-cell--initial {
   padding: 0 var(--cfg-space-1);
   justify-content: flex-end;
   font-family: var(--cfg-font-mono);

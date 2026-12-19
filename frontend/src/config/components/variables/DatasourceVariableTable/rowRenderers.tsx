@@ -256,6 +256,78 @@ function RangeCells({
   );
 }
 
+/** The configured initial value as typed: strings verbatim, anything else as JSON. */
+function initialValueText(value: unknown): string {
+  if (value === undefined || value === null) return '';
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+/**
+ * Reads typed text back into a `value`. A scalar string variable keeps the text
+ * verbatim; everything else is read as JSON (`5`, `true`, `[1, 2]`) and falls
+ * back to the text, so the backend's write conversion judges it on save.
+ */
+function parseInitialValue(text: string, entry: VariableEntry): unknown {
+  const trimmed = text.trim();
+  if (trimmed === '') return undefined;
+  if (!isArrayShape(entry) && toSimpleType(entry.data_type) === 'String') return text;
+  try {
+    return JSON.parse(trimmed) as unknown;
+  } catch {
+    return trimmed;
+  }
+}
+
+function InitialValueCell({
+  entry,
+  editable,
+  onCommit,
+}: {
+  entry: VariableEntry;
+  editable: boolean;
+  onCommit: (value: unknown) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const revertRef = useRef(false);
+  const text = initialValueText(entry.value);
+
+  if (!editable) {
+    return <div className="cfg-vtable-cell cfg-vtable-cell--initial">{text}</div>;
+  }
+
+  const commit = () => {
+    const next = draft;
+    setDraft(null);
+    if (revertRef.current) {
+      revertRef.current = false;
+      return;
+    }
+    if (next === null || next === text) return;
+    onCommit(parseInitialValue(next, entry));
+  };
+
+  return (
+    <div className="cfg-vtable-cell cfg-vtable-cell--initial">
+      <input
+        className="cfg-var-range-input"
+        value={draft ?? text}
+        placeholder="default"
+        title="Value the variable starts at. A single value fills an array."
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.currentTarget.blur();
+          } else if (event.key === 'Escape') {
+            revertRef.current = true;
+            event.currentTarget.blur();
+          }
+        }}
+      />
+    </div>
+  );
+}
+
 interface FolderRowCellsProps {
   folder: FolderEntry;
   depth: number;
@@ -269,6 +341,8 @@ interface FolderRowCellsProps {
   onRenameFolder?: (folderPath: string, newName: string) => void;
   /** Min/Max columns are hidden for this release — see `SHOW_RANGE_COLUMNS`. */
   showRange?: boolean;
+  /** The datasource serves an initial value per variable (static, test server). */
+  showInitial?: boolean;
 }
 
 function FolderRowCellsImpl({
@@ -283,6 +357,7 @@ function FolderRowCellsImpl({
   onRemoveNode,
   onRenameFolder,
   showRange = true,
+  showInitial = false,
 }: FolderRowCellsProps) {
   const key = path;
   const isCollapsed = collapsed.has(key);
@@ -350,6 +425,7 @@ function FolderRowCellsImpl({
           <div className="cfg-vtable-cell cfg-vtable-cell--range" />
         </>
       )}
+      {showInitial && <div className="cfg-vtable-cell cfg-vtable-cell--initial" />}
       {showLive && <div className="cfg-vtable-cell" />}
       {isEditable && (
         <div className="cfg-vtable-cell cfg-vtable-cell--actions">
@@ -380,6 +456,8 @@ interface VariableRowCellsProps {
   rangeEditable: boolean;
   /** Min/Max columns are hidden for this release — see `SHOW_RANGE_COLUMNS`. */
   showRange?: boolean;
+  /** The datasource serves an initial value per variable (static, test server). */
+  showInitial?: boolean;
   liveValues: Record<string, string>;
   collapsed?: Set<string>;
   onToggleArray?: (key: string) => void;
@@ -397,6 +475,7 @@ export function VariableRowCells({
   isEditable,
   rangeEditable,
   showRange = true,
+  showInitial = false,
   liveValues,
   collapsed,
   onToggleArray,
@@ -520,6 +599,13 @@ export function VariableRowCells({
           onUpdate={(patch) => onUpdateVar(path, entry.node_id, patch)}
         />
       )}
+      {showInitial && (
+        <InitialValueCell
+          entry={entry}
+          editable={isEditable}
+          onCommit={(value) => onUpdateVar(path, entry.node_id, { value })}
+        />
+      )}
       {showLive &&
         (isArray ? (
           <div className="cfg-vtable-cell cfg-vtable-cell--live" />
@@ -557,6 +643,8 @@ interface ArrayElementRowCellsProps {
   isEditable: boolean;
   /** Min/Max columns are hidden for this release — see `SHOW_RANGE_COLUMNS`. */
   showRange?: boolean;
+  /** The datasource serves an initial value per variable (static, test server). */
+  showInitial?: boolean;
 }
 
 export function ArrayElementRowCells({
@@ -569,6 +657,7 @@ export function ArrayElementRowCells({
   showLive,
   isEditable,
   showRange = true,
+  showInitial = false,
 }: ArrayElementRowCellsProps) {
   const varKey = buildVarKey(dsName, path);
   const elementValue = useVariableStore((s) => {
@@ -607,6 +696,7 @@ export function ArrayElementRowCells({
           <div className="cfg-vtable-cell cfg-vtable-cell--range" />
         </>
       )}
+      {showInitial && <div className="cfg-vtable-cell cfg-vtable-cell--initial" />}
       {showLive && (
         <WritableLiveCell value={displayStr} canWrite={canWrite} dsName={dsName} path={writePath} />
       )}

@@ -152,10 +152,11 @@ No PLC handy? A **static** datasource is a variable tree you define by hand, wit
 1. **Add it** — Click the `+` on the **Datasources** row and choose **Static Variables**. Name it (`Demo`, `Line1Mock`) — the name is the binding prefix, same as for a real connection.
 2. **Add variables** — Right-click in the variable table and pick **Variable**, **Folder**, **Array** or **Array Struct**. A folder groups variables; an array asks for its length.
 3. **Fill the row in** — **Display Name**, a **Data Type** from the simple list (`Boolean`, `Integer`, `Float`, `String`, `DateTime`, …), and **Access** — mark it writable if a control should push values to it. NEXT HMI records a representative OPC-UA type behind your choice, so nothing changes in your pages when you swap in a real server later.
-4. **Watch the values** — Toggle **⚡ Live** in the toolbar for a **Value** column showing what each variable holds right now.
+4. **Set a starting value** — Type it in the **Initial** column: `42`, `true`, plain text for a `String`, and for an array either a list (`[1, 2, 3]`) or one value that fills every element. Leave it empty for the type's zero value. A value the type cannot take is refused when you save. A test-server datasource has the same column: its nodes start at that value, and read-only ones then follow the simulated wave.
+5. **Watch the values** — Toggle **⚡ Live** in the toolbar for a **Value** column showing what each variable holds right now.
 
 > [!NOTE]
-> **Static values live in memory only.** Every variable starts at its type's zero value (`0`, `false`, `""`, and `1970-01-01T00:00:00.000Z` for a DateTime) and holds whatever the HMI writes to it while the project runs. Nothing is written to disk, so a restart puts the whole tree back to zero — the definitions persist, the values don't.
+> **Static values live in memory only.** Every variable starts at its **Initial** value, or its type's zero value (`0`, `false`, `""`, and `1970-01-01T00:00:00.000Z` for a DateTime) when none is set, and holds whatever the HMI writes to it while the project runs. Writes are never saved, so a restart puts the whole tree back to its initial values — the definitions persist, the runtime values don't. Changing a variable's initial value resets it on save.
 
 ## Browse the address space into a tree
 

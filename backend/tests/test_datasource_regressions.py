@@ -106,6 +106,52 @@ def test_static_fixed_array_defaults_to_sized_zero_list() -> None:
     assert entry.cache[build_var_key("DS", "Fixed")] == [0.0, 0.0, 0.0]
 
 
+def test_static_variables_start_at_their_initial_value() -> None:
+    """`value` converts as a write would; a scalar fills a fixed array."""
+    config = {
+        "name": "DS",
+        "type": "static",
+        "variables": [
+            {"display_name": "Speed", "data_type": "Int16", "value": "42", "enabled": True},
+            {
+                "display_name": "Fixed",
+                "data_type": "Boolean",
+                "is_array": True,
+                "array_length": 3,
+                "value": True,
+                "enabled": True,
+            },
+        ],
+    }
+    manager = DatasourceManager()
+    entry = DatasourceEntry(config)
+    manager.datasources["DS"] = entry
+    manager._load_static_values(entry)
+    assert entry.cache[build_var_key("DS", "Speed")] == 42
+    assert entry.cache[build_var_key("DS", "Fixed")] == [True, True, True]
+
+    # A re-applied config keeps a written value, unless the initial value changed.
+    manager.update_static_value("DS", "Speed", 7)
+    kept = DatasourceEntry(config)
+    manager._load_static_values(kept, old_entry=entry)
+    assert kept.cache[build_var_key("DS", "Speed")] == 7
+    changed = DatasourceEntry({**config, "variables": [{**config["variables"][0], "value": 9}]})
+    manager._load_static_values(changed, old_entry=entry)
+    assert changed.cache[build_var_key("DS", "Speed")] == 9
+
+
+def test_an_initial_value_the_variable_refuses_is_rejected_on_save() -> None:
+    from services.datasource_manager import validate_initial_values
+
+    validate_initial_values([{"display_name": "Speed", "data_type": "Float", "value": 1.5}])
+    with pytest.raises(DatasourceValidationError, match="'Speed'"):
+        validate_initial_values(
+            [{"display_name": "Speed", "data_type": "Float", "value": 150, "max": 100}]
+        )
+    with pytest.raises(DatasourceValidationError, match="Expected an Integer"):
+        validate_initial_values([{"display_name": "N", "data_type": "Int32", "value": "abc"}])
+
+
 def test_save_disambiguates_filename_collisions(live_project_root: Path) -> None:
     """"PLC 1" and "PLC/1" both sanitize to "PLC_1" — must not collide."""
     storage.active_datasources_dir().mkdir(parents=True, exist_ok=True)

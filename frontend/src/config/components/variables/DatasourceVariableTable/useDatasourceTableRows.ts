@@ -15,6 +15,7 @@ interface Params {
   filter: string;
   collapsed: Set<string>;
   showLive: boolean;
+  showInitial: boolean;
   isEditable: boolean;
   scrollRef: RefObject<HTMLDivElement | null>;
 }
@@ -24,6 +25,7 @@ export function useDatasourceTableRows({
   filter,
   collapsed,
   showLive,
+  showInitial,
   isEditable,
   scrollRef,
 }: Params) {
@@ -50,9 +52,10 @@ export function useDatasourceTableRows({
     const base =
       '44px minmax(120px, 1.5fr) 140px 90px' +
       (SHOW_RANGE_COLUMNS ? ' 64px 64px' : '') +
+      (showInitial ? ' 110px' : '') +
       (showLive ? ' 270px' : '');
     return base + (isEditable ? ' 36px' : '');
-  }, [showLive, isEditable]);
+  }, [showLive, showInitial, isEditable]);
 
   return { rows, rowVirtualizer, colsTmpl };
 }

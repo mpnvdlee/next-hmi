@@ -31,6 +31,8 @@ from core.value_types import (
     BIT_WIDTHS,
     MAX_SAFE_INTEGER,
     array_index_out_of_bounds,
+    is_array_shape,
+    is_fixed_array,
     json_ready,
 )
 from models.datasource import build_var_key, is_subscribable
@@ -365,6 +367,20 @@ def coerce_entry_write_value(value: Any, entry_data: dict[str, Any], *, indexed:
     if value_out_of_range(entered, entry_data):
         raise WriteCoercionError(REASON_VALUE_OUT_OF_RANGE)
     return _stored_precision(entered, data_type)
+
+
+def initial_value(var_entry: dict[str, Any], dynamic_length: int = 1) -> Any:
+    """The ``value`` a static or test-server variable starts at, converted as a
+    write to it would be, or None when it has none. A scalar for an array fills
+    every element: its fixed length, else *dynamic_length*. Raises
+    ``WriteCoercionError`` when the variable would refuse it as a write."""
+    value = var_entry.get("value")
+    if value is None:
+        return None
+    if is_array_shape(var_entry) and not isinstance(value, list):
+        length = var_entry["array_length"] if is_fixed_array(var_entry) else dynamic_length
+        value = [value] * length
+    return coerce_entry_write_value(value, var_entry)
 
 
 def _range_bounds(entry_data: dict[str, Any]) -> tuple[float | None, float | None] | None:

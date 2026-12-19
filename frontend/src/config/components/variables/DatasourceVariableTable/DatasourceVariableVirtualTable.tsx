@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { RefObject } from 'react';
+import { DATASOURCE_CAPABILITIES } from '@shared/types/datasource';
 import type { DatasourceType, VariableEntry } from '@shared/types/datasource';
 import { FolderRowCells, VariableRowCells, ArrayElementRowCells } from './rowRenderers';
 import { SHOW_RANGE_COLUMNS } from './useDatasourceTableRows';
@@ -74,6 +75,7 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
     onUpdateArrayLength,
     onRenameFolder,
   } = actions;
+  const showInitial = DATASOURCE_CAPABILITIES[dsType].initialValue;
 
   // ── Helpers ─────────────────────────────────────────────────────────────
   /** Returns true when the path is inside a non-first struct array element (e.g. tst6[1]/…). */
@@ -169,6 +171,7 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
               <div className="cfg-th">Max</div>
             </>
           )}
+          {showInitial && <div className="cfg-th">Initial</div>}
           {showLive && <div className="cfg-th">Value</div>}
           {isEditable && <div className="cfg-th cfg-th--actions" />}
         </div>
@@ -200,6 +203,7 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
                 showLive={showLive}
                 isEditable={rowEditable}
                 showRange={SHOW_RANGE_COLUMNS}
+                showInitial={showInitial}
                 onToggleFolder={onToggleFolder}
                 onSetFolderEnabled={onSetFolderEnabled}
                 onRemoveNode={onRemoveNode}
@@ -216,6 +220,7 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
                 showLive={showLive}
                 isEditable={rowEditable}
                 showRange={SHOW_RANGE_COLUMNS}
+                showInitial={showInitial}
               />
             ) : (
               <VariableRowCells
@@ -228,6 +233,7 @@ export default function DatasourceVariableVirtualTable({ state, actions }: Props
                 isEditable={rowEditable}
                 rangeEditable={!isInNonFirstElement(item.path)}
                 showRange={SHOW_RANGE_COLUMNS}
+                showInitial={showInitial}
                 liveValues={liveValues}
                 collapsed={collapsed}
                 onToggleArray={onToggleFolder}
