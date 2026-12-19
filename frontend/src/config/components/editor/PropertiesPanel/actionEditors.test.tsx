@@ -67,6 +67,21 @@ describe('Placement select', () => {
   });
 });
 
+describe('Overlay layout fields', () => {
+  it('keeps a sourced size, and the width and height it may come out needing', () => {
+    const action: Extract<ButtonAction, { type: 'openPageOverlay' }> = {
+      type: 'openPageOverlay',
+      pageId: '',
+      size: { $viewport: { field: 'size' } },
+    };
+    const OpenPageOverlayEditor = ACTION_EDITORS.openPageOverlay!;
+    render(<OpenPageOverlayEditor action={action} ctx={makeCtx()} />);
+
+    expect(screen.getByText('Width (px)')).toBeInTheDocument();
+    expect(screen.getByText('Height (px)')).toBeInTheDocument();
+  });
+});
+
 describe('openDialog inputs', () => {
   function pageWithParams(): PageConfig {
     return {

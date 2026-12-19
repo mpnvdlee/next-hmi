@@ -579,24 +579,30 @@ export type PageRoot = 'pages' | 'dialogs';
 export const PAGE_ROOTS: readonly PageRoot[] = ['pages', 'dialogs'] as const;
 
 /** Size of a page overlay modal. `auto` sizes to content (no explicit width/height). */
-export type OverlaySize = 'auto' | 'small' | 'medium' | 'fullscreen' | 'fixed';
+export const OVERLAY_SIZES = ['auto', 'small', 'medium', 'fullscreen', 'fixed'] as const;
+export type OverlaySize = (typeof OVERLAY_SIZES)[number];
 
 /** Placement anchor of a page overlay modal.
  *  `trigger-*` values position the panel relative to the element that fired the
  *  action (popover style); the rest are viewport-relative. */
-export type OverlayPlacement =
-  | 'center'
-  | 'top'
-  | 'bottom'
-  | 'left'
-  | 'right'
-  | 'trigger-above'
-  | 'trigger-below'
-  | 'trigger-left'
-  | 'trigger-right';
+export const OVERLAY_PLACEMENTS = [
+  'center',
+  'top',
+  'bottom',
+  'left',
+  'right',
+  'trigger-above',
+  'trigger-below',
+  'trigger-left',
+  'trigger-right',
+] as const;
+export type OverlayPlacement = (typeof OVERLAY_PLACEMENTS)[number];
 
 /** Whether a page overlay dims the full-screen backdrop behind it. */
 export type OverlayBackdrop = 'dim' | 'none';
+
+/** A property source standing in for a fixed value, read when the action runs. */
+export type Sourced = { [source: `$${string}`]: unknown };
 
 /** Bounding box of a trigger element, captured for anchored placement. */
 export interface AnchorRect {
@@ -647,13 +653,13 @@ export type ButtonAction =
       pageId: string;
       /** Input values for the declarations the target carries. */
       componentProperties?: Record<string, unknown>;
-      size?: OverlaySize;
-      placement?: OverlayPlacement;
-      backdrop?: OverlayBackdrop;
+      size?: OverlaySize | Sourced;
+      placement?: OverlayPlacement | Sourced;
+      backdrop?: OverlayBackdrop | Sourced;
       /** Width in pixels — only relevant when size is 'fixed'. */
-      width?: number;
+      width?: number | Sourced;
       /** Height in pixels — only relevant when size is 'fixed'. */
-      height?: number;
+      height?: number | Sourced;
     }
   | {
       type: 'openPageOverlay';
@@ -661,13 +667,13 @@ export type ButtonAction =
        *  inside the group's header/footer chrome), in the `pages` root. A
        *  navigable page declares no input parameters, so none are passed. */
       pageId: string;
-      size?: OverlaySize;
-      placement?: OverlayPlacement;
-      backdrop?: OverlayBackdrop;
+      size?: OverlaySize | Sourced;
+      placement?: OverlayPlacement | Sourced;
+      backdrop?: OverlayBackdrop | Sourced;
       /** Width in pixels — only relevant when size is 'fixed'. */
-      width?: number;
+      width?: number | Sourced;
       /** Height in pixels — only relevant when size is 'fixed'. */
-      height?: number;
+      height?: number | Sourced;
     }
   /** Closes either kind of overlay. `pageId` names the page or page group the
    *  overlay was opened with, or the page it has since navigated to; empty

@@ -188,6 +188,8 @@ function LoginFieldEditor({
   onChange,
   onOpenBindingPicker,
   type = 'String',
+  defaultValue,
+  staticEditor,
 }: {
   ctx: ActionEditorCtx;
   fieldKey: string;
@@ -196,9 +198,13 @@ function LoginFieldEditor({
   onChange: (v: unknown) => void;
   onOpenBindingPicker?: OpenBindingPicker;
   type?: 'String' | 'Integer';
+  /** What switching back to a fixed value starts from. */
+  defaultValue?: unknown;
+  /** The fixed-value control, when not the one the type implies. */
+  staticEditor?: ReactNode;
 }) {
   const inResultHandler = (ctx.resultFields?.length ?? 0) > 0;
-  const schema: SchemaField = { type, label, placeholder: label };
+  const schema: SchemaField = { type, label, placeholder: label, defaultValue };
   const card = (
     <ParentPathContext.Provider value={[...ctx.path, fieldKey]}>
       <CollapsiblePropertyCard
@@ -207,6 +213,7 @@ function LoginFieldEditor({
         onChange={onChange}
         schema={schema}
         onOpenBindingPicker={onOpenBindingPicker}
+        staticEditor={staticEditor}
       />
     </ParentPathContext.Provider>
   );
@@ -392,11 +399,7 @@ export function ActionComponentProperties({
 
 const PAGE_SCHEMA: SchemaField = { type: 'String', format: 'select', label: 'Page' };
 const DIALOG_SCHEMA: SchemaField = { type: 'String', format: 'select', label: 'Dialog' };
-const SIZE_SCHEMA: SchemaField = { type: 'String', format: 'select', label: 'Size' };
-const PLACEMENT_SCHEMA: SchemaField = { type: 'String', format: 'select', label: 'Placement' };
 const BACKDROP_SCHEMA: SchemaField = { type: 'Boolean', label: 'Dim background' };
-const WIDTH_SCHEMA: SchemaField = { type: 'Integer', label: 'Width' };
-const HEIGHT_SCHEMA: SchemaField = { type: 'Integer', label: 'Height' };
 
 function renderPlacementOptions(): ReactNode {
   return (
@@ -432,14 +435,8 @@ function renderSizeOptions(anchored: boolean): ReactNode {
 }
 
 /** Checkbox row for the shared `backdrop: 'dim' | 'none'` field. */
-function BackdropField({
-  backdrop,
-  ctx,
-}: {
-  backdrop: 'dim' | 'none' | undefined;
-  ctx: ActionEditorCtx;
-}) {
-  const dim = (backdrop ?? 'dim') === 'dim';
+function BackdropField({ backdrop, ctx }: { backdrop: unknown; ctx: ActionEditorCtx }) {
+  const dim = backdrop !== 'none';
   return (
     <ActionFieldRow ctx={ctx} fieldKey="backdrop" schema={BACKDROP_SCHEMA} label="Dim background">
       <BoolButtonGroup
@@ -452,7 +449,9 @@ function BackdropField({
 
 type OverlayAction = Extract<ButtonAction, { type: 'openDialog' | 'openPageOverlay' }>;
 
-/** Placement and sizing fields of the page-overlay action. */
+/** Placement and sizing fields of the page-overlay action. Each takes a fixed
+ *  value or a source read when the action runs (`$viewport` for a dialog that
+ *  goes fullscreen on a phone). */
 function OverlayLayoutFields({
   action,
   ctx,
@@ -463,12 +462,42 @@ function OverlayLayoutFields({
   defaultSize: OverlaySize;
 }) {
   const size = action.size ?? defaultSize;
-  const anchored = isAnchoredPlacement(action.placement);
+  const anchored = typeof action.placement === 'string' && isAnchoredPlacement(action.placement);
+  const sourceable = (
+    key: 'size' | 'placement' | 'width' | 'height',
+    label: string,
+    type: 'String' | 'Integer',
+    defaultValue: unknown,
+    staticEditor?: ReactNode,
+  ) => (
+    <LoginFieldEditor
+      ctx={ctx}
+      fieldKey={key}
+      label={label}
+      type={type}
+      value={action[key]}
+      defaultValue={defaultValue}
+      onChange={(v) => ctx.update({ [key]: v })}
+      onOpenBindingPicker={stringSlotPicker(
+        ctx,
+        `${action.type}-${key}`,
+        label,
+        action[key],
+        (v) => ctx.update({ [key]: v }),
+        type,
+      )}
+      staticEditor={staticEditor}
+    />
+  );
   return (
     <>
-      <ActionFieldRow ctx={ctx} fieldKey="size" schema={SIZE_SCHEMA} label="Size">
+      {sourceable(
+        'size',
+        'Size',
+        'String',
+        defaultSize,
         <Select
-          value={size}
+          value={typeof size === 'string' ? size : defaultSize}
           onChange={(v) => {
             const next = v as OverlaySize;
             const patch: Partial<ButtonAction> = { size: next };
@@ -480,11 +509,15 @@ function OverlayLayoutFields({
           }}
         >
           {renderSizeOptions(anchored)}
-        </Select>
-      </ActionFieldRow>
-      <ActionFieldRow ctx={ctx} fieldKey="placement" schema={PLACEMENT_SCHEMA} label="Placement">
+        </Select>,
+      )}
+      {sourceable(
+        'placement',
+        'Placement',
+        'String',
+        'center',
         <Select
-          value={action.placement ?? 'center'}
+          value={typeof action.placement === 'string' ? action.placement : 'center'}
           onChange={(v) => {
             const next = v as OverlayPlacement;
             // Fullscreen is meaningless when anchored to a trigger.
@@ -496,35 +529,14 @@ function OverlayLayoutFields({
           }}
         >
           {renderPlacementOptions()}
-        </Select>
-      </ActionFieldRow>
+        </Select>,
+      )}
       <BackdropField backdrop={action.backdrop} ctx={ctx} />
-      {size === 'fixed' && (
+      {/* A sourced size may come out Fixed, so it keeps both. */}
+      {(typeof size !== 'string' || size === 'fixed') && (
         <>
-          <ActionFieldRow ctx={ctx} fieldKey="width" schema={WIDTH_SCHEMA} label="Width (px)">
-            <input
-              type="number"
-              className="cfg-prop-input"
-              placeholder="400"
-              value={action.width ?? 400}
-              min={100}
-              onChange={(e) =>
-                ctx.update({ width: e.target.value === '' ? undefined : Number(e.target.value) })
-              }
-            />
-          </ActionFieldRow>
-          <ActionFieldRow ctx={ctx} fieldKey="height" schema={HEIGHT_SCHEMA} label="Height (px)">
-            <input
-              type="number"
-              className="cfg-prop-input"
-              placeholder="300"
-              value={action.height ?? 300}
-              min={100}
-              onChange={(e) =>
-                ctx.update({ height: e.target.value === '' ? undefined : Number(e.target.value) })
-              }
-            />
-          </ActionFieldRow>
+          {sourceable('width', 'Width (px)', 'Integer', 400)}
+          {sourceable('height', 'Height (px)', 'Integer', 300)}
         </>
       )}
     </>

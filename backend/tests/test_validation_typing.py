@@ -804,6 +804,17 @@ def test_a_sourced_write_value_is_typed_by_the_target(input_ctx):
     ]
 
 
+def test_an_overlay_s_layout_fields_take_a_source(ctx):
+    action = {
+        "type": "openPageOverlay",
+        "pageId": "home",
+        "size": {"$viewport": {"field": "size"}},
+        "width": {"$var": {"path": "PLC:Count"}},
+    }
+    pages = replace(ctx, page_ids={"home"}, navigable_page_ids={"home"})
+    assert _codes(_action(pages, action)) == []
+
+
 @pytest.fixture()
 def repeat_ctx(ctx) -> ValidationContext:
     return replace(ctx, repeat_scope=True, repeat_items={"$var": {"path": "PLC:Flags"}})

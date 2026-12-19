@@ -54,6 +54,24 @@ describe('executeWidgetActions — anchored placement', () => {
     expect(useHmiStore.getState().openPageOverlays[0].anchorRect).toBeUndefined();
   });
 
+  it('reads sourced size, placement and dimensions, falling back past unknown values', () => {
+    const action: ButtonAction = {
+      type: 'openPageOverlay',
+      pageId: 'p1',
+      size: { $if: { condition: true, true: 'fixed', false: 'medium' } },
+      placement: { $static: 'sideways' },
+      width: { $static: '480' },
+    };
+    executeWidgetActions([action], {});
+
+    expect(useHmiStore.getState().openPageOverlays[0]).toMatchObject({
+      size: 'fixed',
+      placement: 'center',
+      width: 480,
+      backdrop: 'dim',
+    });
+  });
+
   it('leaves anchorRect unset when no trigger element is available', () => {
     const action: ButtonAction = {
       type: 'openPageOverlay',

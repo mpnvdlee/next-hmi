@@ -4,7 +4,13 @@ import type {
   ButtonAction,
   OverlayPlacement,
 } from '@shared/types/config';
-import { USER_ACTIONS, isUserAction, writeTargetAddress } from '@shared/types/config';
+import {
+  OVERLAY_PLACEMENTS,
+  OVERLAY_SIZES,
+  USER_ACTIONS,
+  isUserAction,
+  writeTargetAddress,
+} from '@shared/types/config';
 import type { EvaluationContext } from '@hmi/utils/propertySourceEval';
 import { useVariableStore } from '@hmi/store/variableStore';
 import { evaluatePropertyValue, resolveBoundIndex } from '@hmi/utils/propertySourceEval';
@@ -40,6 +46,17 @@ interface ActionContext {
    *  the element's own variable when the items come from one, so a dialog
    *  handed it as a Binding follows it live. */
   repeatItem?: Pick<RepeatScopeValue, 'index' | 'item' | 'arrayKey' | 'structArray'>;
+}
+
+/** `value` evaluated when that is one of `allowed`, else `fallback`. */
+function oneOf<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  fallback: T,
+  ctx: EvaluationContext,
+): T {
+  const resolved = evaluatePropertyValue(value, ctx);
+  return allowed.includes(resolved as T) ? (resolved as T) : fallback;
 }
 
 /** Snapshot the trigger's bounds when an anchored placement is requested. */
@@ -191,15 +208,16 @@ export function executeWidgetActions(
             }),
           )
         : {};
+      const placement = oneOf(action.placement, OVERLAY_PLACEMENTS, 'center', evalCtx);
       useHmiStore.getState().openPageOverlay({
         pageId: action.pageId,
         componentProperties: resolvedPageProps,
-        size: action.size ?? 'medium',
-        placement: action.placement ?? 'center',
-        width: action.width,
-        height: action.height,
-        backdrop: action.backdrop,
-        anchorRect: anchorRectFor(action.placement, anchorEl),
+        size: oneOf(action.size, OVERLAY_SIZES, 'medium', evalCtx),
+        placement,
+        width: toNumber(evaluatePropertyValue(action.width, evalCtx)) ?? undefined,
+        height: toNumber(evaluatePropertyValue(action.height, evalCtx)) ?? undefined,
+        backdrop: oneOf(action.backdrop, ['dim', 'none'] as const, 'dim', evalCtx),
+        anchorRect: anchorRectFor(placement, anchorEl),
       });
       continue;
     }

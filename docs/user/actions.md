@@ -41,6 +41,8 @@ Both open actions carry the presentation fields:
 - **Placement** — `center`, `top`, `bottom`, `left`, `right`, or one of the **trigger-anchored** values (`trigger-above`, `trigger-below`, `trigger-left`, `trigger-right`) which pins the panel to the control that opened it, popover-style. A panel with no room on its side opens on the opposite side of the control when that side has room, and is otherwise kept inside the screen. Anchored placement and `fullscreen` are mutually exclusive.
 - **Backdrop** — `dim` darkens the screen behind, `none` leaves it untouched (right for a small anchored popover).
 
+Size, Placement, Width and Height also take a source, read when the action runs — `$viewport` *size* through an `$if` opens a dialog `fullscreen` on a phone and `medium` elsewhere. A value that is none of the listed ones falls back to `medium` and `center`.
+
 > [!NOTE]
 > **Navigation widgets are still the way around.** Moving between screens is the job of **Navigation Menu**, **Tab Bar**, **Breadcrumb** and **Page Navigator**, which read the page tree and stay correct as it changes. See [Pages & navigation](pages.md#give-operators-a-way-around). **Navigate To Page** is for a destination chosen at runtime: a station popup's *Open station page* button, where each caller of the dialog passes its own station's page.
 
