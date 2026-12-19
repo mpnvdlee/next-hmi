@@ -158,10 +158,6 @@ class ValidationContext:
     # knows but this map does not — or a datasource missing here altogether —
     # is read-only, as the binding picker reads it.
     datasource_writable: dict[str, dict[str, bool]] = field(default_factory=dict)
-    # datasource -> declared type ('opcua-client' | 'static' | 'opcua-test-server').
-    # A test server is a simulator the product *serves*, never a binding target:
-    # bindings must go through an opcua-client pointed at it (see validate_var_ref).
-    datasource_types: dict[str, str] = field(default_factory=dict)
     page_ids: set[str] = field(default_factory=set)
     # Ids of the nodes in the navigable ``pages`` root of the index. A page
     # there has no input scope: only the Dialogs folder's pages take input
@@ -814,7 +810,7 @@ _Writable = dict[str, dict[str, bool]]
 _Entries = dict[str, dict[str, dict]]
 
 _ds_scan_cache: (
-    tuple[frozenset[tuple[str, int]], _Registry, _Writable, dict[str, str], _Entries, dict[str, set[str]]]
+    tuple[frozenset[tuple[str, int]], _Registry, _Writable, _Entries, dict[str, set[str]]]
     | None
 ) = None
 
@@ -864,8 +860,7 @@ def _collect_datasource_registry() -> tuple[_Registry, _Writable]:
     if registry:
         _live_registry_cache = (now, registry, writable)
         return registry, writable
-    scanned = _scan_datasources_from_disk()
-    return scanned[0], scanned[1]
+    return _scan_datasources_from_disk()
 
 
 def _element_order(name: str) -> int:
@@ -961,26 +956,25 @@ def _walk_variable_tree(
             disabled.add(path)
 
 
-def _scan_datasources_from_disk() -> tuple[_Registry, _Writable, dict[str, str]]:
-    """(variable registry, leaf writability, declared datasource type) per
-    datasource, from the project's ``datasources/*.json`` — one mtime-keyed
-    scan feeds all three."""
+def _scan_datasources_from_disk() -> tuple[_Registry, _Writable]:
+    """(variable registry, leaf writability) per datasource, from the project's
+    ``datasources/*.json`` — one mtime-keyed scan, which also caches each
+    file's leaves and disabled paths."""
     global _ds_scan_cache
     from core.storage import active_datasources_dir
 
     datasources_dir = active_datasources_dir()
     if not datasources_dir.exists():
         _ds_scan_cache = None
-        return {}, {}, {}
+        return {}, {}
     files = sorted(datasources_dir.glob("*.json"))
     fingerprint = frozenset(
         (str(p), p.stat().st_mtime_ns) for p in files
     )
     if _ds_scan_cache is not None and _ds_scan_cache[0] == fingerprint:
-        return _ds_scan_cache[1], _ds_scan_cache[2], _ds_scan_cache[3]
+        return _ds_scan_cache[1], _ds_scan_cache[2]
     registry: _Registry = {}
     writable: _Writable = {}
-    ds_types: dict[str, str] = {}
     entries: _Entries = {}
     disabled: dict[str, set[str]] = {}
     for path in files:
@@ -1001,11 +995,8 @@ def _scan_datasources_from_disk() -> tuple[_Registry, _Writable, dict[str, str]]
         writable[name] = access
         entries[name] = leaves
         disabled[name] = off
-        ds_type = doc.get("type") if isinstance(doc, dict) else None
-        if isinstance(ds_type, str):
-            ds_types[name] = ds_type
-    _ds_scan_cache = (fingerprint, registry, writable, ds_types, entries, disabled)
-    return registry, writable, ds_types
+    _ds_scan_cache = (fingerprint, registry, writable, entries, disabled)
+    return registry, writable
 
 
 def _datasource_entry_lookup() -> Callable[[str, str], dict | None]:
@@ -1029,7 +1020,7 @@ def _datasource_entry_lookup() -> Callable[[str, str], dict | None]:
             pass
         if disk is None:
             _scan_datasources_from_disk()
-            disk = _ds_scan_cache[4] if _ds_scan_cache is not None else {}
+            disk = _ds_scan_cache[3] if _ds_scan_cache is not None else {}
         return (disk.get(ds_name) or {}).get(var_path)
 
     return lookup
@@ -1060,7 +1051,7 @@ def _disabled_variable_lookup() -> Callable[[str, str], bool]:
             pass
         if disk is None:
             _scan_datasources_from_disk()
-            disk = _ds_scan_cache[5] if _ds_scan_cache is not None else {}
+            disk = _ds_scan_cache[4] if _ds_scan_cache is not None else {}
         return var_path in (disk.get(ds_name) or ())
 
     return lookup
@@ -1083,24 +1074,6 @@ def _report_disabled(
         code="var-disabled",
     )
     return True
-
-
-def _collect_datasource_types() -> dict[str, str]:
-    """Declared type per datasource — live pool first, disk declarations as the
-    fallback (same best-effort shape as ``_collect_datasource_registry``)."""
-    try:
-        from services.datasource_manager import datasource_manager
-
-        live = {
-            name: entry.ds_type
-            for name, entry in datasource_manager.datasources.items()
-            if isinstance(entry.ds_type, str) and entry.ds_type
-        }
-    except Exception:
-        live = {}
-    if live:
-        return live
-    return _scan_datasources_from_disk()[2]
 
 
 # Curated built-in icon ids — mirrors frontend/src/shared/config/iconAllowlist.ts
@@ -1211,7 +1184,6 @@ def build_context() -> ValidationContext:
         datasource_registry=datasource_registry,
         datasource_writable=datasource_writable,
         _struct_elements=_struct_elements_for(datasource_registry),
-        datasource_types=_collect_datasource_types(),
         page_ids=set(_page_stems(page_files)) | navigable_page_ids | dialogs_page_ids,
         navigable_page_ids=navigable_page_ids,
         dialogs_page_ids=dialogs_page_ids,
@@ -1277,25 +1249,6 @@ def _accept_types_for_schema(schema_field: dict | None) -> list[dict]:
     return vartype.accept_types(schema_field.get("type"))
 
 
-def _report_test_server_target(
-    ds_name: str, ctx: ValidationContext, path: str, report: ValidationReport
-) -> bool:
-    """Mark a binding whose datasource is an OPC-UA test server. The test server
-    is a simulator this product *hosts*; it is never a read/write target. The
-    binding picker hides those datasources, so anything still pointing at one is
-    a leftover from before the datasource changed type (or a hand-edited file)."""
-    if ctx.datasource_types.get(ds_name) != "opcua-test-server":
-        return False
-    report.warn(
-        path,
-        f"datasource '{ds_name}' is an OPC-UA test server — bind through an "
-        f"OPC-UA client datasource pointed at it instead",
-        severity="error",
-        code="var-test-server",
-    )
-    return True
-
-
 _BOUND_INDEX_FIELD = {"type": "Integer", "label": "Index"}
 
 
@@ -1332,8 +1285,6 @@ def validate_var_ref(
         return
     if ds_name not in ctx.datasource_registry:
         report.warn(path, f"unknown datasource '{ds_name}'", severity="error", code="var-unknown")
-        return
-    if _report_test_server_target(ds_name, ctx, path, report):
         return
     paths = ctx.datasource_registry[ds_name]
     resolved_key = var_path
@@ -2009,8 +1960,6 @@ def _validate_write_target(
         report.warn(
             target_path, f"unknown datasource '{ds_name}'", severity="error", code="var-unknown"
         )
-        return None
-    if _report_test_server_target(ds_name, ctx, target_path, report):
         return None
     paths = ctx.datasource_registry[ds_name]
     key = var_path if var_path in paths else var_path.split("[")[0]

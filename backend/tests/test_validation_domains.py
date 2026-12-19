@@ -27,7 +27,6 @@ def ctx():
         datasource_registry={
             "Machine": {"Tanks/Level": {"kind": "scalar", "base": "Float", "array": False}}
         },
-        datasource_types={"Machine": "opcua-client"},
     )
 
 

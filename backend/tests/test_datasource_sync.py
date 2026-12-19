@@ -180,6 +180,43 @@ async def test_failed_remove_restarts_runtime_instead_of_forgetting_old_handle(m
     assert pool.get("DS").read_calls == [{"A"}]
 
 
+class _FakeTestServerPool:
+    def __init__(self) -> None:
+        self.restarts: list[tuple[str, dict[str, Any]]] = []
+
+    def get(self, _name: str) -> None:
+        return None
+
+    async def restart(self, name: str, config: dict[str, Any]) -> None:
+        self.restarts.append((name, config))
+
+
+@pytest.mark.asyncio
+async def test_a_test_server_s_paired_client_follows_the_delta(monkeypatch):
+    monkeypatch.setattr(datasource_sync, "datasource_manager", _FakeManager())
+    entry = _FakeEntry(ds_type="opcua-test-server", registry={"A": {"enabled": True, "node_id": "a"}})
+    engine = _FakeEngine()
+
+    await apply_subscription_delta("DS", set(), entry, _FakePool(engine), _FakeTestServerPool())
+
+    assert engine.subscribed == ["A"]
+
+
+@pytest.mark.asyncio
+async def test_a_failed_remove_restarts_the_whole_test_server(monkeypatch):
+    monkeypatch.setattr(datasource_sync, "datasource_manager", _FakeManager())
+    old_entry = _FakeEntry(ds_type="opcua-test-server", registry={"A": {"enabled": True, "node_id": "a"}})
+    new_entry = _FakeEntry(ds_type="opcua-test-server", config={"settings": {"port": 4855}})
+    servers = _FakeTestServerPool()
+
+    await apply_subscription_delta(
+        "DS", {"A"}, new_entry, _FakePool(_FailedRemoveEngine()), servers, old_entry,
+    )
+
+    # Its client's settings derive from the server's, so the server restarts with both.
+    assert servers.restarts == [("DS", {"settings": {"port": 4855}})]
+
+
 @pytest.mark.asyncio
 async def test_shape_change_at_same_path_resets_the_old_client_value(monkeypatch):
     fake_manager = _FakeManager()

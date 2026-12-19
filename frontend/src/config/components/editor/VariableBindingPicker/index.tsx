@@ -277,9 +277,9 @@ export default function VariableBindingPicker() {
 
     (async () => {
       try {
-        const list = (
-          await apiJson<DatasourceListItem[]>('/api/datasources', { signal: controller.signal })
-        ).filter((ds) => ds.type !== 'opcua-test-server');
+        const list = await apiJson<DatasourceListItem[]>('/api/datasources', {
+          signal: controller.signal,
+        });
         if (headersControllerRef.current !== controller) return;
 
         const nodes: DatasourceNode[] = list.map((ds) => ({

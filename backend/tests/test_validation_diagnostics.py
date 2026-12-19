@@ -36,7 +36,6 @@ def ctx() -> ValidationContext:
             "PLC": {"Motor/Speed": True, "Motor/Running": True},
             "Sim": {"Motor/Speed": True},
         },
-        datasource_types={"PLC": "opcua-client", "Sim": "opcua-test-server"},
         translation_keys=frozenset({"app.title"}),
         icon_assets=frozenset({"icons/logo.svg"}),
         image_assets=frozenset({"images/logo.png"}),
@@ -100,22 +99,14 @@ def test_var_unknown_datasource(ctx):
     assert (w.code, w.severity) == ("var-unknown", "error")
 
 
-def test_var_test_server(ctx):
+def test_a_test_server_variable_is_bound_and_written_directly(ctx):
     report = ValidationReport()
     validate_var_ref({"path": "Sim:Motor/Speed"}, ctx, "/p", report, {"type": "float"})
-    w = _warn(report)
-    assert (w.code, w.severity) == ("var-test-server", "error")
-
-
-def test_write_target_test_server(ctx):
-    report = ValidationReport()
     _validate_action(
         {"type": "writeDataVariable", "target": {"$var": {"path": "Sim:Motor/Speed"}}, "value": 1},
         ctx, "/a", report,
     )
-    w = _warn(report)
-    assert (w.code, w.severity) == ("var-test-server", "error")
-    assert w.path == "/a/target"
+    assert report.warnings == []
 
 
 def test_write_target_unknown_variable(ctx):
@@ -191,13 +182,13 @@ def test_write_target_in_result_handler(ctx):
             "target": {"$var": {"path": "PLC:Motor/Speed"}},
             "value": 1,
             "onSuccess": [
-                {"type": "writeDataVariable", "target": {"$var": {"path": "Sim:Motor/Speed"}}, "value": 2}
+                {"type": "writeDataVariable", "target": {"$var": {"path": "PLC:Motor/Ghost"}}, "value": 2}
             ],
         },
         ctx, "/a", report,
     )
     w = _warn(report)
-    assert (w.code, w.path) == ("var-test-server", "/a/onSuccess/0/target")
+    assert (w.code, w.path) == ("var-unknown", "/a/onSuccess/0/target")
 
 
 def test_write_target_in_if_branch(ctx):
@@ -222,13 +213,13 @@ def test_write_target_in_alert_handler(ctx):
             "type": "showAlert",
             "title": "Confirm",
             "onOk": [
-                {"type": "writeDataVariable", "target": {"$var": {"path": "Sim:Motor/Speed"}}, "value": 2}
+                {"type": "writeDataVariable", "target": {"$var": {"path": "PLC:Motor/Ghost"}}, "value": 2}
             ],
         },
         ctx, "/a", report,
     )
     w = _warn(report)
-    assert (w.code, w.path) == ("var-test-server", "/a/onOk/0/target")
+    assert (w.code, w.path) == ("var-unknown", "/a/onOk/0/target")
 
 
 def test_var_type(ctx):
@@ -1497,7 +1488,6 @@ def _write_formula(target_base: str) -> ValidationReport:
             "PLC": {"Count": {"kind": "scalar", "base": target_base, "array": False}}
         },
         datasource_writable={"PLC": {"Count": True}},
-        datasource_types={"PLC": "opcua-client"},
     )
     report = ValidationReport()
     formula = {"$formula": {"expression": "{1} + 1", "wildcards": {"1": {"$var": {"path": "PLC:Count"}}}}}

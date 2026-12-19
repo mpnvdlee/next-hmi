@@ -298,7 +298,7 @@ Base prefix: `/api/datasources`. Datasource types supported (`models/datasource.
   - Body is the new `variables` array (replaces only the variable tree).
   - Computes the enabled-path delta:
     - For `opcua-client`: subscribes new paths and unsubscribes removed ones on the live engine; evicts cached values for unsubscribed paths.
-    - For `opcua-test-server`: updates writable flags on the live sim loop.
+    - For `opcua-test-server`: the same delta on its paired client, then updates writable flags on the live sim loop.
     - Broadcasts `var_removed` for removed enabled paths.
   - Returns the variables array as written.
 

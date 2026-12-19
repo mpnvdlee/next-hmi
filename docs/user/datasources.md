@@ -140,6 +140,10 @@ rest.
 > address you opened the editor at, or `<this device's address>` when that
 > was `localhost`. Sign-in is anonymous only, and a client writes exactly what
 > each variable's access level allows.
+>
+> Bind your screens to its variables directly, under the test server's own
+> name: NEXT HMI runs a client for it in the background, so no separate OPC-UA
+> datasource pointed at it is needed.
 
 ## Design offline with a static datasource
 

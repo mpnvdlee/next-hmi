@@ -975,7 +975,7 @@ function WriteTargetRow({
 
 const WriteDataVariableEditor: EditorFor<'writeDataVariable'> = ({ action, ctx }) => {
   // The backend anchors write-target diagnostics (unknown datasource/variable,
-  // test-server target) on the action's `target` slot — see
+  // disabled variable) on the action's `target` slot — see
   // `_validate_write_target` in core/validation/structure.py.
   const widgetId = useContext(PanelScopeContext);
   const targetDiagnostic = useFieldDiagnostic(widgetId, [...ctx.path, 'target']);

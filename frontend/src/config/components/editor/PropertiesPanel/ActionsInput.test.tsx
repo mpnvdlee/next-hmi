@@ -584,9 +584,9 @@ describe('ActionsInput — write target', () => {
           widgetId: 'btn-1',
           propKey: 'actions',
           fieldPath: ['actions', 'onPress', '0', 'target'],
-          code: 'var-test-server',
+          code: 'var-unknown',
           severity: 'error',
-          message: "datasource 'Sim' is an OPC-UA test server",
+          message: "unknown variable 'PLC:Motor/Ghost'",
           breadcrumb: 'Button › actions',
           nested: true,
         },
@@ -595,7 +595,7 @@ describe('ActionsInput — write target', () => {
     const user = userEvent.setup();
     const write: ButtonAction = {
       type: 'writeDataVariable',
-      target: { $var: { path: 'Sim:Motor/Speed' } },
+      target: { $var: { path: 'PLC:Motor/Ghost' } },
       value: 1,
     };
     render(

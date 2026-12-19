@@ -128,7 +128,10 @@ async def apply_subscription_delta(
         else {build_var_key(name, path) for path in old_enabled}
     )
 
-    if opcua_pool is not None and new_entry.ds_type == "opcua-client":
+    # A test server runs a paired client under its own name, so its
+    # subscriptions follow the same delta.
+    paired = new_entry.ds_type == "opcua-test-server"
+    if opcua_pool is not None and (new_entry.ds_type == "opcua-client" or paired):
         engine = opcua_pool.get(name)
         if engine is not None:
             changed_identity: set[str] = set()
@@ -154,13 +157,15 @@ async def apply_subscription_delta(
             removal_failed = any(not ok for ok in removed_ok.values())
             restarted = False
             if removal_failed:
-                restart = getattr(opcua_pool, "restart", None)
+                # The paired client's settings come from its server's, so a test
+                # server restarts as a whole.
+                restart = getattr(test_server_pool if paired else opcua_pool, "restart", None)
                 if callable(restart):
                     logger.warning(
                         "Restarting %s after subscription removal failed",
                         name,
                     )
-                    await restart(name, new_entry.config.get("settings", {}))
+                    await restart(name, new_entry.config if paired else new_entry.config.get("settings", {}))
                     engine = opcua_pool.get(name)
                     restarted = True
                 else:
