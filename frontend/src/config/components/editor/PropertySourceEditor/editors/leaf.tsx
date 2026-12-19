@@ -1,7 +1,14 @@
 import { useContext, useEffect, useState } from 'react';
 import { BranchEditor, WildcardCard } from './shared';
 import { LocPlaceholdersContext } from '../locPlaceholdersContext';
-import { PAGE_FIELD_OPTIONS, type PropertySource } from '../../propertyValueUtils';
+import {
+  getPropertySource,
+  PAGE_FIELD_OPTIONS,
+  type PropertySource,
+} from '../../propertyValueUtils';
+import PropertySourceSelector from '../../PropertySourceSelector';
+import { useComponentPropertySchema } from '../componentPropertySchemaContext';
+import { ComponentPropEditor } from './picker';
 import { ParentPathContext, useParentPath, withSegs } from '../parentPathContext';
 import type { SchemaField } from '@shared/types/widgetSchema';
 import ReadOnlyValue from '../../../ui/ReadOnlyValue';
@@ -432,6 +439,8 @@ export function UrlParamEditor({
   );
 }
 
+const PAGE_IS_ACTIVE_SCHEMA: SchemaField = { type: 'String', label: 'Page' };
+
 export function PageIsActiveEditor({
   value,
   onChange,
@@ -440,18 +449,46 @@ export function PageIsActiveEditor({
   onChange: (v: unknown) => void;
 }) {
   const pageObj = (value as PageIsActiveSource)?.$pageIsActive ?? {};
+  const setPage = (page: unknown) => onChange({ $pageIsActive: page ? { page } : {} });
+  // Inside a component or dialog the page may be an input, as for Navigate To Page.
+  const inputScope = useComponentPropertySchema();
+  const source = getPropertySource(pageObj.page) ?? 'static';
+  const pill =
+    inputScope || source !== 'static' ? (
+      <PropertySourceSelector
+        compact
+        value={pageObj.page}
+        source={source}
+        fieldType="string"
+        forcedSources={['static']}
+        scopeSources={['$componentProp']}
+        label="Page"
+        onChange={(v) => {
+          if (getPropertySource(v) !== source)
+            setPage(source === 'static' ? { $componentProp: '' } : undefined);
+        }}
+      />
+    ) : undefined;
 
   return (
     <>
       <p className="cfg-prop-hint">
         True while the selected page (or the current page, if none is picked) is active.
       </p>
-      <PropRow label="Page">
-        <PageSelect
-          value={pageObj.page ?? ''}
-          onChange={(v) => onChange({ $pageIsActive: v ? { page: v } : {} })}
-          emptyLabel="(Current page)"
-        />
+      <PropRow label="Page" badge={pill}>
+        {source === '$componentProp' ? (
+          <ComponentPropEditor
+            value={pageObj.page}
+            onChange={(v) => setPage(v ?? { $componentProp: '' })}
+            schema={PAGE_IS_ACTIVE_SCHEMA}
+          />
+        ) : (
+          <PageSelect
+            value={typeof pageObj.page === 'string' ? pageObj.page : ''}
+            onChange={setPage}
+            emptyLabel="(Current page)"
+          />
+        )}
       </PropRow>
     </>
   );

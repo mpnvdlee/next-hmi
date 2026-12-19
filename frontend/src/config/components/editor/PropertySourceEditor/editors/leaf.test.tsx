@@ -14,6 +14,7 @@ import {
 } from './leaf';
 import PropRow from '../../../ui/PropRow';
 import { TakesOneValueContext } from '../slotContext';
+import { ComponentPropertySchemaContext } from '../componentPropertySchemaContext';
 import { LocPlaceholdersContext } from '../locPlaceholdersContext';
 import { loadVariableWriteDescriptor } from '@config/utils/variableType';
 
@@ -282,6 +283,22 @@ describe('page pickers', () => {
     await userEvent.click(screen.getAllByRole('combobox')[1]);
 
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toContain('Motor detail');
+  });
+
+  it('$pageIsActive takes an input for its page inside a component', () => {
+    render(
+      <ComponentPropertySchemaContext.Provider
+        value={{ properties: { station: { type: 'string', label: 'Station' } } }}
+      >
+        <PageIsActiveEditor
+          value={{ $pageIsActive: { page: { $componentProp: '' } } }}
+          onChange={vi.fn()}
+        />
+      </ComponentPropertySchemaContext.Provider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Select input' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).toBeNull();
   });
 
   it('$pageIsActive leaves out a Dialogs-folder page, which is never the active route', async () => {

@@ -122,7 +122,7 @@ const SOURCE_HANDLERS: Record<string, SourceHandler> = {
   $var: (payload, ctx, d) => evaluateVar(payload, ctx, d),
   $loc: (payload, ctx, d) => evaluateLoc(payload, ctx, d),
   $urlParam: (payload, ctx) => evaluateUrlParam(payload, ctx),
-  $pageIsActive: (payload, ctx) => evaluatePageIsActive(payload, ctx),
+  $pageIsActive: (payload, ctx, d) => evaluatePageIsActive(payload, ctx, d),
   $if: (payload, ctx, d) => evaluateIf(payload, ctx, d),
   $compare: (payload, ctx, d) => evaluateCompare(payload, ctx, d),
   $not: (payload, ctx, d) => evaluateNot(payload, ctx, d),
@@ -344,14 +344,21 @@ function evaluateUrlParam(paramObj: unknown, context: EvaluationContext): Resolv
   return value ?? defaultValue ?? null;
 }
 
-function evaluatePageIsActive(pageObj: unknown, context: EvaluationContext): ResolvedValue {
+function evaluatePageIsActive(
+  pageObj: unknown,
+  context: EvaluationContext,
+  depth: number,
+): ResolvedValue {
   if (typeof pageObj !== 'object' || pageObj === null || !context.isPageActive) {
     return false;
   }
 
   const p = pageObj as Record<string, unknown>;
-  const explicit = (p.page as string | undefined) || undefined;
-  const targetId = explicit ?? context.hostPageId;
+  // A page an input or another source names is read first.
+  const page = isRecord(p.page)
+    ? evaluatePropertyValueInternal(p.page, context, depth + 1)
+    : p.page;
+  const targetId = (typeof page === 'string' && page) || context.hostPageId;
 
   if (!targetId) {
     return false;

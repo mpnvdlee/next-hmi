@@ -3375,6 +3375,9 @@ def _validate_property_value(
             report.warn(path, f"unknown translation key '{key}'", severity="error", code="loc-unknown")
         if isinstance(payload, dict) and isinstance(key, str) and key:
             _validate_wildcards([key], payload, "$loc", ctx, path, report)
+    elif source_key == "$pageIsActive" and isinstance(payload, dict) and isinstance(payload.get("page"), dict):
+        # A page an input or another source names: checked as the page id it reads.
+        _validate_property_value(payload["page"], {"type": "string"}, ctx, f"{path}/$pageIsActive/page", report)
     elif source_key == "$if" and isinstance(payload, dict):
         _validate_slot(
             payload.get("condition"), _CONDITION_SCHEMA, ctx, f"{path}/$if/condition", report,

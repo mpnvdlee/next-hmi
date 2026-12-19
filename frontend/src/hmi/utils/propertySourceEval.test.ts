@@ -233,6 +233,13 @@ describe('propertySourceEval', () => {
       expect(result).toBe(false);
     });
 
+    it('reads a page an input names', () => {
+      const ctx = { ...mockContext, inputScopeProps: { station: 'home' } };
+      expect(
+        evaluatePropertyValue({ $pageIsActive: { page: { $componentProp: 'station' } } }, ctx),
+      ).toBe(true);
+    });
+
     it('explicit page overrides hostPageId', () => {
       const result = evaluatePropertyValue(
         { $pageIsActive: { page: 'about' } },

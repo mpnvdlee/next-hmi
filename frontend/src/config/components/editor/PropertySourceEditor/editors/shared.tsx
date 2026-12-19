@@ -196,9 +196,12 @@ function previewNodes(
   }
   if ('$pageIsActive' in value) {
     const pageTitles = lookups.pageTitles ?? EMPTY_GROUP_LABELS;
-    const pageId = (value.$pageIsActive as { page?: string } | undefined)?.page;
+    const page = (value.$pageIsActive as { page?: unknown } | undefined)?.page;
+    if (isRecord(page)) return previewNodes(page, undefined, depth + 1, lookups);
     return (
-      <Kw tint="pageIsActive">{pageId ? (pageTitles[pageId] ?? pageId) : '(current page)'}</Kw>
+      <Kw tint="pageIsActive">
+        {typeof page === 'string' && page ? (pageTitles[page] ?? page) : '(current page)'}
+      </Kw>
     );
   }
   if ('$overlay' in value) {

@@ -399,6 +399,14 @@ def test_a_component_prop_that_does_not(input_ctx, name, field, code, severity):
     assert report.warnings[0].severity == severity
 
 
+def test_a_page_is_active_page_from_an_input_is_checked_as_text(input_ctx):
+    def page_is_active(name):
+        return _value(input_ctx, {"$pageIsActive": {"page": {"$componentProp": name}}}, {"type": "boolean"})
+
+    assert _codes(page_is_active("setpoint")) == ["componentprop-type"]
+    assert _codes(page_is_active("missing")) == ["componentprop-unknown"]
+
+
 def test_a_component_prop_in_an_unknown_scope_is_not_typed(ctx):
     assert _codes(_value(ctx, {"$componentProp": "missing"}, {"type": "integer"})) == []
 

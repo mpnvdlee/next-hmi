@@ -146,8 +146,9 @@ export interface UrlParamSource {
 /** $pageIsActive: boolean check whether current page matches (boolean only) */
 export interface PageIsActiveSource {
   $pageIsActive: {
-    /** Target page id; omitted/empty means the host page (current renderer scope). */
-    page?: string;
+    /** Target page id, or the input naming one; omitted/empty means the host
+     *  page (current renderer scope). */
+    page?: string | { $componentProp: string };
   };
 }
 
