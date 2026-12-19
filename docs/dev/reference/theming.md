@@ -51,6 +51,7 @@ the active project theme (from the `/api/themes` index) overrides them via inlin
 | `--hmi-ok` | Success state | `colors.ok` | `color: var(--hmi-ok);` |
 | `--hmi-warn` | Warning state | `colors.warn` | `color: var(--hmi-warn);` |
 | `--hmi-fault` | Error/fault state | `colors.fault` | `color: var(--hmi-fault);` |
+| `--hmi-critical` | Critical alarm level | `colors.critical` | `color: var(--hmi-critical);` |
 
 #### Typography — edit in the Themes editor → Typography
 

@@ -11,6 +11,7 @@ interface AlarmStore {
 const EMPTY_SUMMARY: AlarmSummary = {
   total: 0,
   unacked: 0,
+  critical_count: 0,
   error_count: 0,
   warning_count: 0,
   info_count: 0,
@@ -29,6 +30,8 @@ export const useAlarmStore = create<AlarmStore>((set, get) => ({
         return s.total;
       case 'unacked':
         return s.unacked;
+      case 'critical':
+        return s.critical_count;
       case 'error':
         return s.error_count;
       case 'warning':

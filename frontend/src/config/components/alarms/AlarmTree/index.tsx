@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Folder, Warning, Info, WarningCircle } from '@phosphor-icons/react';
+import { Folder, Warning, Info, WarningCircle, WarningOctagon } from '@phosphor-icons/react';
 import type { AlarmConfig, AlarmLevel } from '@shared/types/alarm';
 import type { AlarmSelection } from '@config/store/alarmConfigStore';
 import TreeRow from '../../ui/TreeRow';
@@ -37,6 +37,8 @@ interface Props {
 
 function levelIcon(level: AlarmLevel) {
   switch (level) {
+    case 'critical':
+      return <WarningOctagon size={14} weight="fill" color="var(--cfg-danger-fg)" />;
     case 'error':
       return <WarningCircle size={14} color="var(--cfg-danger-fg)" />;
     case 'warning':

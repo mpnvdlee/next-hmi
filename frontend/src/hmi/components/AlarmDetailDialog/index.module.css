@@ -46,6 +46,11 @@
   text-transform: var(--hmi-type-label-transform);
 }
 
+.levelCritical {
+  background: color-mix(in oklch, var(--hmi-critical) 14%, var(--hmi-surface));
+  color: var(--hmi-critical);
+}
+
 .levelError {
   background: var(--hmi-fault-soft);
   color: var(--hmi-fault);

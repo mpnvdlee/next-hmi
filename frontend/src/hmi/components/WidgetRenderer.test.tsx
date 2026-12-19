@@ -183,6 +183,7 @@ describe('WidgetRenderer', () => {
       useAlarmStore.getState().setAlarmState([], {
         total: 3,
         unacked: 3,
+        critical_count: 0,
         error_count: 3,
         warning_count: 0,
         info_count: 0,
@@ -190,7 +191,14 @@ describe('WidgetRenderer', () => {
 
     beforeEach(() => {
       useAlarmStore.setState({
-        summary: { total: 0, unacked: 0, error_count: 0, warning_count: 0, info_count: 0 },
+        summary: {
+          total: 0,
+          unacked: 0,
+          critical_count: 0,
+          error_count: 0,
+          warning_count: 0,
+          info_count: 0,
+        },
       });
       useComponentPropStore.setState({ props: {} });
       useRecipeStore.setState({ config: { version: 1, datasetTypes: [] }, loaded: {} });

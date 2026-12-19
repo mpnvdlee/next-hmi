@@ -405,7 +405,7 @@ Base prefix: `/api/alarms`. Configuration models live in `models/alarm.py`; runt
 - `GET /api/alarms/active` → `AlarmInstance[]` (currently active instances, oldest first).
 - `GET /api/alarms/history?limit=100&offset=0` → `AlarmHistoryEntry[]`, newest first.
   - `limit` is clamped to `[1, 1000]`; `offset` must be `>= 0`. Out-of-range values yield FastAPI's `422`.
-- `GET /api/alarms/summary` → `AlarmSummary` `{ total, unacked, error_count, warning_count, info_count }`.
+- `GET /api/alarms/summary` → `AlarmSummary` `{ total, unacked, critical_count, error_count, warning_count, info_count }`.
 
 ### Acknowledgement
 

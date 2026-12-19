@@ -28,7 +28,7 @@ function mkEntry(overrides: Partial<AlarmHistoryEntry> = {}): AlarmHistoryEntry 
   };
 }
 
-const EMPTY_SUMMARY = { total: 0, unacked: 0, error_count: 0, warning_count: 0, info_count: 0 };
+const EMPTY_SUMMARY = { total: 0, unacked: 0, critical_count: 0, error_count: 0, warning_count: 0, info_count: 0 };
 
 describe('AlarmHistoryList', () => {
   beforeEach(() => {

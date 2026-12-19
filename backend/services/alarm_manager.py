@@ -209,6 +209,7 @@ class AlarmManager:
         return AlarmSummary(
             total=len(active),
             unacked=sum(1 for a in active if not a.acked),
+            critical_count=sum(1 for a in active if a.level == "critical"),
             error_count=sum(1 for a in active if a.level == "error"),
             warning_count=sum(1 for a in active if a.level == "warning"),
             info_count=sum(1 for a in active if a.level == "info"),

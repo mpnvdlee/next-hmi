@@ -196,6 +196,7 @@ function AlarmPanel({
             value={alarm.level}
             onChange={(v) => onPatch(alarm.id, { level: v as AlarmLevel })}
           >
+            <option value="critical">Critical</option>
             <option value="error">Error</option>
             <option value="warning">Warning</option>
             <option value="info">Info</option>

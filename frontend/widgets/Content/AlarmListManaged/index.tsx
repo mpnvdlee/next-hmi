@@ -8,6 +8,7 @@ export const schema = {
     defaultValue: '',
     options: [
       { label: 'All', value: '' },
+      { label: 'Critical', value: 'critical' },
       { label: 'Error', value: 'error' },
       { label: 'Warning', value: 'warning' },
       { label: 'Info', value: 'info' },
@@ -212,16 +213,6 @@ interface Row {
 
 // Dictionary keys: rewording one orphans its translations.
 const STATE_TEXT = { new: 'New', acked: 'Acked', active: 'Active', cleared: 'Cleared' };
-
-const LEVEL_RANK: Record<AlarmLevel, number> = { error: 2, warning: 1, info: 0 };
-
-/** The active alarms in `sort` order; they arrive in the order they fired. */
-function sortAlarms(alarms: AlarmInstance[], sort: string): AlarmInstance[] {
-  if (sort === 'newest') return [...alarms].reverse();
-  if (sort === 'priority')
-    return [...alarms].reverse().sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
-  return alarms;
-}
 
 export default function AlarmListManaged({ properties, layout }: HmiWidgetProps) {
   const active = useActiveAlarms();

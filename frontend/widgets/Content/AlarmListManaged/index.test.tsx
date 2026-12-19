@@ -60,7 +60,7 @@ function mkAlarm(overrides: Partial<AlarmInstance> = {}): AlarmInstance {
 }
 
 function mkSummary(overrides: Partial<AlarmSummary> = {}): AlarmSummary {
-  return { total: 0, unacked: 0, error_count: 0, warning_count: 0, info_count: 0, ...overrides };
+  return { total: 0, unacked: 0, critical_count: 0, error_count: 0, warning_count: 0, info_count: 0, ...overrides };
 }
 
 function renderList(properties: Record<string, unknown> = {}) {
@@ -390,6 +390,7 @@ describe('AlarmListManaged', () => {
         mkAlarm({ id: 'e1', code: 'E1' }),
         mkAlarm({ id: 'i1', code: 'I1', level: 'info' }),
         mkAlarm({ id: 'e2', code: 'E2' }),
+        mkAlarm({ id: 'c1', code: 'C1', level: 'critical' }),
       ],
     });
     const { container } = renderList({ sort: 'priority' });
@@ -397,7 +398,7 @@ describe('AlarmListManaged', () => {
     const codes = [...container.querySelectorAll('.hmi-alarm-row__title')].map((el) =>
       el.textContent?.slice(1, 3),
     );
-    expect(codes).toEqual(['E2', 'E1', 'W1', 'I1']);
+    expect(codes).toEqual(['C1', 'E2', 'E1', 'W1', 'I1']);
   });
 
   it('draws its captions in the active language and the value through Value text', () => {

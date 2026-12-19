@@ -210,6 +210,13 @@ export const THEME_TOKENS: ThemeTokenEntry[] = [
     inputType: 'color',
     label: 'Fault',
   },
+  {
+    cssVar: '--hmi-critical',
+    themePath: 'colors.critical',
+    section: 'colors',
+    inputType: 'color',
+    label: 'Critical',
+  },
 
   // ── Typography (7 combos × font / size / weight / tracking / transform) ─────
   ...typographyCombo('heading', 'Heading'),

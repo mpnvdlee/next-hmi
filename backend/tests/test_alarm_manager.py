@@ -351,3 +351,15 @@ def test_saving_a_static_datasource_clears_an_alarm_its_reset_variable_ends(
         assert len(alarm_manager.get_history()) == 1
     finally:
         alarm_manager.set_config(AlarmConfig(groups=[]))
+
+
+def test_a_critical_alarm_is_counted_in_its_own_summary_bucket(live_project_root: Path):
+    config = _config_with_trigger()
+    config.groups[0].alarms[0].level = "critical"
+    manager = AlarmManager()
+    manager.set_config(config)
+
+    manager.on_variable_change("DS:Overheat", True)
+
+    summary = manager.get_summary()
+    assert (summary.critical_count, summary.error_count, summary.total) == (1, 0, 1)

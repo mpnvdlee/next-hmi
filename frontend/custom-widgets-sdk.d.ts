@@ -177,7 +177,7 @@ interface EvaluationContext {
   resolveDevice?: (field: 'hostname' | 'ipAddress' | 'macAddress') => string | null;
   resolveTime?: (format?: string, timezone?: string) => string | null;
   resolveComponentProp?: (componentId: string, property: string) => unknown;
-  resolveAlarmCount?: (filter: 'all' | 'unacked' | 'error' | 'warning' | 'info') => number;
+  resolveAlarmCount?: (filter: 'all' | 'unacked' | AlarmLevel) => number;
   resolveRecipe?: (
     typeId: string,
     field: 'activeName' | 'loaded' | 'parametersChanged',
@@ -745,7 +745,7 @@ declare function recipeDownload(
 declare function recipeUpload(datasetId: string): Promise<RecipeConfig>;
 
 // ── Alarms ───────────────────────────────────────────────────────────────────
-type AlarmLevel = 'error' | 'warning' | 'info';
+type AlarmLevel = 'critical' | 'error' | 'warning' | 'info';
 
 /** Denormalized active alarm instance pushed via WebSocket. */
 interface AlarmInstance {
@@ -774,6 +774,7 @@ interface AlarmInstance {
 interface AlarmSummary {
   total: number;
   unacked: number;
+  critical_count: number;
   error_count: number;
   warning_count: number;
   info_count: number;
@@ -800,6 +801,10 @@ declare function useAlarmText(): (
 declare function useAlarmUsername(): string;
 /** Class publishing a severity as `--hmi-alarm-level` on an alarm surface. */
 declare function alarmLevelClass(level: AlarmLevel): string;
+/** Active alarms in `sort` order: `time` as they fired, `newest` reversed,
+ *  `priority` most severe level first (critical > error > warning > info),
+ *  newest first within a level. */
+declare function sortAlarms<T extends { level: AlarmLevel }>(alarms: T[], sort: string): T[];
 /** Composed class string for an alarm level indicator dot. */
 declare function levelDotClass(level: AlarmLevel): string;
 /** ISO timestamp as a short time (HH:MM:SS) in `locale` (pass `useUiLocale()`),

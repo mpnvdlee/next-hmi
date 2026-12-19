@@ -93,11 +93,26 @@ export function useAlarmUsername(): string {
 export function alarmLevelClass(level: AlarmLevel): string {
   return (
     {
+      critical: 'hmi-alarm-level--critical',
       error: 'hmi-alarm-level--error',
       warning: 'hmi-alarm-level--warning',
       info: 'hmi-alarm-level--info',
     }[level] || ''
   );
+}
+
+const LEVEL_RANK: Record<AlarmLevel, number> = { critical: 3, error: 2, warning: 1, info: 0 };
+
+/**
+ * Active alarms in `sort` order. They arrive in the order they fired (`time`);
+ * `newest` reverses that, `priority` puts the most severe level first and the
+ * newest first within a level.
+ */
+export function sortAlarms<T extends { level: AlarmLevel }>(alarms: T[], sort: string): T[] {
+  if (sort === 'newest') return [...alarms].reverse();
+  if (sort === 'priority')
+    return [...alarms].reverse().sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
+  return alarms;
 }
 
 /** Composed class string for an alarm level indicator dot. */

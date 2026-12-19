@@ -9,7 +9,8 @@
     "border": "#e3e7ed",
     "ok": "#1f9e58",
     "warn": "#c47a00",
-    "fault": "#c4322a"
+    "fault": "#c4322a",
+    "critical": "#b4126e"
   },
   "typography": {
     "heading_font": "'Inter', system-ui, sans-serif",

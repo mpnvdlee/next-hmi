@@ -6,6 +6,7 @@ import styles from './index.module.css';
 
 /** Same glyph set the general toast stack uses, so both read as one system. */
 const LEVEL_GLYPH: Record<AlarmLevel, string> = {
+  critical: '◆',
   error: '✕',
   warning: '▲',
   info: '●',

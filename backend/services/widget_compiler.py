@@ -99,6 +99,7 @@ SDK_NAMES: tuple[str, ...] = (
     "useAlarmText",
     "useAlarmUsername",
     "alarmLevelClass",
+    "sortAlarms",
     "levelDotClass",
     "formatAlarmTimeShort",
     "formatAlarmDateTime",

@@ -27,6 +27,10 @@
             "value": ""
           },
           {
+            "label": "Critical",
+            "value": "critical"
+          },
+          {
             "label": "Error",
             "value": "error"
           },
@@ -67,6 +71,10 @@
           {
             "label": "All",
             "value": ""
+          },
+          {
+            "label": "Critical",
+            "value": "critical"
           },
           {
             "label": "Error",

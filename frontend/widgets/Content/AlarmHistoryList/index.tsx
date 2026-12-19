@@ -16,6 +16,7 @@ export const schema = {
     defaultValue: '',
     options: [
       { label: 'All', value: '' },
+      { label: 'Critical', value: 'critical' },
       { label: 'Error', value: 'error' },
       { label: 'Warning', value: 'warning' },
       { label: 'Info', value: 'info' },

@@ -173,7 +173,7 @@ def test_alarm_level_and_trigger_type_enums(ctx):
                 "alarms": [
                     {
                         "id": "a",
-                        "level": "critical",
+                        "level": "fatal",
                         "trigger": {"type": "threshold", "source_value": ""},
                     }
                 ]
@@ -182,6 +182,8 @@ def test_alarm_level_and_trigger_type_enums(ctx):
     }
     assert "alarm-level-unknown" in codes(validate_alarms(alarms, ctx))
     assert "alarm-trigger-type-unknown" in codes(validate_alarms(alarms, ctx))
+    alarms["groups"][0]["alarms"][0]["level"] = "critical"
+    assert "alarm-level-unknown" not in codes(validate_alarms(alarms, ctx))
 
 
 def test_alarm_localizable_text_checks_translation_keys():

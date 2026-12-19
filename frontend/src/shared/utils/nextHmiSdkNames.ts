@@ -80,6 +80,7 @@ export const SDK_NAMES = [
   'useAlarmText',
   'useAlarmUsername',
   'alarmLevelClass',
+  'sortAlarms',
   'levelDotClass',
   'formatAlarmTimeShort',
   'formatAlarmDateTime',

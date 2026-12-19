@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import copy
-from typing import Any
+from typing import Any, get_args
 
 from core.exceptions import ConfigNotFoundError, ConfigValidationError
 from core.ids import slug_id
 from core.storage import active_alarms_config_path, read_json, write_json
-from models.alarm import AlarmConfig
+from models.alarm import AlarmConfig, AlarmLevel
 from services.alarm_manager import alarm_manager
 
 from .. import idempotency, locks
@@ -15,7 +15,7 @@ from ..server import expose_read_tool, get_agent_label, register_tool
 from ..write_helpers import emit_change
 from ._common import merge_patch
 
-_VALID_LEVELS = frozenset({"error", "warning", "info"})
+_VALID_LEVELS = frozenset(get_args(AlarmLevel))
 _SERVER_MANAGED_FIELDS = frozenset({"id"})
 
 
@@ -80,7 +80,7 @@ async def alarms_add(
 ) -> dict[str, Any]:
     """Create a new alarm definition under ``group_id``.
 
-    ``level`` is one of ``error`` / ``warning`` / ``info``. ``trigger`` is the
+    ``level`` is one of ``critical`` / ``error`` / ``warning`` / ``info``. ``trigger`` is the
     ``AlarmTrigger`` payload — typically ``{ type: "bool", source_value: { "$var": ... }, on_true: true }``
     or ``{ type: "value_range", source_value: ..., min: ..., max: ... }``. Falls
     back to a default ``bool`` trigger when omitted. ``settings`` may override

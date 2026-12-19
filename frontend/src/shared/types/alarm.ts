@@ -1,8 +1,8 @@
 // ── Alarm types (mirrors backend models/alarm.py) ────────────────────────────
 
-export type AlarmLevel = 'error' | 'warning' | 'info';
+export type AlarmLevel = 'critical' | 'error' | 'warning' | 'info';
 export type AlarmTriggerType = 'value_range' | 'bool';
-export type AlarmCountFilter = 'all' | 'unacked' | 'error' | 'warning' | 'info';
+export type AlarmCountFilter = 'all' | 'unacked' | AlarmLevel;
 
 export interface AlarmTrigger {
   type: AlarmTriggerType;
@@ -92,6 +92,7 @@ export interface AlarmHistoryEntry {
 export interface AlarmSummary {
   total: number;
   unacked: number;
+  critical_count: number;
   error_count: number;
   warning_count: number;
   info_count: number;

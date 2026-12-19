@@ -106,6 +106,16 @@
   color: var(--hmi-fault);
 }
 
+.hmi-toast--critical {
+  background: color-mix(in oklch, var(--hmi-surface) 92%, var(--hmi-critical));
+  border-color: var(--hmi-critical);
+  color: var(--hmi-text);
+}
+
+.hmi-toast--critical .hmi-toast__icon {
+  color: var(--hmi-critical);
+}
+
 /* Themes → Toasts colours. Scoped to the Show Toast stack: alarm cards (AlarmToastCard)
    share the toast classes and keep the severity look. An empty theme colour leaves its
    property unset, so each var() falls back to the default above. The icon keeps its

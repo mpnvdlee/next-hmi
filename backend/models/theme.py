@@ -132,8 +132,9 @@ class ThemeColors(BaseModel):
     ok: str = Field(default_factory=lambda: _default("colors", "ok"), description="Success/OK state")
     warn: str = Field(default_factory=lambda: _default("colors", "warn"), description="Warning state")
     fault: str = Field(default_factory=lambda: _default("colors", "fault"), description="Error/fault state")
+    critical: str = Field(default_factory=lambda: _default("colors", "critical"), description="Critical alarm level")
 
-    @field_validator("bg", "surface", "surface_raised", "text", "text_muted", "accent", "border", "ok", "warn", "fault")
+    @field_validator("bg", "surface", "surface_raised", "text", "text_muted", "accent", "border", "ok", "warn", "fault", "critical")
     @classmethod
     def validate_colors(cls, v: str) -> str:
         if not _validate_color(v):

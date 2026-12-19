@@ -9,7 +9,7 @@ Two features that turn a dashboard into an operations tool: condition-based **al
 1. **Open the Alarms area** — Add an alarm (organise them in groups if you like).
 2. **Point it at a variable** — Bind the alarm's **Source** to the tag it watches.
 3. **Choose a trigger type** — **Boolean** — fires on `true` or `false`. **Value Range** — fires while the value lies between **Min** and **Max**, both included: the range you set is the alarm range, not the normal one. Leave one empty to open that side, so **Min** `80` alone fires at 80 and above, and **Max** `10` alone at 10 and below.
-4. **Set severity & presentation** — Pick **Error**, **Warning** or **Info**, give it a **Code** (`W-318`), a **Title** and a **Description**, and optionally an **Image** (a filename in `assets/images/`).
+4. **Set severity & presentation** — Pick **Critical**, **Error**, **Warning** or **Info** (most to least severe; critical shows in its own theme colour, **Critical** in the Themes editor), give it a **Code** (`W-318`), a **Title** and a **Description**, and optionally an **Image** (a filename in `assets/images/`).
 
 Three more fields turn a definition into something an operator can act on:
 
@@ -24,13 +24,13 @@ Each alarm has a **Needs acknowledgement** switch, on by default. Turned off, th
 
 Anyone at the screen may acknowledge an alarm, signed in or not. An acknowledgement records who gave it: the user signed in on that screen, or `guest` when nobody is. One given from the editor's Test mode is recorded as `engineer`.
 
-Surface them with the **Alarm List** and **Alarm History** widgets, and show a live count anywhere with the `$alarmCount` source (filter by `all` / `unacked` / `error` / `warning` / `info`). The Alarm List draws no frame of its own, so it sits in whatever card or page you place it on; the Alarm History has an **Own frame** toggle for the same. Clear the **Title** to drop the header band too.
+Surface them with the **Alarm List** and **Alarm History** widgets, and show a live count anywhere with the `$alarmCount` source (filter by `all` / `unacked` / `critical` / `error` / `warning` / `info`). The Alarm List draws no frame of its own, so it sits in whatever card or page you place it on; the Alarm History has an **Own frame** toggle for the same. Clear the **Title** to drop the header band too.
 
 For a touch panel, the **Alarm List** has seven more options. **Row size: Touch** draws each alarm as a tap-sized card with a severity edge, its value, its time and whether it is new, acknowledged or cleared. **Severity mark** shows a row's level as a stripe on the left (the default), as the whole row in the level colour, or only through the coloured icon. **Show** picks what the list holds: the active alarms, the cleared ones (History) or both, so one list can replace the pair; bind it to switch the view from elsewhere on the page. **Filter chips** puts All / Active / History in the header so the operator can switch, starting from **Show**. **Acknowledge: Off** drops the ACK on every row and the Acknowledge All button, so a Button with the **Acknowledge All Alarms** action does it instead: one large button, sized and styled like the rest of the screen. **Second line: Description and time** adds the alarm's description. **Value text** is what a touch row shows as the alarm's value: `{1}` by default, `{1} °C` to add a unit, `{1} / {2}` for two values. Left at their defaults, the list looks as it always did.
 
 **Sort** orders the active alarms: as they fired (the default), newest first, or by **Priority** — the highest level first, the newest first within a level. **Stripe width** sets the severity stripe in pixels; empty takes the theme's (3 px, 6 px on touch rows).
 
-The captions the alarm widgets, the popup and the detail dialog draw themselves — *Acknowledge All*, *ACK*, *No active alarms*, *New*, *Acked*, *Cleared*, *Triggered*, the level names *error* / *warning* / *info* and the rest — go through the project's dictionaries with their English text as key, so a row in any dictionary translates them (see [Translations](translations.md#translate-the-products-own-captions)). Times follow the active language.
+The captions the alarm widgets, the popup and the detail dialog draw themselves — *Acknowledge All*, *ACK*, *No active alarms*, *New*, *Acked*, *Cleared*, *Triggered*, the level names *critical* / *error* / *warning* / *info* and the rest — go through the project's dictionaries with their English text as key, so a row in any dictionary translates them (see [Translations](translations.md#translate-the-products-own-captions)). Times follow the active language.
 
 An alarm's source tag is subscribed whether or not any page shows it, so alarms keep evaluating on screens that never display them.
 

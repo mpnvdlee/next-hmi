@@ -756,6 +756,7 @@ export function LanguagesEditor() {
 const ALARM_COUNT_FILTER_OPTIONS = [
   { value: 'all', label: 'All active alarms' },
   { value: 'unacked', label: 'Unacknowledged alarms' },
+  { value: 'critical', label: 'Critical level only' },
   { value: 'error', label: 'Error level only' },
   { value: 'warning', label: 'Warning level only' },
   { value: 'info', label: 'Info level only' },

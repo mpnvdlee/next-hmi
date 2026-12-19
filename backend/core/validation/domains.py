@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any, get_args
 
-from models.alarm import AlarmDefinition
+from models.alarm import AlarmDefinition, AlarmLevel
 from models.binding import resolve_var_binding
 from models.recipe import RecipeDataType
 
@@ -29,7 +29,7 @@ from .structure import (
 
 _STRING_FIELD = {"type": "string"}
 
-_ALARM_LEVELS = ("error", "warning", "info")
+_ALARM_LEVELS = get_args(AlarmLevel)
 _ALARM_TRIGGER_TYPES = ("value_range", "bool")
 # Localizable prose on an alarm — plain strings, `$static` or `$loc` keys.
 _ALARM_TEXT_FIELDS = ("title", "description", "image")

@@ -10,7 +10,7 @@ from models.binding import resolve_var_binding, resolve_var_index
 
 # ── Type constants ────────────────────────────────────────────────────────────
 
-AlarmLevel = Literal["error", "warning", "info"]
+AlarmLevel = Literal["critical", "error", "warning", "info"]
 AlarmTriggerType = Literal["value_range", "bool"]
 
 
@@ -204,6 +204,7 @@ class AlarmSummary(BaseModel):
 
     total: int = 0
     unacked: int = 0
+    critical_count: int = 0
     error_count: int = 0
     warning_count: int = 0
     info_count: int = 0

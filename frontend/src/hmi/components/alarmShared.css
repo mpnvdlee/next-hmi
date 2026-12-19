@@ -63,6 +63,10 @@
 /* ── Severity ──
    Set on a row, a toast or a dot; read by every severity-driven declaration
    below. */
+.hmi-alarm-level--critical {
+  --hmi-alarm-level: var(--hmi-critical);
+}
+
 .hmi-alarm-level--error {
   --hmi-alarm-level: var(--hmi-fault);
 }

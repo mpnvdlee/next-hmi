@@ -4,6 +4,7 @@ import type { AlarmInstance, AlarmSummary } from '@shared/types/alarm';
 const SUMMARY: AlarmSummary = {
   total: 5,
   unacked: 3,
+  critical_count: 1,
   error_count: 2,
   warning_count: 2,
   info_count: 1,
@@ -69,6 +70,7 @@ describe('getCount', () => {
   });
 
   it('returns severity-specific counts', () => {
+    expect(useAlarmStore.getState().getCount('critical')).toBe(1);
     expect(useAlarmStore.getState().getCount('error')).toBe(2);
     expect(useAlarmStore.getState().getCount('warning')).toBe(2);
     expect(useAlarmStore.getState().getCount('info')).toBe(1);
@@ -78,6 +80,7 @@ describe('getCount', () => {
     useAlarmStore.getState().setAlarmState([], {
       total: 0,
       unacked: 0,
+      critical_count: 0,
       error_count: 0,
       warning_count: 0,
       info_count: 0,

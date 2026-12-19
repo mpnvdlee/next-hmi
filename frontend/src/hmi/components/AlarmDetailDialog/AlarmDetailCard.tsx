@@ -5,6 +5,7 @@ import { useUiText } from '@shared/hooks/useUiText';
 import styles from './index.module.css';
 
 const LEVEL_BADGE: Record<AlarmLevel, string> = {
+  critical: styles.levelCritical,
   error: styles.levelError,
   warning: styles.levelWarning,
   info: styles.levelInfo,
