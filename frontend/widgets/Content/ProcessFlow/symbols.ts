@@ -479,7 +479,12 @@ const instBubble = (w: number, h: number, c: string, el: FlowEl, x: SymCtx) => {
       : '';
   const letters = el.letters || '';
   let s = `<circle cx="${cx}" cy="${cy}" r="${r}" ${BODY(c)}/>${box}${mark}${sTxt(el, cx, m === 'field' ? cy - 3 : cy - 6, letters, letters.length > 2 ? 9 : 11, c)}${sTxt(el, cx, cy + 8, el.num || '', 8, TAG, 'middle', 600)}`;
-  if (x.run) s += sTxt(el, cx, h + 9, formatNumber(x.value(el), 1) + (el.unit || ''), 8.5, LBL);
+  // The HMI's decimal comma, as `formatNumber` writes it: the editor shares this
+  // file and has no SDK globals.
+  if (x.run) {
+    const value = x.value(el).toFixed(1).replace('.', ',');
+    s += sTxt(el, cx, h + 9, value + (el.unit || ''), 8.5, LBL);
+  }
   return s;
 };
 (
