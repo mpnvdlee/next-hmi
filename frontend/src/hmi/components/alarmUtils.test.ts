@@ -12,7 +12,13 @@ import { useHmiStore } from '@hmi/store/hmiStore';
 import { useVariableStore } from '@hmi/store/variableStore';
 import { sendWsMessage } from '@hmi/hooks/useWebSocket';
 import { resolvePending } from '@hmi/utils/actionDispatcher';
-import { ackAlarm, ackAllAlarms, useAlarmText } from './alarmUtils';
+import {
+  ackAlarm,
+  ackAllAlarms,
+  formatAlarmDateTime,
+  formatAlarmTimeShort,
+  useAlarmText,
+} from './alarmUtils';
 
 vi.mock('@hmi/hooks/useWebSocket', () => ({ sendWsMessage: vi.fn() }));
 
@@ -189,5 +195,13 @@ describe('useAlarmText placeholders on array and struct-array elements', () => {
     expect(result.current(TEXT, { id: 'hist-1', values: [33, 2.5, 3.5, 1.5] })).toBe(
       '33 / 2,5 / 3,5 / 1,5',
     );
+  });
+});
+
+describe('alarm times', () => {
+  it('use a 24-hour clock in an English locale', () => {
+    const iso = new Date(2026, 0, 5, 15, 4, 9).toISOString();
+    expect(formatAlarmTimeShort(iso, 'en')).toBe('15:04:09');
+    expect(formatAlarmDateTime(iso, 'en')).toBe('1/5/2026, 15:04:09');
   });
 });

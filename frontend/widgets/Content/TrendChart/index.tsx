@@ -109,7 +109,7 @@ export const schema = {
     label: 'Series',
     group: 'Appearance',
     description:
-      'Names and colours per line: one entry { variable, name, color } per variable it styles, matched by the variable path. The name may be any source, a translation included. A line without an entry is named after the last part of its path.',
+      'Names and colours per line: one entry { variable, name, color } per variable it styles, matched by the variable path; enter them with Edit as JSON. The name may be any source, a translation included. A line without an entry is named after the last part of its path.',
   },
   seriesColors: {
     type: 'string' as const,
@@ -161,8 +161,13 @@ function tickFormats(locale: string | undefined) {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
+      hourCycle: 'h23',
     }),
-    minutes: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
+    minutes: new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }),
     days: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }),
   };
 }
@@ -525,7 +530,8 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
             formatter={(value: unknown) =>
               typeof value === 'number' ? formatNumber(value, 2) : String(value)
             }
-            labelFormatter={(ts: unknown) => new Date(ts as number).toLocaleString(locale)}
+            labelFormatter={(ts: unknown) => new Date(ts as number).toLocaleString(locale, { hourCycle: 'h23' })
+            }
             contentStyle={{
               background: 'var(--hmi-surface)',
               border: '1px solid var(--hmi-border)',

@@ -253,6 +253,10 @@
 .hmi-navmenu__link--active-bg::before,
 .hmi-navmenu__link--active-underline::before,
 .hmi-navmenu__link--active-solid::before,
+.hmi-navmenu--icon-over-label .hmi-navmenu__link--active::before {
+  display: none;
+}
+
 /* ── Icon over label: a tab-bar button, the caption under its icon ────── */
 .hmi-navmenu--icon-over-label .hmi-navmenu__link {
   flex-direction: column;

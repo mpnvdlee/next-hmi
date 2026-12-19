@@ -106,7 +106,7 @@ export function levelDotClass(level: AlarmLevel): string {
 }
 
 /**
- * Format an ISO timestamp as a short time string (HH:MM:SS) in `locale`
+ * Format an ISO timestamp as a short 24-hour time string (HH:MM:SS) in `locale`
  * (`useUiLocale()`), the browser's without one. Used in active alarm lists.
  */
 export function formatAlarmTimeShort(iso: string, locale?: string): string {
@@ -115,17 +115,18 @@ export function formatAlarmTimeShort(iso: string, locale?: string): string {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
+    hourCycle: 'h23',
   });
 }
 
 /**
- * Format an ISO timestamp as a full date and time string in `locale`
+ * Format an ISO timestamp as a full date and 24-hour time string in `locale`
  * (`useUiLocale()`), the browser's without one. Used in alarm history rows and
  * detail dialogs.
  */
 export function formatAlarmDateTime(iso: string, locale?: string): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString(locale);
+  return new Date(iso).toLocaleString(locale, { hourCycle: 'h23' });
 }
 
 export interface AckAlarmOptions {

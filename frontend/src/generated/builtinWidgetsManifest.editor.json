@@ -1059,7 +1059,7 @@
       "series": {
         "label": "Series",
         "group": "Appearance",
-        "description": "Names and colours per line: one entry { variable, name, color } per variable it styles, matched by the variable path. The name may be any source, a translation included. A line without an entry is named after the last part of its path."
+        "description": "Names and colours per line: one entry { variable, name, color } per variable it styles, matched by the variable path; enter them with Edit as JSON. The name may be any source, a translation included. A line without an entry is named after the last part of its path."
       },
       "seriesColors": {
         "label": "Line colors",
