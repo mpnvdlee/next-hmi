@@ -96,7 +96,8 @@ type WsMessage =
       ts: string;
       schema_ok: boolean;
     }
-  | { type: 'restarting'; reason?: string };
+  | { type: 'restarting'; reason?: string }
+  | { type: 'rate_limited' };
 
 function parseWsMessage(raw: string): WsMessage | null {
   try {
@@ -337,17 +338,46 @@ export function clearContextProducer(owner: string): void {
   if (_contextProducers.delete(owner)) sendMergedContext();
 }
 
+// The server drops what one socket sends beyond 100 messages a second with a
+// burst of 200 (`_MESSAGE_RATE_PER_S`, `websocket_manager.py`). Sending stays
+// just under that, so a bulk write is paced rather than partly lost.
+const SEND_RATE_PER_S = 90;
+const SEND_BURST = 180;
+let _sendTokens = SEND_BURST;
+let _sendTokensAt = Date.now();
+const _sendQueue: string[] = [];
+let _sendTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushSendQueue(): void {
+  _sendTimer = null;
+  const now = Date.now();
+  const elapsed = Math.max(0, now - _sendTokensAt); // a clock set back refills nothing
+  _sendTokens = Math.min(SEND_BURST, _sendTokens + (elapsed / 1000) * SEND_RATE_PER_S);
+  _sendTokensAt = now;
+  while (_sendQueue.length && _sendTokens >= 1) {
+    if (_ws?.readyState !== WebSocket.OPEN) {
+      _sendQueue.length = 0; // the socket is gone; its actions already failed as disconnected
+      return;
+    }
+    _ws.send(_sendQueue.shift()!);
+    _sendTokens -= 1;
+  }
+  if (_sendQueue.length) {
+    _sendTimer = setTimeout(flushSendQueue, ((1 - _sendTokens) / SEND_RATE_PER_S) * 1000);
+  }
+}
+
 /**
  * Send any JSON-serialisable message. Safe to call before the socket opens:
- * the message is dropped then, and the call returns `false`.
+ * the message is dropped then, and the call returns `false`. Past the send
+ * budget messages queue and go out in order as it refills.
  */
 export function sendWsMessage(msg: unknown): boolean {
   if (writeLocalInput(msg)) return true;
-  if (_ws?.readyState === WebSocket.OPEN) {
-    _ws.send(JSON.stringify(msg));
-    return true;
-  }
-  return false;
+  if (_ws?.readyState !== WebSocket.OPEN) return false;
+  _sendQueue.push(JSON.stringify(msg));
+  if (_sendTimer === null) flushSendQueue();
+  return true;
 }
 
 // The backend process the last socket reached, from its first var_snapshot. A
@@ -591,6 +621,9 @@ export function useWebSocket(): void {
               ts: msg.ts,
               schema_ok: msg.schema_ok,
             });
+            return;
+          case 'rate_limited':
+            console.warn('The server dropped messages from this client: it sent too many too fast.');
             return;
           case 'restarting':
             // Surfaced by the projects view via its own poll; nothing else to do.

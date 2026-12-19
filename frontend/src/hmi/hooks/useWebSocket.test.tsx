@@ -9,6 +9,7 @@ import {
   clearContextProducer,
   holdValueFrames,
   releaseValueFrames,
+  sendWsMessage,
   setBackendRestartHandler,
   setContextProducer,
   useWebSocket,
@@ -243,6 +244,33 @@ describe('useWebSocket', () => {
       act(() => vi.advanceTimersByTime(500));
       expect(sockets()).toBe(4);
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('paces a burst under the server rate limit, in order, and warns when it drops some', () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      render(<Probe />);
+      const live = FakeSocket.instances[FakeSocket.instances.length - 1];
+      act(() => live.open());
+      act(() => vi.advanceTimersByTime(3000)); // a full send budget
+      const before = live.sent.length;
+
+      for (let i = 0; i < 200; i++) sendWsMessage({ type: 'probe', i });
+      expect(live.sent.length - before).toBe(180);
+      act(() => vi.advanceTimersByTime(250));
+      const sent = live.sent.slice(before).map((frame) => (JSON.parse(frame) as { i: number }).i);
+      expect(sent).toEqual([...Array(200).keys()]);
+
+      act(() => live.receive({ type: 'rate_limited' }));
+      expect(warn).toHaveBeenCalledTimes(1);
+      // Refill the budget before real time, which runs behind the fake clock, returns.
+      act(() => vi.advanceTimersByTime(3000));
+      sendWsMessage({ type: 'probe' });
+    } finally {
+      warn.mockRestore();
       vi.useRealTimers();
     }
   });

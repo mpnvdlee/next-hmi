@@ -58,9 +58,13 @@ Inbound frames are capped at **1 MiB** (`_MAX_WS_MESSAGE_BYTES`, sized to hold
 a `set_context` at its key limit); oversized frames, non-JSON frames and JSON
 that is not an object are logged and dropped. Each socket may send **100**
 messages a second with a burst of **200** on top (`_MESSAGE_RATE_PER_S`,
-`_MESSAGE_BURST`); past that its messages are dropped unanswered until the
-budget refills, so a flood of writes, recipe saves or alarm acks does not reach
-the PLC or the disk. A log line quotes at most 200 characters of a malformed
+`_MESSAGE_BURST`); past that its messages are dropped until the budget
+refills, so a flood of writes, recipe saves or alarm acks does not reach the
+PLC or the disk. A dropped message that awaits a result is answered with the
+`rate_limited` reason; any other drop gets a `rate_limited` notice, at most one
+a second. The client paces itself just under the limit (90 a second, burst
+180, `sendWsMessage`): past its own budget it queues messages and sends them in
+order as the budget refills, so a bulk write arrives whole. A log line quotes at most 200 characters of a malformed
 message, escaped. Unknown client `type` values are ignored. Composite keys use the
 form `"<datasource>:<path>"` (`models/datasource.py:build_var_key`).
 
@@ -170,6 +174,7 @@ leaving a half-initialised socket registered.
 | `auth_error` | `{ type, scope, reason }` | Failed `login`. `reason` is `"invalid_credentials"`, or `"rate_limited"` while the credential throttle is holding this username or this connection's address off. |
 | `write_response` | `{ type, requestId, datasource, path }` | A correlated `write_field` or `toggle_field` succeeded — see [Action result correlation](#action-result-correlation). |
 | `write_error` | `{ type, requestId, datasource, path, reason }` | A correlated `write_field` or `toggle_field` failed. |
+| `rate_limited` | `{ type }` | This socket sent over its message budget and a message with nothing to answer was dropped; at most one a second. The client logs a warning. |
 | `restarting` | `{ type, reason }` | Right before the backend SIGTERMs itself for `POST /api/system/restart`. Clients disconnect and poll `/api/system/info` for the new process. |
 | `widget_updated` | `{ type, key, name, ts, schema_ok }` | A custom widget recompiled or was deleted; `key` is its normalized path relative to `custom-widgets/`. An editor tab reloads, or shows its banner when it has unsaved edits (`ConfigUpdatedBanner`); the editor's preview iframe reloads itself either way (`PreviewView`, fed over `postMessage`, holds nothing to lose); the live view ignores it and shows the new build after a browser reload. |
 | `config_changed` | see [config_changed](#config_changed) | After every write that changes project content — REST, MCP or API v1. |

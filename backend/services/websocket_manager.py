@@ -193,6 +193,8 @@ class WebSocketManager:
         self._client_addresses: dict[str, str] = {}
         # Per-client message budget: client_id -> (tokens, refilled at).
         self._message_budget: dict[str, tuple[float, float]] = {}
+        # When each client was last sent a `rate_limited` notice.
+        self._rate_noticed_at: dict[str, float] = {}
         # Priority batch delay per datasource name, beside the entry it was read
         # from: an edited or reloaded datasource is a new entry object, so a
         # stale value is recognised without the datasource side reporting it.
@@ -610,6 +612,7 @@ class WebSocketManager:
         self._client_connected_at.pop(client_id, None)
         self._client_addresses.pop(client_id, None)
         self._message_budget.pop(client_id, None)
+        self._rate_noticed_at.pop(client_id, None)
         # Before its keys are cleared: a context still being applied would
         # otherwise store them again for a socket that is gone.
         if (context := self._contexts.pop(client_id, None)) is not None:
@@ -676,23 +679,31 @@ class WebSocketManager:
 
     async def _refuse_over_rate(self, client_id: str, raw: str) -> None:
         """Answer a dropped message that awaits a result with ``rate_limited``,
-        so its action fails at once instead of waiting out the client's timeout."""
+        so its action fails at once instead of waiting out the client's timeout.
+        Any other drop gets a ``rate_limited`` notice, at most one a second, so
+        it is not silent."""
         try:
             msg = json.loads(raw)
         except json.JSONDecodeError:
-            return
-        if not isinstance(msg, dict) or not isinstance(request_id := msg.get("requestId"), str):
-            return
-        msg_type = msg.get("type")
-        if msg_type in ("write_field", "toggle_field"):
-            await self._send_write_result(
-                client_id, request_id, str(msg.get("datasource", "")), str(msg.get("path", "")),
-                REASON_RATE_LIMITED,
-            )
-        elif msg_type in ("recipe_load", "recipe_save"):
-            await self._send_result(client_id, "recipe", request_id, None, REASON_RATE_LIMITED)
-        elif msg_type in ("alarm_ack", "alarm_ack_all"):
-            await self._send_ack_result(client_id, request_id, REASON_RATE_LIMITED)
+            msg = None
+        if isinstance(msg, dict) and isinstance(request_id := msg.get("requestId"), str):
+            msg_type = msg.get("type")
+            if msg_type in ("write_field", "toggle_field"):
+                await self._send_write_result(
+                    client_id, request_id, str(msg.get("datasource", "")), str(msg.get("path", "")),
+                    REASON_RATE_LIMITED,
+                )
+                return
+            if msg_type in ("recipe_load", "recipe_save"):
+                await self._send_result(client_id, "recipe", request_id, None, REASON_RATE_LIMITED)
+                return
+            if msg_type in ("alarm_ack", "alarm_ack_all"):
+                await self._send_ack_result(client_id, request_id, REASON_RATE_LIMITED)
+                return
+        now = time.monotonic()
+        if now - self._rate_noticed_at.get(client_id, float("-inf")) >= 1.0:
+            self._rate_noticed_at[client_id] = now
+            await self._safe_send_json(client_id, {"type": "rate_limited"})
 
     async def handle_message(self, client_id: str, raw: str) -> None:
         if len(raw.encode("utf-8")) > _MAX_WS_MESSAGE_BYTES:

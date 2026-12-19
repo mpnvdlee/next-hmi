@@ -366,6 +366,26 @@ def test_a_dropped_message_awaiting_a_result_is_answered_rate_limited(monkeypatc
     ]
 
 
+def test_other_dropped_messages_get_one_rate_limited_notice_a_second(monkeypatch) -> None:
+    """A dropped write with no requestId would otherwise vanish unseen."""
+    monkeypatch.setattr(websocket_manager_module, "_MESSAGE_BURST", 0.0)
+    monkeypatch.setattr(websocket_manager_module, "_MESSAGE_RATE_PER_S", 0.0)
+    manager = WebSocketManager()
+    ws = FakeWebSocket()
+    manager._connections["a"] = ws  # type: ignore[assignment]
+    write = json.dumps({"type": "write_field", "datasource": "DS", "path": "P", "value": 1})
+
+    async def _run() -> None:
+        for _ in range(3):
+            await manager.handle_message("a", write)
+        manager._rate_noticed_at["a"] -= 1.0  # a second later
+        await manager.handle_message("a", write)
+
+    asyncio.run(_run())
+
+    assert ws.messages == [{"type": "rate_limited"}, {"type": "rate_limited"}]
+
+
 @pytest.mark.parametrize("frame", ["1", "[]", '"text"', "null"])
 def test_a_frame_that_is_not_an_object_is_ignored(frame: str) -> None:
     manager = WebSocketManager()
