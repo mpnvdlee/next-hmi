@@ -57,6 +57,8 @@ export default function AlarmHistoryList({ properties, layout }: HmiWidgetProps)
   // Re-fetch history whenever the active alarm list changes (ack / clear events).
   const activeAlarms = useActiveAlarms();
   const alarmText = useAlarmText();
+  const t = useUiText();
+  const locale = useUiLocale();
 
   const [entries, setEntries] = useState<AlarmHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,9 +102,9 @@ export default function AlarmHistoryList({ properties, layout }: HmiWidgetProps)
 
       <div className="hmi-alarm-body">
         {loading ? (
-          <div className="hmi-alarm-empty">Loading…</div>
+          <div className="hmi-alarm-empty">{t('Loading…')}</div>
         ) : entries.length === 0 ? (
-          <div className="hmi-alarm-empty">No alarm history</div>
+          <div className="hmi-alarm-empty">{t('No alarm history')}</div>
         ) : (
           entries.map((entry) => (
             <div key={entry.id} className={`hmi-alarm-row ${alarmLevelClass(entry.level)}`}>
@@ -113,14 +115,14 @@ export default function AlarmHistoryList({ properties, layout }: HmiWidgetProps)
                   {alarmText(entry.title, entry)}
                 </div>
                 <div className="hmi-alarm-row__meta">
-                  {formatAlarmDateTime(entry.triggered_at)} →{' '}
-                  {formatAlarmDateTime(entry.cleared_at)}
+                  {formatAlarmDateTime(entry.triggered_at, locale)} →{' '}
+                  {formatAlarmDateTime(entry.cleared_at, locale)}
                 </div>
               </div>
               <span
                 className={`hmi-alarm-history__ack${entry.acked ? ' hmi-alarm-history__ack--acked' : ''}`}
               >
-                {entry.acked ? `ACK: ${entry.acked_by}` : 'Not acked'}
+                {entry.acked ? `${t('ACK')}: ${entry.acked_by}` : t('Not acked')}
               </span>
             </div>
           ))

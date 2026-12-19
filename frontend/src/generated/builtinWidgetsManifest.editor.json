@@ -118,6 +118,38 @@
           }
         ]
       },
+      "stripeWidth": {
+        "label": "Stripe width",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "description": "The severity stripe in pixels. Empty takes the theme's: 3 px, 6 px on touch rows."
+      },
+      "sort": {
+        "format": "select",
+        "label": "Sort",
+        "defaultValue": "time",
+        "description": "Order of the active alarms. Priority puts the highest level first, the newest first within a level.",
+        "options": [
+          {
+            "label": "As they fired",
+            "value": "time"
+          },
+          {
+            "label": "Newest first",
+            "value": "newest"
+          },
+          {
+            "label": "Priority",
+            "value": "priority"
+          }
+        ]
+      },
+      "valueFormat": {
+        "label": "Value text",
+        "defaultValue": "{1}",
+        "description": "Touch rows: the text beside the time. {1}, {2} … are the alarm's values, so {1} °C adds a unit."
+      },
       "show": {
         "format": "select",
         "label": "Show",

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AlarmLevel } from '@shared/types/alarm';
 import CloseButton from '@shared/components/CloseButton';
+import { useUiText } from '@shared/hooks/useUiText';
 import styles from './index.module.css';
 
 const LEVEL_BADGE: Record<AlarmLevel, string> = {
@@ -48,12 +49,13 @@ export default function AlarmDetailCard({
   onClose,
   disabled = false,
 }: AlarmDetailCardProps) {
+  const t = useUiText();
   return (
     <div className={`${styles.dialog} ${className}`.trim()}>
       <div className={styles.dialogHeader}>
         <span className={`${styles.levelBadge} ${LEVEL_BADGE[level]}`}>
           <i className="hmi-pill__dot" aria-hidden="true" />
-          {level}
+          {t(level)}
         </span>
         <span className={styles.dialogTitle}>{title}</span>
         {code && <span className={styles.code}>{code}</span>}
@@ -77,7 +79,7 @@ export default function AlarmDetailCard({
 
           {resolutions && resolutions.length > 0 && (
             <div className={styles.resolutions}>
-              <div className={styles.resolutionsTitle}>Resolutions</div>
+              <div className={styles.resolutionsTitle}>{t('Resolutions')}</div>
               {resolutions.map((r, i) => (
                 <div key={i} className={styles.resolutionItem}>
                   – {r}
@@ -95,7 +97,7 @@ export default function AlarmDetailCard({
       {(onAck || disabled) && (
         <div className={styles.dialogFooter}>
           <button className={styles.ackBtn} onClick={onAck} disabled={disabled}>
-            Acknowledge
+            {t('Acknowledge')}
           </button>
         </div>
       )}

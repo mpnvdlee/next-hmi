@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import type { AlarmInstance, AlarmSummary } from '@shared/types/alarm';
 import { useAlarmStore } from '@hmi/store/alarmStore';
 import { useHmiStore } from '@hmi/store/hmiStore';
+import { useTranslationStore } from '@shared/store/translationStore';
 import { apiJson } from '@shared/utils/api';
 import { sendWsMessage } from '@hmi/hooks/useWebSocket';
 import { resolvePending } from '@hmi/utils/actionDispatcher';
@@ -76,6 +77,10 @@ describe('AlarmListManaged', () => {
     vi.mocked(sendWsMessage).mockReset();
     useAlarmStore.setState({ active: [], summary: mkSummary() });
     useHmiStore.setState({ currentUsersByScope: {}, pendingToasts: [] });
+  });
+
+  afterEach(() => {
+    useTranslationStore.setState(useTranslationStore.getInitialState());
   });
 
   it('shows an empty state when there are no active alarms', () => {
@@ -376,6 +381,41 @@ describe('AlarmListManaged', () => {
 
       expect(screen.getByText(/^Check the fan · /)).toBeInTheDocument();
     });
+  });
+
+  it('orders active alarms by level, the newest first within a level, under Priority', () => {
+    useAlarmStore.setState({
+      active: [
+        mkAlarm({ id: 'w1', code: 'W1', level: 'warning' }),
+        mkAlarm({ id: 'e1', code: 'E1' }),
+        mkAlarm({ id: 'i1', code: 'I1', level: 'info' }),
+        mkAlarm({ id: 'e2', code: 'E2' }),
+      ],
+    });
+    const { container } = renderList({ sort: 'priority' });
+
+    const codes = [...container.querySelectorAll('.hmi-alarm-row__title')].map((el) =>
+      el.textContent?.slice(1, 3),
+    );
+    expect(codes).toEqual(['E2', 'E1', 'W1', 'I1']);
+  });
+
+  it('draws its captions in the active language and the value through Value text', () => {
+    useTranslationStore.setState({
+      languages: [{ code: 'en' }, { code: 'nl' }],
+      activeLanguage: 'nl',
+      translations: { 'Acknowledge All': { nl: 'Alles bevestigen' }, New: { nl: 'Nieuw' } },
+    });
+    useAlarmStore.setState({
+      active: [mkAlarm({ value_refs: [{ $var: 'PLC:Temp' }], values: [81] })],
+    });
+    const { container } = renderList({ rowSize: 'touch', valueFormat: '{1} °C', stripeWidth: 4 });
+
+    expect(screen.getByRole('button', { name: 'Alles bevestigen' })).toBeInTheDocument();
+    expect(screen.getByText('Nieuw')).toBeInTheDocument();
+    expect(screen.getByText('81 °C')).toBeInTheDocument();
+    const root = container.querySelector('.hmi-alarm-list') as HTMLElement;
+    expect(root.style.getPropertyValue('--hmi-alarm-list-stripe')).toBe('4px');
   });
 
   it('drops the header row, count chip included, when the title is empty', () => {

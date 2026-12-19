@@ -1,5 +1,6 @@
 import type { AlarmLevel } from '@shared/types/alarm';
 import CloseButton from '@shared/components/CloseButton';
+import { useUiText } from '@shared/hooks/useUiText';
 import '../ToastStack/toast-stack.css';
 import styles from './index.module.css';
 
@@ -38,6 +39,7 @@ export default function AlarmToastCard({
   disabled = false,
   ackable = true,
 }: AlarmToastCardProps) {
+  const t = useUiText();
   return (
     <div
       className={`hmi-toast hmi-toast--${level} ${styles.popup}${
@@ -50,11 +52,11 @@ export default function AlarmToastCard({
       </span>
       <div className={styles.popupContent}>
         <div className={styles.popupTitle}>{code ? `[${code}] ${title}` : title}</div>
-        <div className={styles.popupMeta}>{level}</div>
+        <div className={styles.popupMeta}>{t(level)}</div>
       </div>
       {ackable && (
         <button className={styles.ackBtn} onClick={onAck} disabled={disabled}>
-          ACK
+          {t('ACK')}
         </button>
       )}
       <CloseButton className="hmi-toast__close" onClick={onDismiss} disabled={disabled} />

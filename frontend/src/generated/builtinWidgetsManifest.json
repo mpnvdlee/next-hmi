@@ -8,7 +8,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "2a185142561c1d0c",
+    "buildTs": "fd3e1757815e5764",
     "displayName": "Alarm History",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -39,7 +39,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "085808147fcd9fcb",
+    "buildTs": "aad14ac725d63658",
     "displayName": "Alarm List",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -56,6 +56,15 @@
         "type": "string"
       },
       "mark": {
+        "type": "string"
+      },
+      "stripeWidth": {
+        "type": "integer"
+      },
+      "sort": {
+        "type": "string"
+      },
+      "valueFormat": {
         "type": "string"
       },
       "show": {

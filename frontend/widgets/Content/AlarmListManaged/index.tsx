@@ -37,6 +37,35 @@ export const schema = {
       { label: 'Icon only', value: 'icon' },
     ],
   },
+  stripeWidth: {
+    type: 'integer' as const,
+    label: 'Stripe width',
+    min: 0,
+    max: 24,
+    step: 1,
+    description:
+      "The severity stripe in pixels. Empty takes the theme's: 3 px, 6 px on touch rows.",
+  },
+  sort: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Sort',
+    defaultValue: 'time',
+    description:
+      'Order of the active alarms. Priority puts the highest level first, the newest first within a level.',
+    options: [
+      { label: 'As they fired', value: 'time' },
+      { label: 'Newest first', value: 'newest' },
+      { label: 'Priority', value: 'priority' },
+    ],
+  },
+  valueFormat: {
+    type: 'string' as const,
+    label: 'Value text',
+    defaultValue: '{1}',
+    description:
+      "Touch rows: the text beside the time. {1}, {2} … are the alarm's values, so {1} °C adds a unit.",
+  },
   show: {
     type: 'string' as const,
     format: 'select' as const,
@@ -181,16 +210,32 @@ interface Row {
   state: 'new' | 'acked' | 'active' | 'cleared';
 }
 
+// Dictionary keys: rewording one orphans its translations.
 const STATE_TEXT = { new: 'New', acked: 'Acked', active: 'Active', cleared: 'Cleared' };
+
+const LEVEL_RANK: Record<AlarmLevel, number> = { error: 2, warning: 1, info: 0 };
+
+/** The active alarms in `sort` order; they arrive in the order they fired. */
+function sortAlarms(alarms: AlarmInstance[], sort: string): AlarmInstance[] {
+  if (sort === 'newest') return [...alarms].reverse();
+  if (sort === 'priority')
+    return [...alarms].reverse().sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
+  return alarms;
+}
 
 export default function AlarmListManaged({ properties, layout }: HmiWidgetProps) {
   const active = useActiveAlarms();
   const alarmText = useAlarmText();
+  const t = useUiText();
+  const locale = useUiLocale();
   const evalCtx = useEvalContext();
   const title = getPropString(properties, 'title', 'Alarms', evalCtx);
   const filterLevel = getPropString(properties, 'filterLevel', '', evalCtx);
   const touch = getPropString(properties, 'rowSize', 'compact', evalCtx) === 'touch';
   const mark = getPropString(properties, 'mark', 'stripe', evalCtx);
+  const stripeWidth = usePropNumber(properties, 'stripeWidth', null);
+  const sort = getPropString(properties, 'sort', 'time', evalCtx);
+  const valueFormat = getPropString(properties, 'valueFormat', '{1}', evalCtx);
   const showFilter = getPropBoolean(properties, 'showFilter', false, evalCtx);
   const ackOff = getPropString(properties, 'ackMode', 'row', evalCtx) === 'off';
   const withDescription =
@@ -211,12 +256,12 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
 
   const byLevel = <T extends { level: AlarmLevel }>(rows: T[]) =>
     filterLevel ? rows.filter((a) => a.level === filterLevel) : rows;
-  const filtered = byLevel(active);
+  const filtered = sortAlarms(byLevel(active), sort);
   const text = (value: unknown, alarm: AlarmInstance | ClearedAlarm) =>
     withDescription && typeof value === 'string' ? alarmText(value, alarm) : '';
   // The alarm's {1} value: live while active, as it was when it fired once cleared.
   const valueOf = (alarm: AlarmInstance | ClearedAlarm, has: boolean) =>
-    touch && has ? alarmText('{1}', alarm) : '';
+    touch && has ? alarmText(valueFormat, alarm) : '';
 
   const rows: Row[] = [
     ...(showActive ? filtered : []).map((a) => ({
@@ -282,7 +327,7 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
         className="hmi-alarm-btn hmi-alarm-btn--quiet"
         onClick={(e: React.MouseEvent) => handleAck(e, r.alarm!.id)}
       >
-        ACK
+        {t('ACK')}
       </button>
     ) : null;
 
@@ -295,7 +340,10 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
   return (
     <div
       className={`hmi-component hmi-alarm-surface hmi-alarm-surface--flush hmi-alarm-list${touch ? ' hmi-alarm-list--touch' : ''}${mark === 'tint' || mark === 'icon' ? ` hmi-alarm-list--mark-${mark}` : ''}`}
-      style={selfLayoutStyle(layout)}
+      style={{
+        ...selfLayoutStyle(layout),
+        ...(stripeWidth !== null && { '--hmi-alarm-list-stripe': `${stripeWidth}px` }),
+      }}
     >
       {/* An empty title means the surrounding card supplies its own header, so
           the band would otherwise be a blank strip carrying a stray count chip. */}
@@ -304,9 +352,9 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
           {title && <span className="hmi-alarm-header__title">{title}</span>}
           {showFilter ? (
             <div className="hmi-alarm-list__chips" role="group">
-              {chip('all', 'All')}
-              {chip('active', `Active (${filtered.length})`)}
-              {chip('history', 'History')}
+              {chip('all', t('All'))}
+              {chip('active', `${t('Active')} (${filtered.length})`)}
+              {chip('history', t('History'))}
             </div>
           ) : (
             <span
@@ -321,7 +369,7 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
       <div className="hmi-alarm-body">
         {rows.length === 0 && (
           <div className="hmi-alarm-empty">
-            {view === 'active' ? 'No active alarms' : 'No alarms in this view'}
+            {t(view === 'active' ? 'No active alarms' : 'No alarms in this view')}
           </div>
         )}
         {rows.map((r) =>
@@ -337,9 +385,9 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
               <div className="hmi-alarm-list__side">
                 {r.value && <div className="hmi-alarm-list__value">{r.value}</div>}
                 <div className="hmi-alarm-list__time">
-                  {formatAlarmTimeShort(r.triggeredAt)} ·{' '}
+                  {formatAlarmTimeShort(r.triggeredAt, locale)} ·{' '}
                   <span className={`hmi-alarm-list__state hmi-alarm-list__state--${r.state}`}>
-                    {STATE_TEXT[r.state]}
+                    {t(STATE_TEXT[r.state])}
                   </span>
                 </div>
               </div>
@@ -354,8 +402,8 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
                   {[
                     r.description,
                     r.clearedAt
-                      ? `Cleared ${formatAlarmTimeShort(r.clearedAt)}`
-                      : formatAlarmTimeShort(r.triggeredAt),
+                      ? `${t('Cleared')} ${formatAlarmTimeShort(r.clearedAt, locale)}`
+                      : formatAlarmTimeShort(r.triggeredAt, locale),
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -370,7 +418,7 @@ export default function AlarmListManaged({ properties, layout }: HmiWidgetProps)
       {!ackOff && filtered.some((a) => !a.acked) && (
         <div className="hmi-alarm-list__footer">
           <button className="hmi-alarm-btn hmi-alarm-btn--primary" onClick={() => ackAllAlarms()}>
-            Acknowledge All
+            {t('Acknowledge All')}
           </button>
         </div>
       )}

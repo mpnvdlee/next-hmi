@@ -533,6 +533,23 @@
             "defaultValue": "stripe"
           },
           {
+            "key": "stripeWidth",
+            "label": "Stripe width",
+            "type": "Integer"
+          },
+          {
+            "key": "sort",
+            "label": "Sort",
+            "type": "String",
+            "defaultValue": "time"
+          },
+          {
+            "key": "valueFormat",
+            "label": "Value text",
+            "type": "String",
+            "defaultValue": "{1}"
+          },
+          {
             "key": "show",
             "label": "Show",
             "type": "String",

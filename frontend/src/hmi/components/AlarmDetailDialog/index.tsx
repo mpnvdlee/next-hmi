@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { AlarmInstance } from '@shared/types/alarm';
 import { ackAlarm, formatAlarmDateTime, useAlarmText } from '../alarmUtils';
 import { imageAssetUrl } from '@shared/utils/imageAsset';
+import { useUiLocale, useUiText } from '@shared/hooks/useUiText';
 import { useReactiveEval } from '@hmi/hooks/useReactiveEval';
 import { evaluatePropertyValue } from '@hmi/utils/propertySourceEval';
 import AlarmDetailCard from './AlarmDetailCard';
@@ -22,6 +23,8 @@ export default function AlarmDetailDialog({ alarm, clearedAt, onClose }: AlarmDe
   // a resolution string binds to (evalCtx no longer re-renders on ticks).
   const evalCtx = useReactiveEval(alarm.resolutions);
   const alarmText = useAlarmText();
+  const t = useUiText();
+  const locale = useUiLocale();
   const resolutions = (alarm.resolutions ?? []).map((r) =>
     String(evaluatePropertyValue(r, evalCtx) ?? ''),
   );
@@ -54,13 +57,23 @@ export default function AlarmDetailDialog({ alarm, clearedAt, onClose }: AlarmDe
         resolutions={resolutions}
         meta={
           <>
-            <span>Triggered: {formatAlarmDateTime(alarm.triggered_at)}</span>
-            {clearedAt && <span>Cleared: {formatAlarmDateTime(clearedAt)}</span>}
+            <span>
+              {t('Triggered')}: {formatAlarmDateTime(alarm.triggered_at, locale)}
+            </span>
+            {clearedAt && (
+              <span>
+                {t('Cleared')}: {formatAlarmDateTime(clearedAt, locale)}
+              </span>
+            )}
             {/* One that needed no acknowledgement has nobody to name. */}
             {alarm.acked && alarm.acked_by && (
               <>
-                <span>Acknowledged by: {alarm.acked_by}</span>
-                <span>Acknowledged at: {formatAlarmDateTime(alarm.acked_at)}</span>
+                <span>
+                  {t('Acknowledged by')}: {alarm.acked_by}
+                </span>
+                <span>
+                  {t('Acknowledged at')}: {formatAlarmDateTime(alarm.acked_at, locale)}
+                </span>
               </>
             )}
           </>

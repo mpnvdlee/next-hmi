@@ -21,6 +21,10 @@
   color: var(--hmi-ok);
 }
 
+.hmi-alarm-list .hmi-alarm-row {
+  border-left-width: var(--hmi-alarm-list-stripe, var(--hmi-alarm-stripe));
+}
+
 .hmi-alarm-list__row {
   cursor: pointer;
   transition: background var(--hmi-motion-fast) ease;
@@ -61,9 +65,10 @@
   gap: 14px;
   position: relative;
   overflow: hidden;
-  padding: var(--hmi-space-sm) var(--hmi-space-lg) var(--hmi-space-sm) calc(6px + 16px);
+  padding: var(--hmi-space-sm) var(--hmi-space-lg) var(--hmi-space-sm)
+    calc(var(--hmi-alarm-list-stripe, 6px) + 16px);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--hmi-radius);
   background: var(--hmi-surface);
 }
 
@@ -72,7 +77,7 @@
   position: absolute;
   inset-block: 0;
   left: 0;
-  width: 6px;
+  width: var(--hmi-alarm-list-stripe, 6px);
   background: var(--hmi-alarm-level, var(--hmi-text-3));
 }
 
@@ -85,7 +90,7 @@
 }
 
 .hmi-alarm-list--touch .hmi-alarm-empty {
-  border-radius: 10px;
+  border-radius: var(--hmi-radius);
   background: var(--hmi-surface);
 }
 
@@ -156,7 +161,7 @@
   min-height: 48px;
   padding: 0 var(--hmi-space-lg);
   border: 1.6px solid var(--hmi-border);
-  border-radius: var(--hmi-radius-full);
+  border-radius: var(--hmi-radius);
   background: transparent;
   color: var(--hmi-text);
   font: inherit;

@@ -161,6 +161,9 @@ Live active alarms, filterable by level, with acknowledgement.
 | `filterLevel` | Filter level | `String` |
 | `rowSize` | Row size | `String` |
 | `mark` | Severity mark | `String` |
+| `stripeWidth` | Stripe width | `Integer` |
+| `sort` | Sort | `String` |
+| `valueFormat` | Value text | `String` |
 | `show` | Show | `String` |
 | `showFilter` | Filter chips | `Boolean` |
 | `ackMode` | Acknowledge | `String` |
