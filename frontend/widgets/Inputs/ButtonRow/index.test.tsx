@@ -55,6 +55,17 @@ describe('ButtonRow', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
+  it('takes a size, compact unless set', () => {
+    const { container, rerender } = renderRow({ options: OPTIONS });
+    expect(container.querySelector('.hmi-button-row')!.className).not.toMatch(/--touch|--medium/);
+    rerender(
+      <MemoryRouter>
+        <ButtonRow id="modes" properties={{ options: OPTIONS, size: 'touch' }} />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('.hmi-button-row')).toHaveClass('hmi-button-row--touch');
+  });
+
   it('offers the project languages as options', () => {
     useTranslationStore.setState({ languages: [{ code: 'en-EN' }, { code: 'nl-NL' }] } as never);
     renderRow({ options: { $languages: {} } });

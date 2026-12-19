@@ -442,6 +442,7 @@ A row of mutually-exclusive buttons — pick 1 of N. Writes the chosen option to
 | `options` | Options | `option-list | String[] | Integer[]` |
 | `variable` | Value | `String | Integer | Float` |
 | `selectedValue` | Selected value | `String | Integer | Float` |
+| `size` | Size | `String` |
 | `disabled` | Disabled | `Boolean` |
 | `onChange` | On Change | `actions` |
 | `visible` | Visible | `Boolean` |

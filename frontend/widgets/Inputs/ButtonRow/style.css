@@ -1,4 +1,5 @@
 .hmi-button-row {
+  --hmi-button-row-height: var(--hmi-select-height);
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
@@ -19,6 +20,14 @@
   align-items: stretch;
 }
 
+.hmi-button-row--medium {
+  --hmi-button-row-height: 40px;
+}
+
+.hmi-button-row--touch {
+  --hmi-button-row-height: 48px;
+}
+
 .hmi-button-row--disabled {
   opacity: 0.5;
 }
@@ -28,7 +37,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--hmi-select-height);
+  height: var(--hmi-button-row-height);
   box-sizing: border-box;
   /* Collapse the shared border between neighbours — geometry, not spacing. */
   margin-left: -1px;

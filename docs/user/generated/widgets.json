@@ -1813,6 +1813,13 @@
             "group": "Data"
           },
           {
+            "key": "size",
+            "label": "Size",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "compact"
+          },
+          {
             "key": "disabled",
             "label": "Disabled",
             "type": "Boolean",

@@ -18,6 +18,19 @@ export const schema = {
     description: 'Initial selection when no Value variable is bound.',
     group: 'Data',
   },
+  size: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Size',
+    group: 'Appearance',
+    defaultValue: 'compact',
+    description: 'Button height: Compact 32 px, Medium 40 px, Touch 48 px for a finger.',
+    options: [
+      { label: 'Compact', value: 'compact' },
+      { label: 'Medium', value: 'medium' },
+      { label: 'Touch', value: 'touch' },
+    ],
+  },
   disabled: { type: 'boolean' as const, label: 'Disabled', group: 'Appearance' },
   onChange: { type: 'actions' as const, label: 'On Change', event: 'onChange' },
 };
@@ -44,6 +57,7 @@ export default function ButtonRow({ id, properties, layout }: HmiWidgetProps) {
   const rawSelected = usePropVar(properties, 'selectedValue');
   const propSelectedValue = rawSelected == null ? '' : String(rawSelected);
   const disabled = getPropBoolean(properties, 'disabled', false, evalCtx);
+  const size = getPropString(properties, 'size', 'compact', evalCtx);
   const writeVariable = useWriteVariable(properties, 'variable');
 
   const [localSelected, setLocalSelected] = useState<string>(propSelectedValue);
@@ -77,7 +91,13 @@ export default function ButtonRow({ id, properties, layout }: HmiWidgetProps) {
 
   return (
     <div
-      className={`hmi-component hmi-button-row${disabled ? ' hmi-button-row--disabled' : ''}`}
+      className={[
+        'hmi-component hmi-button-row',
+        (size === 'medium' || size === 'touch') && `hmi-button-row--${size}`,
+        disabled && 'hmi-button-row--disabled',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       style={selfLayoutStyle(layout)}
     >
       {label && <span className="hmi-button-row__label">{label}</span>}

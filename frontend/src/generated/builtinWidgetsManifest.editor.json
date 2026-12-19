@@ -2050,6 +2050,27 @@
         "description": "Initial selection when no Value variable is bound.",
         "group": "Data"
       },
+      "size": {
+        "format": "select",
+        "label": "Size",
+        "group": "Appearance",
+        "defaultValue": "compact",
+        "description": "Button height: Compact 32 px, Medium 40 px, Touch 48 px for a finger.",
+        "options": [
+          {
+            "label": "Compact",
+            "value": "compact"
+          },
+          {
+            "label": "Medium",
+            "value": "medium"
+          },
+          {
+            "label": "Touch",
+            "value": "touch"
+          }
+        ]
+      },
       "disabled": {
         "label": "Disabled",
         "group": "Appearance"

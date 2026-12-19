@@ -1064,7 +1064,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "4ad45eeb67de58b1",
+    "buildTs": "59def8ff5554f8ed",
     "displayName": "Button Row",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -1095,6 +1095,9 @@
           "integer",
           "float"
         ]
+      },
+      "size": {
+        "type": "string"
       },
       "disabled": {
         "type": "boolean"
