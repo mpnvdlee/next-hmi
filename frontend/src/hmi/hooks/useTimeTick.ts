@@ -45,9 +45,8 @@ const noopSubscribe = () => () => {};
  * Re-render the calling widget once per second, but only when `active` is true.
  * When inactive the hook subscribes to nothing, so the widget never re-renders
  * on the tick (and the shared interval stays stopped unless some other widget
- * needs it). The snapshot value itself is unused — the hook exists only for its
- * re-render side effect — so `getTick` serves both cases.
+ * needs it). Returns the tick count, for an effect that must re-run on it.
  */
-export function useTimeTick(active: boolean): void {
-  useSyncExternalStore(active ? subscribe : noopSubscribe, getTick, getTick);
+export function useTimeTick(active: boolean): number {
+  return useSyncExternalStore(active ? subscribe : noopSubscribe, getTick, getTick);
 }

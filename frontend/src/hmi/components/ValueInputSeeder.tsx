@@ -1,9 +1,12 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { localInputKey, useVariableStore } from '../store/variableStore';
 import { evaluatePropertyValue } from '../utils/propertySourceEval';
 import { extractVarKeys } from '../utils/extractVarKeys';
+import { analyzePropertyValue } from '../utils/analyzePropertyValue';
 import { useEvalContext } from '../hooks/useEvalContext';
-import { useLiveScalars } from '../hooks/useLiveScalars';
+import { useLiveKeys, useLiveScalars } from '../hooks/useLiveScalars';
+import { useTimeTick } from '../hooks/useTimeTick';
+import { useHttpTick } from '../hooks/useHttpTick';
 import type { ValueInputSeed } from '../hooks/useValueInputs';
 
 /** Slots of frames that have unmounted, removed together a microtask later: a
@@ -52,12 +55,22 @@ export default function ValueInputSeeder({
   const written = useRef(new Set<string>());
 
   const signatures = seeds.map((seed) => JSON.stringify([seed.source ?? null, seed.generation]));
-  const following = seeds.flatMap((seed, i) =>
-    owned.current.has(seed.slot) && seeded.current.get(seed.slot) === signatures[i]
-      ? []
-      : extractVarKeys(seed.source),
+  const following = seeds.filter(
+    (seed, i) => !owned.current.has(seed.slot) || seeded.current.get(seed.slot) !== signatures[i],
   );
-  const ticks = useLiveScalars(following);
+  const followingSignature = JSON.stringify(following.map((seed) => seed.source ?? null));
+  // One value per set of followed sources, so the walks below are cached.
+  const followed = useMemo(
+    () => following.map((seed) => seed.source),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [followingSignature],
+  );
+  // What a widget re-renders on (see WidgetRenderer): the keys, a recipe's
+  // parameters among them, the `$time` tick and `$http` responses.
+  const ticks = useLiveScalars(useLiveKeys(followed));
+  const { usesTime, usesHttp } = analyzePropertyValue(followed);
+  const timeTick = useTimeTick(usesTime);
+  const httpEntries = useHttpTick(usesHttp);
   const seedSignature = JSON.stringify(seeds.map((seed, i) => [seed.slot, signatures[i]]));
 
   // Before paint, so the first frame the operator sees already holds the value.
@@ -104,9 +117,9 @@ export default function ValueInputSeeder({
     if (Object.keys(updates).length) applyBatch(updates);
     if (gone.length) removeVars(gone.map((slot) => localInputKey(frame, slot)));
     // `seeds` are read through the signatures, which change whenever what they
-    // would seed does; `ticks` and `evalCtx` are what a followed source reads.
+    // would seed does; the rest are what a followed source reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frame, seedSignature, ticks, evalCtx]);
+  }, [frame, seedSignature, ticks, timeTick, httpEntries, evalCtx]);
 
   useEffect(() => {
     const read = seeded.current;

@@ -540,6 +540,19 @@ describe('ComponentRenderer Value and Binding inputs', () => {
     expect(t.container.textContent).toBe('RUNx');
   });
 
+  it('follows a $time Value on the clock', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 0, 1, 12, 0, 5));
+      const t = await renderTile({ name: { $time: { format: 'ss' } }, state: 'x' });
+      expect(t.container.textContent).toBe('05x');
+      await t.act(async () => vi.advanceTimersByTime(1000));
+      expect(t.container.textContent).toBe('06x');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('follows a translated Value into another language', async () => {
     const { useVariableStore } = await import('@hmi/store/variableStore');
     const { useTranslationStore } = await import('@shared/store/translationStore');
