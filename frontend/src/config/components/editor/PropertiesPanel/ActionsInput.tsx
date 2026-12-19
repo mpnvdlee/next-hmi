@@ -15,7 +15,7 @@ import {
   writeDescriptorNeedsRefresh,
 } from '@config/utils/variableType';
 import { useConfigStore } from '@shared/store/configStore';
-import { flattenPageNodes, resolvePageTitle } from '@shared/utils/pageTree';
+import { flattenPageNodes, pageLabel } from '@shared/utils/pageTree';
 import type { ActionsConfig, ButtonAction, VariableBinding } from '@shared/types/config';
 import { isBoundIndex } from '@shared/types/config';
 import { varBindingOf } from '../bindingPickerUtils';
@@ -342,21 +342,21 @@ function actionSummaryText(action: ButtonAction, overlayTargets: OverlayTargets)
   switch (action.type) {
     case 'openDialog': {
       const p = findOverlayTarget(overlayTargets, action.pageId)?.node;
-      return p ? K('Open dialog', resolvePageTitle(p.title)) : K('Open dialog');
+      return p ? K('Open dialog', pageLabel(p)) : K('Open dialog');
     }
     case 'openPageOverlay': {
       const p = findOverlayTarget(overlayTargets, action.pageId)?.node;
-      return p ? K('Open', resolvePageTitle(p.title), ' overlay') : K('Open page overlay');
+      return p ? K('Open', pageLabel(p), ' overlay') : K('Open page overlay');
     }
     case 'closePageOverlay': {
       const p = findOverlayTarget(overlayTargets, action.pageId)?.node;
-      return p ? K('Close', resolvePageTitle(p.title), ' overlay') : K('Close top-most overlay');
+      return p ? K('Close', pageLabel(p), ' overlay') : K('Close top-most overlay');
     }
     case 'navigateToPage': {
       if (typeof action.pageId !== 'string')
         return K('Go to input', action.pageId.$componentProp || undefined);
       const p = findOverlayTarget(overlayTargets, action.pageId)?.node;
-      return p ? K('Go to', resolvePageTitle(p.title)) : K('Navigate to page');
+      return p ? K('Go to', pageLabel(p)) : K('Navigate to page');
     }
     case 'pageGroupNext':
       return K('Page Group: Next');

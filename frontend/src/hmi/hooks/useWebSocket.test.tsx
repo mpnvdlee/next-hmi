@@ -266,10 +266,12 @@ describe('useWebSocket', () => {
 
       act(() => live.receive({ type: 'rate_limited' }));
       expect(warn).toHaveBeenCalledTimes(1);
-      // Refill the budget before real time, which runs behind the fake clock, returns.
+    } finally {
+      // The send budget is module state stamped by the fake clock, and real time
+      // runs behind it, so refills nothing: a send on a refilled budget hands
+      // the next tests a full one.
       act(() => vi.advanceTimersByTime(3000));
       sendWsMessage({ type: 'probe' });
-    } finally {
       warn.mockRestore();
       vi.useRealTimers();
     }

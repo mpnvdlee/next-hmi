@@ -6,7 +6,7 @@ import {
   allPageRootNodes,
   findPageById,
   findPageGroupById,
-  resolvePageTitle,
+  pageLabel,
 } from '@shared/utils/pageTree';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
 import { useComponentEditorStore } from '@config/store/componentEditorStore';
@@ -29,13 +29,13 @@ function artifactLabel(d: Diagnostic): string {
       const page = d.artifactId
         ? findPageById(allPageRootNodes(useConfigStore.getState()), d.artifactId)
         : undefined;
-      return page ? resolvePageTitle(page.title) : (d.artifactId ?? 'Page');
+      return page ? pageLabel(page) : (d.artifactId ?? 'Page');
     }
     case 'pageGroup': {
       const group = d.artifactId
         ? findPageGroupById(allPageRootNodes(useConfigStore.getState()), d.artifactId)
         : undefined;
-      return `Page group: ${group ? resolvePageTitle(group.title) : (d.artifactId ?? '?')}`;
+      return `Page group: ${group ? pageLabel(group) : (d.artifactId ?? '?')}`;
     }
     case 'shell':
       return 'Shell';

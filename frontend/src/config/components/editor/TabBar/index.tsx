@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useMemo } from 'react';
 import { Browsers, File, FolderSimple, Rows, SidebarSimple } from '@phosphor-icons/react';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
 import { useConfigStore } from '@shared/store/configStore';
-import { findPageNodeById, isPageGroup, resolvePageTitle } from '@shared/utils/pageTree';
+import { findPageNodeById, isPageGroup, pageLabel } from '@shared/utils/pageTree';
 import { EDITOR_NODE_IDS, SHELL_AREA_LABELS } from '@shared/constants/editorSentinels';
 import CloseButton from '@shared/components/CloseButton';
 import { useContextMenu } from '@config/hooks/useContextMenu';
@@ -51,7 +51,7 @@ function resolveTabInfo(
     ) : (
       <File size={ICON_SIZE} weight="regular" />
     );
-    return { label: resolvePageTitle(page.title), icon };
+    return { label: pageLabel(page), icon };
   }
 
   return { label: tabId, icon: null };

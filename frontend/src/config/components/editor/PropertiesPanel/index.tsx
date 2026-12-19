@@ -70,7 +70,7 @@ import {
   allPageRootNodes,
   findOwningPage,
   findPageById,
-  resolvePageTitle,
+  pageLabel,
 } from '@shared/utils/pageTree';
 import { usePanelDiagnostics, type DiagnosticsArtifact } from '@config/hooks/usePanelDiagnostics';
 import { isBuiltinIconId } from '@shared/utils/phosphorIcons';
@@ -670,8 +670,8 @@ function PagePanel({
 
   return (
     <PanelScopeContext.Provider value={page.id}>
-      <FieldPathContext.Provider value={[resolvePageTitle(page.title)]}>
-        <PanelHeader kind={inDialogs ? 'Dialog' : 'Page'} name={resolvePageTitle(page.title)} />
+      <FieldPathContext.Provider value={[pageLabel(page)]}>
+        <PanelHeader kind={inDialogs ? 'Dialog' : 'Page'} name={pageLabel(page)} />
         <div className="cfg-section">
           <div className="cfg-section__title">{inDialogs ? 'Dialog' : 'Page'}</div>
           <SchemaFieldRow
@@ -682,7 +682,7 @@ function PagePanel({
             onChange={(v) => onRename(v as string)}
           />
           <ComponentPropertiesEditor
-            ownerName={resolvePageTitle(page.title)}
+            ownerName={pageLabel(page)}
             owner={inDialogs ? 'dialog' : 'page'}
             properties={page.componentProperties ?? {}}
             onChange={(next) => updatePage(page.id, { componentProperties: next })}
@@ -963,10 +963,10 @@ function PageGroupPanel({
     // The group owns its event findings — the backend stamps the group id as
     // their owner, the same way a page owns its own (see `_synthetic_owner`).
     <PanelScopeContext.Provider value={pageGroup.id}>
-      <FieldPathContext.Provider value={[resolvePageTitle(pageGroup.title)]}>
+      <FieldPathContext.Provider value={[pageLabel(pageGroup)]}>
         <PanelHeader
           kind={inDialogs ? 'Dialog Group' : 'Page Group'}
-          name={resolvePageTitle(pageGroup.title)}
+          name={pageLabel(pageGroup)}
         />
         <div className="cfg-section">
           <div className="cfg-section__title">{inDialogs ? 'Dialog Group' : 'Page Group'}</div>
@@ -987,7 +987,7 @@ function PageGroupPanel({
             </PropRow>
           )}
           <ComponentPropertiesEditor
-            ownerName={resolvePageTitle(pageGroup.title)}
+            ownerName={pageLabel(pageGroup)}
             owner={inDialogs ? 'dialog' : 'page'}
             properties={pageGroup.componentProperties ?? {}}
             onChange={(next) => updatePageGroup(pageGroup.id, { componentProperties: next })}

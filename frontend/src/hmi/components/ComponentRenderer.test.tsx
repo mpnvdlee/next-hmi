@@ -568,6 +568,52 @@ describe('ComponentRenderer Value and Binding inputs', () => {
     }
   });
 
+  it("follows a $recipe Value as the recipe's parameters change", async () => {
+    const { useRecipeStore } = await import('@hmi/store/recipeStore');
+    const { useVariableStore } = await import('@hmi/store/variableStore');
+    useVariableStore.setState({ values: { 'PLC:Temp': 92 } });
+    useRecipeStore.getState().setSnapshot(
+      {
+        version: 1,
+        datasetTypes: [
+          {
+            id: 'coffee',
+            name: 'Coffee',
+            parameters: [
+              {
+                id: 'temp',
+                label: 'Temp',
+                binding: { $var: { path: 'PLC:Temp' } },
+                dataType: 'float',
+              },
+            ],
+            datasets: [
+              {
+                id: 'espresso',
+                name: 'Espresso',
+                description: '',
+                values: { temp: 92 },
+                updatedAt: '',
+                updatedBy: '',
+                loadedAt: '',
+              },
+            ],
+          },
+        ],
+      },
+      { coffee: { datasetId: 'espresso', loadedAt: 'now' } },
+      null,
+    );
+    const t = await renderTile({
+      name: { $recipe: { type: 'coffee', field: 'changedCount' } },
+      state: 'x',
+    });
+    await waitFor(() => expect(t.container.textContent).toBe('0x'));
+
+    await t.set({ 'PLC:Temp': 90 });
+    expect(t.container.textContent).toBe('1x');
+  });
+
   it('follows a translated Value into another language', async () => {
     const { useVariableStore } = await import('@hmi/store/variableStore');
     const { useTranslationStore } = await import('@shared/store/translationStore');

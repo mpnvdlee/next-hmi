@@ -167,6 +167,17 @@ describe('openDialog inputs', () => {
     expect(screen.getByText('Line id')).toBeInTheDocument();
   });
 
+  it('names an untitled dialog by its id', () => {
+    const untitled = { id: 'confirm', title: '', type: 'page', sections: { content: [] } };
+    const ctx = { ...makeCtx(), overlayTargets: { dialogs: [untitled as PageConfig], pages: [] } };
+    const OpenDialogEditor = ACTION_EDITORS.openDialog!;
+    const { container } = render(
+      <OpenDialogEditor action={{ type: 'openDialog', pageId: 'confirm' }} ctx={ctx} />,
+    );
+
+    expect(container.textContent).toContain('confirm');
+  });
+
   it('lists the inputs the target page and its enclosing groups declare', () => {
     const page = pageWithParams();
     const group = {

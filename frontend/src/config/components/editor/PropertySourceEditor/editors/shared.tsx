@@ -27,7 +27,7 @@ import { SlotContext, TakesOneValueContext, useSlotType } from '../slotContext';
 import { primaryType } from '@shared/utils/valueTypes';
 import { useUsersDomainStore, type UserGroup } from '@config/store/domains/usersDomainStore';
 import { useConfigStore } from '@shared/store/configStore';
-import { allPageRootNodes, flattenPages, resolvePageTitle } from '@shared/utils/pageTree';
+import { allPageRootNodes, flattenPages, pageLabel } from '@shared/utils/pageTree';
 import {
   COMPARE_OPERAND_SCHEMA,
   OPERATORS,
@@ -342,7 +342,7 @@ export function CollapsedPreview({ value, fieldType }: { value: unknown; fieldTy
       Object.fromEntries(
         flattenPages(allPageRootNodes({ pages, dialogs })).map((p) => [
           p.id,
-          resolvePageTitle(p.title),
+          pageLabel(p),
         ]),
       ),
     [pages, dialogs],

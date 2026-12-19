@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { ActionsConfig, MenuItemConfig } from '@shared/types/config';
 import type { SchemaField } from '@shared/types/widgetSchema';
 import { useConfigStore } from '@shared/store/configStore';
-import { allPageRootNodes, flattenPages, resolvePageTitle } from '@shared/utils/pageTree';
+import { allPageRootNodes, flattenPages, pageLabel } from '@shared/utils/pageTree';
 import Select from '@config/components/ui/Select';
 import PropRow from '@config/components/ui/PropRow';
 import FieldGroup from '@config/components/ui/FieldGroup';
@@ -124,7 +124,7 @@ export default function MenuItemsInput({ value, onChange, title, description, pa
       Object.fromEntries(
         flattenPages(allPageRootNodes({ pages, dialogs })).map((p) => [
           p.id,
-          resolvePageTitle(p.title),
+          pageLabel(p),
         ]),
       ),
     [pages, dialogs],

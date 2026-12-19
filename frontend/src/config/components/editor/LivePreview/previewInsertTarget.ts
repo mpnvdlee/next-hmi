@@ -26,7 +26,7 @@ import {
   allPageRootNodes,
   findPageNodeById,
   isPageGroup,
-  resolvePageTitle,
+  pageLabel,
 } from '@shared/utils/pageTree';
 import { findParentInfo } from '../WidgetTree/treeUtils';
 import { findWidgetEverywhere, kindForSelectedId } from '../WidgetTree/clipboardDispatch';
@@ -41,7 +41,7 @@ export interface PreviewInsertTarget {
 
 function pageTitleOf(project: AllAreas, pageId: string): string {
   const node = findPageNodeById(allPageRootNodes(project), pageId);
-  return node ? resolvePageTitle(node.title) : pageId;
+  return node ? pageLabel(node) : pageId;
 }
 
 function areaTarget(region: ShellRegionId): PreviewInsertTarget {
@@ -106,7 +106,7 @@ function previewAreaTarget(project: AllAreas, previewAreaId: string): PreviewIns
   if (region) return areaTarget(region);
   const page = findPageNodeById(allPageRootNodes(project), previewAreaId);
   if (page && !isPageGroup(page)) {
-    return { kind: 'page', nodeId: page.id, name: resolvePageTitle(page.title) };
+    return { kind: 'page', nodeId: page.id, name: pageLabel(page) };
   }
   return null;
 }

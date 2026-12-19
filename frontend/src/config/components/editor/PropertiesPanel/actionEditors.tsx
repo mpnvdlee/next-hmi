@@ -54,7 +54,7 @@ import {
   inputMode,
   type ComponentPropertySchema,
 } from '@shared/types/componentProperty';
-import { findPagePath, isPageGroup, resolvePageTitle } from '@shared/utils/pageTree';
+import { findPagePath, isPageGroup, pageLabel } from '@shared/utils/pageTree';
 import { ResultFieldsContext } from '../PropertySourceEditor/resultFieldsContext';
 import { varBindingOf } from '../bindingPickerUtils';
 import { BOOLEAN_SLOT, schemaFieldPicker, slotFilter } from '../PropertySourceEditor/editors/utils';
@@ -180,7 +180,7 @@ function stringSlotPicker(
     });
 }
 
-function LoginFieldEditor({
+function SourceableFieldEditor({
   ctx,
   fieldKey,
   label,
@@ -470,7 +470,7 @@ function OverlayLayoutFields({
     defaultValue: unknown,
     staticEditor?: ReactNode,
   ) => (
-    <LoginFieldEditor
+    <SourceableFieldEditor
       ctx={ctx}
       fieldKey={key}
       label={label}
@@ -549,7 +549,7 @@ function OverlayLayoutFields({
 function overlayTargetOptions(nodes: PageNode[]) {
   return nodes.map((node) => (
     <option key={node.id} value={node.id}>
-      {resolvePageTitle(node.title)}
+      {pageLabel(node)}
       {isPageGroup(node) ? ' (page group)' : ''}
     </option>
   ));
@@ -631,7 +631,7 @@ function TabGroupRow({ action, ctx }: { action: { groupId?: string }; ctx: Actio
 
 const PageGroupGoToEditor: EditorFor<'pageGroupGoTo'> = ({ action, ctx }) => (
   <>
-    <LoginFieldEditor
+    <SourceableFieldEditor
       ctx={ctx}
       fieldKey="index"
       label="Index"
@@ -1264,14 +1264,14 @@ const EditValueEditor: EditorFor<'editValue'> = ({ action, ctx }) => {
             : targetDiagnostic
         }
       />
-      <LoginFieldEditor
+      <SourceableFieldEditor
         ctx={ctx}
         fieldKey="title"
         label="Title"
         value={action.title}
         onChange={(v) => ctx.update({ title: v })}
       />
-      <LoginFieldEditor
+      <SourceableFieldEditor
         ctx={ctx}
         fieldKey="unit"
         label="Unit"
@@ -1361,7 +1361,7 @@ function StringFieldCards({
   return fields.map(([key, label]) => {
     const set = (v: unknown) => ctx.update({ [key]: v } as Partial<ButtonAction>);
     return (
-      <LoginFieldEditor
+      <SourceableFieldEditor
         key={key}
         ctx={ctx}
         fieldKey={key}
@@ -1394,7 +1394,7 @@ const UserActionEditor = ({
 );
 
 const SetLanguageEditor: EditorFor<'setLanguage'> = ({ action, ctx }) => (
-  <LoginFieldEditor
+  <SourceableFieldEditor
     ctx={ctx}
     fieldKey="language"
     label="Language"
@@ -1411,7 +1411,7 @@ const SetLanguageEditor: EditorFor<'setLanguage'> = ({ action, ctx }) => (
 );
 
 const SetThemeEditor: EditorFor<'setActiveTheme'> = ({ action, ctx }) => (
-  <LoginFieldEditor
+  <SourceableFieldEditor
     ctx={ctx}
     fieldKey="theme"
     label="Theme"
@@ -1430,7 +1430,7 @@ const DISMISSIBLE_SCHEMA: SchemaField = { type: 'Boolean', label: 'Dismissible' 
 
 const ShowToastEditor: EditorFor<'showToast'> = ({ action, ctx }) => (
   <>
-    <LoginFieldEditor
+    <SourceableFieldEditor
       ctx={ctx}
       fieldKey="message"
       label="Message"
@@ -1527,28 +1527,28 @@ const ShowAlertEditor: EditorFor<'showAlert'> = ({ action, ctx }) => {
           onChange={(v) => ctx.update({ dismissible: v })}
         />
       </ActionFieldRow>
-      <LoginFieldEditor
+      <SourceableFieldEditor
         ctx={ctx}
         fieldKey="title"
         label="Title"
         value={action.title}
         onChange={(v) => ctx.update({ title: v })}
       />
-      <LoginFieldEditor
+      <SourceableFieldEditor
         ctx={ctx}
         fieldKey="description"
         label="Description"
         value={action.description}
         onChange={(v) => ctx.update({ description: v })}
       />
-      <LoginFieldEditor
+      <SourceableFieldEditor
         ctx={ctx}
         fieldKey="cancelText"
         label="Cancel Text"
         value={action.cancelText}
         onChange={(v) => ctx.update({ cancelText: v })}
       />
-      <LoginFieldEditor
+      <SourceableFieldEditor
         ctx={ctx}
         fieldKey="okText"
         label="OK Text"
@@ -1585,7 +1585,7 @@ const ShowAlertEditor: EditorFor<'showAlert'> = ({ action, ctx }) => {
 
 const RecipeLoadEditor: EditorFor<'recipeLoad'> = ({ action, ctx }) => (
   <>
-    <LoginFieldEditor
+    <SourceableFieldEditor
       ctx={ctx}
       fieldKey="datasetId"
       label="Dataset ID"
@@ -1613,7 +1613,7 @@ const RecipeLoadEditor: EditorFor<'recipeLoad'> = ({ action, ctx }) => (
 
 const RecipeSaveEditor: EditorFor<'recipeSave'> = ({ action, ctx }) => (
   <>
-    <LoginFieldEditor
+    <SourceableFieldEditor
       ctx={ctx}
       fieldKey="datasetId"
       label="Dataset ID (blank = loaded)"

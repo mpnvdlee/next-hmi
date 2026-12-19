@@ -65,6 +65,7 @@ import {
   allPageRootNodes,
   findPageNodeById,
   isPageGroup,
+  pageLabel,
   resolvePageTitle,
 } from '@shared/utils/pageTree';
 import { findComponentInPages } from '@shared/utils/widgetTree';
@@ -147,7 +148,7 @@ function insertTargetName(
   const pageNodes = allPageRootNodes(store);
   if (kind === 'page') {
     const page = findPageNodeById(pageNodes, nodeId);
-    return page && !isPageGroup(page) ? resolvePageTitle(page.title) : undefined;
+    return page && !isPageGroup(page) ? pageLabel(page) : undefined;
   }
   if (kind === 'widget-slot') {
     const [widgetId, slot] = parseWidgetSlotId(nodeId);
