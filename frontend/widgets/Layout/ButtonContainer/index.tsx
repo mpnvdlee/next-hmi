@@ -37,6 +37,23 @@ export const schema = {
     description: 'Any CSS border shorthand, e.g. 1px solid var(--hmi-border).',
     group: 'Appearance',
   },
+  borderSides: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Border sides',
+    defaultValue: 'all',
+    options: [
+      { label: 'All', value: 'all' },
+      { label: 'Top', value: 'top' },
+      { label: 'Bottom', value: 'bottom' },
+      { label: 'Left', value: 'left' },
+      { label: 'Right', value: 'right' },
+      { label: 'Top and bottom', value: 'top+bottom' },
+      { label: 'Left and right', value: 'left+right' },
+    ],
+    description: 'Which sides draw the Border.',
+    group: 'Appearance',
+  },
   actions: { type: 'actions' as const, label: 'Actions' },
   onRelease: { type: 'actions' as const, label: 'On Released', event: 'onRelease' },
 };

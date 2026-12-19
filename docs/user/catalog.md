@@ -31,6 +31,7 @@ A Container that is one big control around whatever it holds — a tile, a list 
 | `overflow` | Overflow | `String` |
 | `background` | Background | `color` |
 | `border` | Border | `String` |
+| `borderSides` | Border sides | `String` |
 | `actions` | Actions | `actions` |
 | `onRelease` | On Released | `actions` |
 | `visible` | Visible | `Boolean` |
@@ -57,6 +58,7 @@ Groups and lays out child widgets in a row, a column or stacked on top of each o
 | `overflow` | Overflow | `String` |
 | `background` | Background | `color` |
 | `border` | Border | `String` |
+| `borderSides` | Border sides | `String` |
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |
 

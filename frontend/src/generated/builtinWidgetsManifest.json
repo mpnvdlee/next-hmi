@@ -1399,7 +1399,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "e9fa4e79ccafda43",
+    "buildTs": "535b6f9f9afcdacb",
     "displayName": "Button Container",
     "hostsChildren": true,
     "flowsChildren": true,
@@ -1419,6 +1419,9 @@
         "type": "color"
       },
       "border": {
+        "type": "string"
+      },
+      "borderSides": {
         "type": "string"
       },
       "actions": {
@@ -1461,7 +1464,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "c2a1a538f73604ad",
+    "buildTs": "ae7065c329b936a1",
     "displayName": null,
     "hostsChildren": true,
     "flowsChildren": true,
@@ -1481,6 +1484,9 @@
         "type": "color"
       },
       "border": {
+        "type": "string"
+      },
+      "borderSides": {
         "type": "string"
       }
     },

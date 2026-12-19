@@ -12,6 +12,7 @@ export function ContainerBox({
   const showWhenEmpty = getPropBoolean(properties, 'showWhenEmpty', false, evalCtx);
   const background = getPropString(properties, 'background', '', evalCtx);
   const border = getPropString(properties, 'border', '', evalCtx);
+  const borderSides = getPropString(properties, 'borderSides', 'all', evalCtx);
   const overflow = getPropString(properties, 'overflow', 'visible', evalCtx);
   const isEmpty = React.Children.count(children) === 0;
 
@@ -27,6 +28,11 @@ export function ContainerBox({
   // field here lands on the documented default instead.
   if (background) style['--container-bg'] = background;
   if (border) style['--container-border'] = border;
+  if (border && borderSides !== 'all') {
+    for (const side of ['top', 'right', 'bottom', 'left']) {
+      style[`--container-border-${side}`] = borderSides.includes(side) ? border : 'none';
+    }
+  }
 
   // Padding moves off `.hmi-container` itself and onto its title/content
   // children instead of staying in `style`: `.hmi-container` is also the box

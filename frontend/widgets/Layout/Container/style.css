@@ -15,6 +15,10 @@
      layoutUtils.test.ts guards that. */
   --container-bg: initial;
   --container-border: initial;
+  --container-border-top: initial;
+  --container-border-right: initial;
+  --container-border-bottom: initial;
+  --container-border-left: initial;
 
   display: flex;
   flex-direction: column;
@@ -28,7 +32,10 @@
      Theme-driven defaults below; a per-instance layout value (inline style /
      --container-radius) overrides. Switching theme re-skins these. */
   background: var(--container-bg, transparent);
-  border: var(--container-border, none);
+  border-top: var(--container-border-top, var(--container-border, none));
+  border-right: var(--container-border-right, var(--container-border, none));
+  border-bottom: var(--container-border-bottom, var(--container-border, none));
+  border-left: var(--container-border-left, var(--container-border, none));
   border-radius: var(--container-radius, var(--hmi-radius));
 }
 

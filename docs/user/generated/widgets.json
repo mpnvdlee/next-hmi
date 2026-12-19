@@ -86,6 +86,13 @@
             "defaultValue": "none"
           },
           {
+            "key": "borderSides",
+            "label": "Border sides",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "all"
+          },
+          {
             "key": "actions",
             "label": "Actions",
             "type": "actions"
@@ -174,6 +181,13 @@
             "type": "String",
             "group": "Appearance",
             "defaultValue": "none"
+          },
+          {
+            "key": "borderSides",
+            "label": "Border sides",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "all"
           },
           {
             "key": "visible",

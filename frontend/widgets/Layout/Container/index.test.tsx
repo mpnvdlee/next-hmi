@@ -84,6 +84,20 @@ describe('WidgetRenderer visible property', () => {
     expect(el.style.getPropertyValue('--container-bg')).toBe('#22a7e0');
   });
 
+  it('draws the border on the chosen sides only', async () => {
+    renderContainer({
+      title: 'Main Container',
+      border: '1px solid red',
+      borderSides: 'top+bottom',
+    });
+
+    const el = (await screen.findByText('Main Container')).closest('.hmi-container') as HTMLElement;
+    expect(el.style.getPropertyValue('--container-border-top')).toBe('1px solid red');
+    expect(el.style.getPropertyValue('--container-border-bottom')).toBe('1px solid red');
+    expect(el.style.getPropertyValue('--container-border-left')).toBe('none');
+    expect(el.style.getPropertyValue('--container-border-right')).toBe('none');
+  });
+
   it('leaves --container-bg unset when background is not provided', async () => {
     renderContainer({ title: 'Main Container' });
 
