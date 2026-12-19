@@ -106,6 +106,8 @@
 }
 
 .hmi-trend-chart__stats {
+  /* Its own width, not the flex column's. */
+  align-self: flex-start;
   margin-top: var(--hmi-space-sm);
   border-collapse: collapse;
   font-size: var(--hmi-type-caption-size);
