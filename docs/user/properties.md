@@ -40,9 +40,9 @@ A `Byte` is a whole number from 0 to 255 — what an OPC-UA `Byte` tag holds, a 
 | `$compare` · `$not` · `$and` · `$or` · `$pageIsActive` · `$userGroups` | Boolean | A comparison result, the opposite of another boolean, whether every (**AND**) or any (**OR**) condition in a list is true, whether a page is active, or whether the signed-in user is in one of the listed groups. |
 | `$formula` | Float / Integer | A number calculated from other values, like `({1} - 32) / 1.8` or `{1} AND 16#0C` — arithmetic, one bit of a value, and bit operations; see [Calculate with a formula](#calculate-with-a-formula-formula). Empty when an input is missing or you divide by zero. **Round to a whole number** makes it an Integer; it is on from the start on a property that takes whole numbers. As the value of a **Write Data Variable** it can also go into an Integer tag: a whole result is written, a fraction is refused with `invalid_value`, as any number with decimals is. |
 | `$user` | String / String[] | The signed-in user's name or groups, or the list of all users. |
-| `$device` · `$urlParam` | String | This machine's identity (hostname, IP, MAC), or a parameter from the page URL. |
+| `$device` · `$urlParam` | String | This machine's identity (hostname, IP, MAC) or the language the HMI is shown in, or a parameter from the page URL. |
 | `$viewport` | String / Integer | Screen size class, orientation, width, height. |
-| `$time` · `$random` · `$alarmCount` | DateTime, Date, Time or String / Integer or Float / Integer | The clock as text in the format you pick, a random number, a live alarm count. |
+| `$time` · `$random` · `$alarmCount` | DateTime, Date, Time or String / Integer or Float / Integer | The clock as text in the format you pick, a random number, a live alarm count. A format is built from `YYYY` `MM` `DD` `HH` `mm` `ss`, month names `MMM` (*Mar*) and `MMMM` (*March*), day names `ddd` (*Mon*) and `dddd` (*Monday*) in the HMI's language, and `[text]` kept as typed: `dddd DD MMMM [at] HH:mm`. `ISO` gives the full ISO stamp. |
 | `$page` · `$languages` | String / Integer / String[] | Page metadata, and the configured language list. |
 | `$recipe` · `$recipeList` | String / Boolean / Record[] | Recipe state, and the saved-recipe grid. |
 | `$map` | the map's type | A value looked up in one of the project's [value maps](#reuse-a-lookup-value-maps-map). |

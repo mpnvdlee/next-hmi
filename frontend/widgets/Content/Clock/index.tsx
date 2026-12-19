@@ -6,7 +6,8 @@ export const schema = {
     group: 'Content',
     defaultValue: 'HH:mm:ss',
     placeholder: 'HH:mm:ss or YYYY-MM-DD HH:mm',
-    description: 'Pattern built from YYYY, MM, DD, HH, mm and ss — or ISO for the full ISO string.',
+    description:
+      'Pattern built from YYYY, MM, DD, HH, mm and ss, month names MMM / MMMM, day names ddd / dddd and [text] kept as typed — or ISO for the full ISO string.',
   },
   timezone: {
     type: 'string' as const,

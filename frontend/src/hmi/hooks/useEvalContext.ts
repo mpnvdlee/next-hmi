@@ -201,6 +201,8 @@ export function useEvalContext(stores?: number): EvaluationContext {
 
         resolveDevice: (field) => useDeviceInfoStore.getState().info?.[field] ?? null,
 
+        activeLanguage,
+
         resolveComponentProp: (componentId, property): ResolvedValue => {
           // Fresh, like resolveVariable: an action run in the handler that just
           // published a value must read it, not this render's snapshot.

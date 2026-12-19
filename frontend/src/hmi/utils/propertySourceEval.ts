@@ -49,6 +49,9 @@ export interface EvaluationContext {
    *  empty unless the signed-in user is a user admin. Record-list path only. */
   resolveUserAccounts?: () => UserAccount[];
   resolveDevice?: (field: 'hostname' | 'ipAddress' | 'macAddress') => string | null;
+  /** The language code the HMI is shown in: `$device` → language, and the
+   *  day and month names of a date pattern. */
+  activeLanguage?: string;
   resolveTime?: (format?: string, timezone?: string) => string | null;
   resolveComponentProp?: (componentId: string, property: string) => ResolvedValue;
   /** An input parameter of the open dialog `page`, or null while it is closed. */
@@ -601,14 +604,18 @@ function evaluateUserGroups(payload: unknown, context: EvaluationContext): Resol
 }
 
 function evaluateDevice(deviceObj: unknown, context: EvaluationContext): ResolvedValue {
-  if (typeof deviceObj !== 'object' || deviceObj === null || !context.resolveDevice) {
+  if (typeof deviceObj !== 'object' || deviceObj === null) {
     return null;
   }
 
   const d = deviceObj as Record<string, unknown>;
   const field = d.field;
 
-  if (field !== 'hostname' && field !== 'ipAddress' && field !== 'macAddress') {
+  if (field === 'language') return context.activeLanguage ?? null;
+  if (
+    (field !== 'hostname' && field !== 'ipAddress' && field !== 'macAddress') ||
+    !context.resolveDevice
+  ) {
     return null;
   }
 
@@ -628,7 +635,7 @@ function evaluateTime(timeObj: unknown, context: EvaluationContext): ResolvedVal
     return context.resolveTime(format, timezone);
   }
 
-  return formatDateByPattern(new Date(), format, timezone);
+  return formatDateByPattern(new Date(), format, timezone, context.activeLanguage);
 }
 
 // ── String Expression ────────────────────────────────────────────────────────
@@ -937,7 +944,9 @@ function evaluateRecipe(payload: unknown, context: EvaluationContext): ResolvedV
     const date = stamp ? new Date(stamp) : null;
     if (!date || Number.isNaN(date.getTime())) return '';
     // Formatted like $time; without a format it stays the ISO stamp a DateTime field takes.
-    return typeof format === 'string' && format.trim() ? formatDateByPattern(date, format) : stamp;
+    return typeof format === 'string' && format.trim()
+      ? formatDateByPattern(date, format, undefined, context.activeLanguage)
+      : stamp;
   }
   const fallbacks: Record<string, ResolvedValue> = {
     activeName: '',
@@ -953,19 +962,57 @@ function evaluateRecipe(payload: unknown, context: EvaluationContext): ResolvedV
   return (value ?? fallback) as ResolvedValue;
 }
 
-function formatDateByPattern(date: Date, format: string, timezone?: string): string {
+/** A date pattern's tokens, longest first; `[text]` is literal text. */
+const DATE_TOKEN_RE = /\[[^\]]*\]|YYYY|MMMM|MMM|MM|dddd|ddd|DD|HH|mm|ss/g;
+
+const DATE_NAMES: Record<string, Intl.DateTimeFormatOptions> = {
+  MMMM: { month: 'long' },
+  MMM: { month: 'short' },
+  dddd: { weekday: 'long' },
+  ddd: { weekday: 'short' },
+};
+
+function formatDateByPattern(
+  date: Date,
+  format: string,
+  timezone?: string,
+  language?: string,
+): string {
   if (format === 'ISO') {
     return date.toISOString();
   }
 
   const parts = getDateParts(date, timezone);
-  return format
-    .replace(/YYYY/g, parts.year)
-    .replace(/MM/g, parts.month)
-    .replace(/DD/g, parts.day)
-    .replace(/HH/g, parts.hour)
-    .replace(/mm/g, parts.minute)
-    .replace(/ss/g, parts.second);
+  const numbers: Record<string, string> = {
+    YYYY: parts.year,
+    MM: parts.month,
+    DD: parts.day,
+    HH: parts.hour,
+    mm: parts.minute,
+    ss: parts.second,
+  };
+  return format.replace(DATE_TOKEN_RE, (token) =>
+    token.startsWith('[')
+      ? token.slice(1, -1)
+      : (numbers[token] ?? dateName(date, DATE_NAMES[token], language, timezone)),
+  );
+}
+
+/** A day or month name in `language`. */
+function dateName(
+  date: Date,
+  options: Intl.DateTimeFormatOptions,
+  language?: string,
+  timezone?: string,
+): string {
+  try {
+    return new Intl.DateTimeFormat(language || 'en', { ...options, timeZone: timezone }).format(
+      date,
+    );
+  } catch {
+    // A language code or time zone Intl does not know: English, in local time.
+    return new Intl.DateTimeFormat('en', options).format(date);
+  }
 }
 
 function getDateParts(

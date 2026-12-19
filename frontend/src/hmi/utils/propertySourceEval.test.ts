@@ -819,6 +819,12 @@ describe('propertySourceEval', () => {
       );
     });
 
+    it('resolves the language the HMI is shown in', () => {
+      expect(
+        evaluatePropertyValue({ $device: { field: 'language' } }, { activeLanguage: 'nl' }),
+      ).toBe('nl');
+    });
+
     it('returns null when resolveDevice is not provided', () => {
       expect(evaluatePropertyValue({ $device: { field: 'hostname' } }, mockContext)).toBeNull();
     });
@@ -914,6 +920,20 @@ describe('propertySourceEval', () => {
       const result = evaluatePropertyValue({ $time: { format: 'HH:mm:ss' } }, mockContext);
       expect(typeof result).toBe('string');
       expect(String(result)).toMatch(/\d{2}:\d{2}:\d{2}/);
+    });
+
+    it('names days and months in the HMI language, with [literal] text', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        vi.setSystemTime(new Date('2026-03-02T12:00:00Z')); // a Monday
+        const time = (format: string, activeLanguage?: string) =>
+          evaluatePropertyValue({ $time: { format, timezone: 'UTC' } }, { activeLanguage });
+        expect(time('dddd DD MMMM [at] HH:mm')).toBe('Monday 02 March at 12:00');
+        expect(time('ddd DD MMM YYYY', 'nl')).toBe('ma 02 mrt 2026');
+        expect(time('[MM] MM', 'not a language')).toBe('MM 03');
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 

@@ -633,6 +633,7 @@ const DEVICE_FIELD_OPTIONS = [
   { value: 'hostname', label: 'Hostname' },
   { value: 'ipAddress', label: 'IP address' },
   { value: 'macAddress', label: 'MAC address' },
+  { value: 'language', label: 'Language' },
 ] as const;
 
 export function DeviceFieldEditor({
@@ -682,7 +683,10 @@ export function TimeEditor({
   return (
     <>
       <p className="cfg-prop-hint">Shows the current time, formatted.</p>
-      <PropRow label="Format">
+      <PropRow
+        label="Format"
+        description="YYYY MM DD HH mm ss; MMM / MMMM month and ddd / dddd day names in the HMI language; [text] as typed; or ISO."
+      >
         <input
           className="cfg-prop-input"
           type="text"

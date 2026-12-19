@@ -36,6 +36,7 @@
   "$device": {
     "hostname": "string",
     "ipAddress": "string",
-    "macAddress": "string"
+    "macAddress": "string",
+    "language": "string"
   }
 }

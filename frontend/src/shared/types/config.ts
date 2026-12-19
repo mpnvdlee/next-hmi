@@ -295,7 +295,7 @@ export interface UserGroupsSource {
 /** $device: client device info supplied by the backend (best-effort hostname/IP/MAC) */
 export interface DeviceSource {
   $device: {
-    field: 'hostname' | 'ipAddress' | 'macAddress';
+    field: 'hostname' | 'ipAddress' | 'macAddress' | 'language';
   };
 }
 

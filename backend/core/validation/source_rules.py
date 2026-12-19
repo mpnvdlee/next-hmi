@@ -44,7 +44,7 @@ SOURCE_FIELD_PRODUCES: dict[str, dict[str, str | list[str]]] = {
         "groups": ["string", "string[]"],
         "accounts": "record-list",
     },
-    "$device": {"hostname": "string", "ipAddress": "string", "macAddress": "string"},
+    "$device": {"hostname": "string", "ipAddress": "string", "macAddress": "string", "language": "string"},
 }
 
 

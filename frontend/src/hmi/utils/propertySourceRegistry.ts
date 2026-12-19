@@ -142,7 +142,7 @@ export const SOURCE_FIELD_PRODUCES = {
     // Every account with its groups, for a user admin's Repeater.
     accounts: 'record-list',
   },
-  $device: { hostname: 'string', ipAddress: 'string', macAddress: 'string' },
+  $device: { hostname: 'string', ipAddress: 'string', macAddress: 'string', language: 'string' },
 } as const satisfies Partial<
   Record<PropertySource, Record<string, ProducedValueType | readonly ProducedValueType[]>>
 >;
