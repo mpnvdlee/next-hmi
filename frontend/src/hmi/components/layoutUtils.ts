@@ -191,6 +191,29 @@ export function effectiveSizeMode(
   return isPreModeShape(layout) ? stored : (stored ?? DEFAULT_SIZE_MODE);
 }
 
+/** A component instance's self-sizing folded onto its definition's root layout.
+ *  A root still in the pre-mode shape sizes itself off its raw `width`/`height`;
+ *  once the instance gives one axis a mode, the other would fall to the Hug
+ *  default and drop its length, so that axis is pinned Fixed. */
+export function mergeInstanceLayout(
+  root: LayoutConfig = {},
+  instance: Partial<LayoutConfig>,
+): LayoutConfig {
+  const merged = { ...root, ...instance };
+  if (isPreModeShape(root) && usesSizeModes(merged)) {
+    if (merged.widthMode === undefined && merged.width !== undefined) merged.widthMode = 'fixed';
+    if (merged.heightMode === undefined && merged.height !== undefined) merged.heightMode = 'fixed';
+  }
+  return merged;
+}
+
+/** What an instance's unset axis renders as: its definition root's mode, where
+ *  a pre-mode root's raw length reads as the Fixed {@link mergeInstanceLayout}
+ *  pins. */
+export function rootSizeMode(root: LayoutConfig, axis: 'width' | 'height'): string {
+  return effectiveSizeMode(root, axis) ?? (root[axis] !== undefined ? 'fixed' : DEFAULT_SIZE_MODE);
+}
+
 function buildSelfProps(layout: LayoutConfig): CSSWithVars {
   const s: Record<string, unknown> = {};
   const preMode = isPreModeShape(layout);

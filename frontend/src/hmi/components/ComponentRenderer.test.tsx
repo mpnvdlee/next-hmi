@@ -94,6 +94,21 @@ describe('ComponentRenderer instance sizing', () => {
     expect(content.style.paddingLeft).toBe('22px');
   });
 
+  it("keeps a pre-mode root's height when the instance fills its width", () => {
+    defineComponent([
+      {
+        id: 'root',
+        type: 'Container',
+        layout: { height: '200px' },
+        properties: { showWhenEmpty: true },
+      },
+    ]);
+    const { container } = renderInstance({ widthMode: 'fill' });
+    const root = container.querySelector('.hmi-container') as HTMLElement;
+
+    expect(root.style.height).toBe('200px');
+  });
+
   it('keeps the definition root untouched when the instance has no layout', () => {
     const { container } = renderInstance(undefined);
     const root = container.querySelector('.hmi-container') as HTMLElement;

@@ -17,6 +17,7 @@ import { useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useInRouterContext, useNavigate } from 'react-router-dom';
 import { editorPath } from '@shared/utils/runtimeBase';
 import { useComponentEditorStore } from '@config/store/componentEditorStore';
+import { selectComponentById, useComponentStore } from '@shared/store/componentStore';
 import { FieldPathContext } from '../../ui/FieldGroup/fieldPathContext';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
 import { useConfigStore } from '@shared/store/configStore';
@@ -1048,6 +1049,12 @@ function ComponentPanel({
   const isContainer = usesFlexLayout(comp.type);
   const layout = comp.layout ?? {};
   const props = comp.properties ?? {};
+  const rootLayout = useComponentStore((s) => {
+    if (!comp.type.startsWith(COMPONENT_TYPE_PREFIX)) return undefined;
+    const id = comp.type.slice(COMPONENT_TYPE_PREFIX.length);
+    const root = selectComponentById(s.components, id)?.children[0] as WidgetConfig | undefined;
+    return root?.layout;
+  });
 
   // One getComputedStyle read for every themed default this panel's fields
   // (properties + layout) might show, instead of one per field.
@@ -1198,6 +1205,7 @@ function ComponentPanel({
               componentId={comp.id}
               tokenValues={tokenValues}
               noStack={repeatItemsKey(comp.type) !== null}
+              rootLayout={rootLayout}
             />
           </CollapsibleSection>
         </FieldPathContext.Provider>

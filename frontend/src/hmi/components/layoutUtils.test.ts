@@ -30,6 +30,8 @@ import {
   CONTAINER_CSS_VARS,
   FLOW_CSS_VARS,
   SELF_LAYOUT_KEYS,
+  mergeInstanceLayout,
+  rootSizeMode,
   useResolvedLayout,
   useRecordListProp,
   useItemListProp,
@@ -197,6 +199,23 @@ describe('SELF_LAYOUT_KEYS', () => {
   // geometry; as a fixture, a new self key fails this instead.
   it('matches the shared fixture the geometry harness folds with', () => {
     expect([...SELF_LAYOUT_KEYS]).toEqual(selfLayoutKeys);
+  });
+});
+
+describe('mergeInstanceLayout', () => {
+  it("pins a pre-mode root's length Fixed once the instance gives the other axis a mode", () => {
+    const merged = mergeInstanceLayout({ height: '200px' }, { widthMode: 'fill' });
+    expect(merged).toEqual({ height: '200px', heightMode: 'fixed', widthMode: 'fill' });
+    expect(rootSizeMode({ height: '200px' }, 'height')).toBe('fixed');
+  });
+
+  it('leaves a root already using modes to the instance, key by key', () => {
+    const root: LayoutConfig = { heightMode: 'hug', height: '200px' };
+    expect(mergeInstanceLayout(root, { widthMode: 'fill' })).toEqual({
+      ...root,
+      widthMode: 'fill',
+    });
+    expect(rootSizeMode(root, 'height')).toBe('hug');
   });
 });
 

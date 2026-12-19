@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { LayoutConfig } from '@shared/types/config';
 import type { SchemaField } from '@shared/types/widgetSchema';
 import type { PropertySource } from '@hmi/utils/propertySourceRegistry';
-import { effectiveSizeMode, lengthSuppressed } from '@hmi/components/layoutUtils';
+import { effectiveSizeMode, lengthSuppressed, rootSizeMode } from '@hmi/components/layoutUtils';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
 import { varBindingOf } from '@config/components/editor/bindingPickerUtils';
 import { slotFilter } from '@config/components/editor/PropertySourceEditor/editors/utils';
@@ -339,6 +339,9 @@ interface LayoutProps {
   mixedLayout?: ReadonlyMap<keyof LayoutConfig, PropertySource | null>;
   /** Leave Stack out of Direction — set for a widget that repeats its children. */
   noStack?: boolean;
+  /** A component instance's definition root layout: an axis the instance
+   *  leaves unset renders as the root's mode, so that is its default. */
+  rootLayout?: LayoutConfig;
 }
 
 export function LayoutFields({
@@ -349,6 +352,7 @@ export function LayoutFields({
   tokenValues,
   mixedLayout,
   noStack,
+  rootLayout,
 }: LayoutProps) {
   const openBindingPicker = useEditorDomainStore((s) => s.openBindingPicker);
   const direction = stringOrUndefined(layout.direction);
@@ -404,7 +408,8 @@ export function LayoutFields({
     // up main; a cross-axis child still stretches by default regardless of
     // this hint, through the parent's own `align-items`.
     if (f.key === 'widthMode' || f.key === 'heightMode') {
-      return { ...f.schema, defaultValue: 'hug' };
+      const axis = f.key === 'widthMode' ? 'width' : 'height';
+      return { ...f.schema, defaultValue: rootLayout ? rootSizeMode(rootLayout, axis) : 'hug' };
     }
     const token = mode === 'container' ? CONTAINER_DEFAULT_TOKENS[f.key] : undefined;
     return token ? { ...f.schema, defaultToken: token } : f.schema;

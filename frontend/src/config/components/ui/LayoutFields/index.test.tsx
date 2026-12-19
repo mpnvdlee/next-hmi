@@ -58,6 +58,19 @@ describe('LayoutFields size mode', () => {
     }
   });
 
+  it("defaults a component instance's axes to its definition root's modes", () => {
+    render(
+      <LayoutFields mode="leaf" layout={{}} onChange={vi.fn()} rootLayout={{ height: '200px' }} />,
+    );
+
+    expect(sizeModeGroup('Height')!.getByRole('button', { name: 'Fixed' })).toHaveClass(
+      'cfg-seg-btn--default',
+    );
+    expect(sizeModeGroup('Width')!.getByRole('button', { name: 'Hug' })).toHaveClass(
+      'cfg-seg-btn--default',
+    );
+  });
+
   // A mode click writes the mode itself and nothing but the keys it retires (see
   // the cleanup test below) — `hmi.css`'s flow-translation block, not the
   // editor, is what turns it into flex-grow/basis/align-self at render.

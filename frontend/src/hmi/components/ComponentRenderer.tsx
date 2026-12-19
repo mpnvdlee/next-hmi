@@ -8,7 +8,7 @@ import { ComponentSlotContext } from '../context/ComponentSlotContext';
 import { DefinitionScopeContext } from '../context/DefinitionScopeContext';
 import { PreviewContext } from '@shared/context/PreviewContext';
 import { collectSlotKeys, groupChildrenBySlot } from '@shared/utils/componentSlots';
-import { SELF_LAYOUT_KEYS } from './layoutUtils';
+import { SELF_LAYOUT_KEYS, mergeInstanceLayout } from './layoutUtils';
 import WidgetRenderer from './WidgetRenderer';
 
 interface ComponentRendererProps extends HmiWidgetProps {
@@ -107,7 +107,7 @@ function withInstanceSizing(node: WidgetConfig, layout: HmiWidgetProps['layout']
     if (value !== undefined) overrides[key] = value;
   }
   if (Object.keys(overrides).length === 0) return node;
-  return { ...node, layout: { ...node.layout, ...overrides } };
+  return { ...node, layout: mergeInstanceLayout(node.layout, overrides) };
 }
 
 // Memoised: a component instance re-renders only when its own `_widgetId` /
