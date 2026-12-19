@@ -74,3 +74,55 @@
   color: var(--hmi-accent);
   background: var(--hmi-accent-soft);
 }
+
+/* The plot takes whatever height the readout, controls and stats leave. */
+.hmi-trend-chart__plot {
+  flex: 1;
+  min-height: 0;
+}
+
+.hmi-trend-chart__readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hmi-space-tight) var(--hmi-space-md);
+  font-size: var(--hmi-type-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.hmi-trend-chart__readout-time {
+  color: var(--hmi-text-muted);
+}
+
+/* Each line's colour arrives as --hmi-trend-chart-swatch on the element. */
+.hmi-trend-chart__swatch::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: var(--hmi-space-tight);
+  vertical-align: middle;
+  border-radius: 1px;
+  background: var(--hmi-trend-chart-swatch);
+}
+
+.hmi-trend-chart__stats {
+  margin-top: var(--hmi-space-sm);
+  border-collapse: collapse;
+  font-size: var(--hmi-type-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.hmi-trend-chart__stats th,
+.hmi-trend-chart__stats td {
+  padding: 2px var(--hmi-space-sm);
+  text-align: right;
+  font-weight: normal;
+}
+
+.hmi-trend-chart__stats thead th {
+  color: var(--hmi-text-muted);
+}
+
+.hmi-trend-chart__stats tbody th {
+  text-align: left;
+}

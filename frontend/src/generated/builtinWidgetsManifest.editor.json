@@ -1073,6 +1073,29 @@
         "label": "Line colors",
         "group": "Appearance",
         "description": "Comma-separated colours, one per line in order, for lines Series gives no colour. Left empty, the theme series palette is used."
+      },
+      "showStats": {
+        "format": "select",
+        "label": "Statistics",
+        "group": "Appearance",
+        "description": "A table under the chart with each line's current, lowest, highest and average value over what the chart shows.",
+        "defaultValue": "none",
+        "options": [
+          {
+            "label": "None",
+            "value": "none"
+          },
+          {
+            "label": "Table",
+            "value": "table"
+          }
+        ]
+      },
+      "cursorReadout": {
+        "label": "Cursor readout",
+        "group": "Appearance",
+        "description": "A row above the chart with every line's value at the cursor, the latest values while the cursor is off the chart. Replaces the hover tooltip.",
+        "defaultValue": false
       }
     }
   },

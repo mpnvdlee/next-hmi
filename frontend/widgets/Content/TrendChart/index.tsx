@@ -118,6 +118,27 @@ export const schema = {
     description:
       'Comma-separated colours, one per line in order, for lines Series gives no colour. Left empty, the theme series palette is used.',
   },
+  showStats: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Statistics',
+    group: 'Appearance',
+    description:
+      "A table under the chart with each line's current, lowest, highest and average value over what the chart shows.",
+    defaultValue: 'none',
+    options: [
+      { label: 'None', value: 'none' },
+      { label: 'Table', value: 'table' },
+    ],
+  },
+  cursorReadout: {
+    type: 'boolean' as const,
+    label: 'Cursor readout',
+    group: 'Appearance',
+    description:
+      "A row above the chart with every line's value at the cursor, the latest values while the cursor is off the chart. Replaces the hover tooltip.",
+    defaultValue: false,
+  },
 };
 
 export const displayName = 'Trend Chart';
@@ -188,6 +209,34 @@ interface Series {
 
 type ChartRow = { t: number } & Record<string, number | null>;
 
+/** Line `key`'s latest, lowest, highest and average value over `rows`; nulls when it has none. */
+function lineStats(rows: ChartRow[], key: string): (number | null)[] {
+  let last: number | null = null;
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+  let n = 0;
+  for (const row of rows) {
+    const v = row[key];
+    if (typeof v !== 'number') continue;
+    last = v;
+    min = Math.min(min, v);
+    max = Math.max(max, v);
+    sum += v;
+    n++;
+  }
+  return n ? [last, min, max, sum / n] : [null, null, null, null];
+}
+
+/** Line `key`'s value at time `t`: the last it took up to then, as the line draws it. */
+function valueAt(rows: ChartRow[], key: string, t: number): number | null {
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const v = rows[i][key];
+    if (rows[i].t <= t && typeof v === 'number') return v;
+  }
+  return null;
+}
+
 const ROOT_CLASS = 'hmi-component hmi-plot-surface hmi-trend-chart';
 
 /**
@@ -239,6 +288,10 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
   const controlSize = getPropString(properties, 'controlSize', 'compact', evalCtx);
   const liveWindow = getPropNumber(properties, 'liveWindow', 300, evalCtx);
   const liveMaxSamples = getPropNumber(properties, 'liveMaxSamples', 300, evalCtx);
+  const showStats = getPropString(properties, 'showStats', 'none', evalCtx) === 'table';
+  const cursorReadout = getPropBoolean(properties, 'cursorReadout', false, evalCtx);
+  // The time under the cursor; null while it is off the chart.
+  const [cursorT, setCursorT] = useState<number | null>(null);
 
   const [activeRange, setActiveRange] = useState(defaultTimeRange);
   // Follow the configured default when it changes in the editor; the range
@@ -407,6 +460,10 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
   const xDomain =
     isLive && liveWindow > 0 ? [lastT - liveWindow * 1000, lastT] : ['dataMin', 'dataMax'];
 
+  const formatStamp = (ts: number) => new Date(ts).toLocaleString(locale, { hourCycle: 'h23' });
+  const formatValue = (v: number | null) => (v === null ? '—' : formatNumber(v, 2));
+  const readoutT = cursorT ?? lastT;
+
   const formatTime = useCallback(
     (ts: number) => {
       // A live buffer spans minutes, not hours: minute resolution would label
@@ -490,85 +547,137 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
           ))}
         </div>
       )}
-      <Recharts.ResponsiveContainer width="100%" height="100%">
-        <Recharts.LineChart data={chartData} margin={{ top: 12, right: 16, bottom: 4, left: 0 }}>
-          <Recharts.CartesianGrid
-            vertical={false}
-            strokeDasharray="3 3"
-            stroke="var(--hmi-border)"
-          />
-          <Recharts.XAxis
-            dataKey="t"
-            tickFormatter={formatTime}
-            stroke="none"
-            tick={{ fill: 'var(--hmi-text-muted)', fontSize: 'var(--hmi-type-caption-size)' }}
-            tickLine={false}
-            axisLine={false}
-            type="number"
-            domain={xDomain}
-            // The point kept from before the window lies outside it: clip it
-            // rather than widen the axis to fit.
-            allowDataOverflow
-            scale="time"
-            minTickGap={40}
-          />
-          <Recharts.YAxis
-            stroke="none"
-            tick={{ fill: 'var(--hmi-text-muted)', fontSize: 'var(--hmi-type-caption-size)' }}
-            tickLine={false}
-            axisLine={false}
-            // Wide enough for a 4-5 digit reading; 40px clipped the leading
-            // digit off values like 1400 and rendered them as "400".
-            width={56}
-            tickFormatter={(v: number) => formatNumber(v)}
-            // Recharts defaults to [0, 'auto'], which flattens every process
-            // value that lives far from zero — 1200 bph draws as a straight
-            // line pinned to the top of the plot. Scale to the data instead.
-            domain={['auto', 'auto']}
-          />
-          <Recharts.Tooltip
-            formatter={(value: unknown) =>
-              typeof value === 'number' ? formatNumber(value, 2) : String(value)
-            }
-            labelFormatter={(ts: unknown) => new Date(ts as number).toLocaleString(locale, { hourCycle: 'h23' })
-            }
-            contentStyle={{
-              background: 'var(--hmi-surface)',
-              border: '1px solid var(--hmi-border)',
-              borderRadius: 'var(--hmi-radius)',
-              fontSize: 'var(--hmi-type-caption-size)',
-            }}
-          />
-          <Recharts.Legend
-            wrapperStyle={{
-              fontSize: 'var(--hmi-type-caption-size)',
-              paddingTop: 'var(--hmi-space-tight)',
-            }}
-          />
-          {activeSeries.map((s, i) => (
-            <Recharts.Line
-              key={s.variable}
-              // A live sample is a change: the value held until it, so the line
-              // steps there instead of ramping from the previous change.
-              type={isLive ? 'stepAfter' : 'linear'}
-              dataKey={`v${i}`}
-              name={lines[i].name}
-              stroke={lines[i].color}
-              fill="none"
-              strokeWidth={2}
-              dot={false}
-              activeDot={false}
-              legendType="line"
-              isAnimationActive={false}
-              // Series are merged by exact timestamp, and independently sampled
-              // variables almost never share one — so most rows hold a value for
-              // a single series and a gap for the rest. Without this each line
-              // renders as disconnected fragments instead of a trend.
-              connectNulls
-            />
+      {cursorReadout && (
+        <div className="hmi-trend-chart__readout">
+          <span className="hmi-trend-chart__readout-time">{formatStamp(readoutT)}</span>
+          {lines.map((line, i) => (
+            <span
+              key={i}
+              className="hmi-trend-chart__swatch"
+              style={{ '--hmi-trend-chart-swatch': line.color }}
+            >
+              {line.name} {formatValue(valueAt(chartData, `v${i}`, readoutT))}
+            </span>
           ))}
-        </Recharts.LineChart>
-      </Recharts.ResponsiveContainer>
+        </div>
+      )}
+      <div className="hmi-trend-chart__plot">
+        <Recharts.ResponsiveContainer width="100%" height="100%">
+          <Recharts.LineChart
+            data={chartData}
+            margin={{ top: 12, right: 16, bottom: 4, left: 0 }}
+            onMouseMove={(state: { activeLabel?: number | string }) =>
+              setCursorT(state.activeLabel == null ? null : Number(state.activeLabel))
+            }
+            onMouseLeave={() => setCursorT(null)}
+          >
+            <Recharts.CartesianGrid
+              vertical={false}
+              strokeDasharray="3 3"
+              stroke="var(--hmi-border)"
+            />
+            <Recharts.XAxis
+              dataKey="t"
+              tickFormatter={formatTime}
+              stroke="none"
+              tick={{ fill: 'var(--hmi-text-muted)', fontSize: 'var(--hmi-type-caption-size)' }}
+              tickLine={false}
+              axisLine={false}
+              type="number"
+              domain={xDomain}
+              // The point kept from before the window lies outside it: clip it
+              // rather than widen the axis to fit.
+              allowDataOverflow
+              scale="time"
+              minTickGap={40}
+            />
+            <Recharts.YAxis
+              stroke="none"
+              tick={{ fill: 'var(--hmi-text-muted)', fontSize: 'var(--hmi-type-caption-size)' }}
+              tickLine={false}
+              axisLine={false}
+              // Wide enough for a 4-5 digit reading; 40px clipped the leading
+              // digit off values like 1400 and rendered them as "400".
+              width={56}
+              tickFormatter={(v: number) => formatNumber(v)}
+              // Recharts defaults to [0, 'auto'], which flattens every process
+              // value that lives far from zero — 1200 bph draws as a straight
+              // line pinned to the top of the plot. Scale to the data instead.
+              domain={['auto', 'auto']}
+            />
+            <Recharts.Tooltip
+              formatter={(value: unknown) =>
+                typeof value === 'number' ? formatNumber(value, 2) : String(value)
+              }
+              labelFormatter={(ts: unknown) => formatStamp(ts as number)}
+              // The readout row shows these values; the tooltip keeps only its cursor line.
+              {...(cursorReadout && { content: () => null })}
+              contentStyle={{
+                background: 'var(--hmi-surface)',
+                border: '1px solid var(--hmi-border)',
+                borderRadius: 'var(--hmi-radius)',
+                fontSize: 'var(--hmi-type-caption-size)',
+              }}
+            />
+            <Recharts.Legend
+              wrapperStyle={{
+                fontSize: 'var(--hmi-type-caption-size)',
+                paddingTop: 'var(--hmi-space-tight)',
+              }}
+            />
+            {activeSeries.map((s, i) => (
+              <Recharts.Line
+                key={s.variable}
+                // A live sample is a change: the value held until it, so the line
+                // steps there instead of ramping from the previous change.
+                type={isLive ? 'stepAfter' : 'linear'}
+                dataKey={`v${i}`}
+                name={lines[i].name}
+                stroke={lines[i].color}
+                fill="none"
+                strokeWidth={2}
+                dot={false}
+                activeDot={false}
+                legendType="line"
+                isAnimationActive={false}
+                // Series are merged by exact timestamp, and independently sampled
+                // variables almost never share one — so most rows hold a value for
+                // a single series and a gap for the rest. Without this each line
+                // renders as disconnected fragments instead of a trend.
+                connectNulls
+              />
+            ))}
+          </Recharts.LineChart>
+        </Recharts.ResponsiveContainer>
+      </div>
+      {showStats && (
+        <table className="hmi-trend-chart__stats">
+          <thead>
+            <tr>
+              <th />
+              <th>{t('Now')}</th>
+              <th>{t('Min')}</th>
+              <th>{t('Max')}</th>
+              <th>{t('Avg')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line, i) => (
+              <tr key={i}>
+                <th
+                  className="hmi-trend-chart__swatch"
+                  style={{ '--hmi-trend-chart-swatch': line.color }}
+                >
+                  {line.name}
+                </th>
+                {lineStats(chartData, `v${i}`).map((v, j) => (
+                  <td key={j}>{formatValue(v)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

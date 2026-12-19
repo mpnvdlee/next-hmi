@@ -343,6 +343,8 @@ Plots recorded tag history over selectable time ranges, or buffers live values w
 | `controlSize` | Zoom button size | `String` |
 | `series` | Series | `item-list` |
 | `seriesColors` | Line colors | `String` |
+| `showStats` | Statistics | `String` |
+| `cursorReadout` | Cursor readout | `Boolean` |
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |
 

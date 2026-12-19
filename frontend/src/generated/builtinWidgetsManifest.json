@@ -486,7 +486,7 @@
     "hasFonts": false,
     "usesRecharts": true,
     "buildOk": true,
-    "buildTs": "fdbc04884984a2a3",
+    "buildTs": "9fab87e9806e77f4",
     "displayName": "Trend Chart",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -522,6 +522,12 @@
       },
       "seriesColors": {
         "type": "string"
+      },
+      "showStats": {
+        "type": "string"
+      },
+      "cursorReadout": {
+        "type": "boolean"
       }
     },
     "schemaError": null

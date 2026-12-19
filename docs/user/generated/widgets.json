@@ -1281,6 +1281,20 @@
             "group": "Appearance"
           },
           {
+            "key": "showStats",
+            "label": "Statistics",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "none"
+          },
+          {
+            "key": "cursorReadout",
+            "label": "Cursor readout",
+            "type": "Boolean",
+            "group": "Appearance",
+            "defaultValue": false
+          },
+          {
             "key": "visible",
             "label": "Visible",
             "type": "Boolean",

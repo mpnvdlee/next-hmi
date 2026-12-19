@@ -7,6 +7,9 @@ import { evaluateVisibility } from '@config/utils/visibilityEvaluator';
 import type { VisibilityCondition } from '@shared/types/config';
 import TrendChart, { schema } from './index';
 
+// The latest chart's hover handler, so a test can move the cursor.
+let chartMouseMove: ((state: { activeLabel?: number }) => void) | undefined;
+
 // A built-in widget reads the chart library off the SDK global, not from a module
 // import, so `vi.mock('recharts')` would never be consulted. Overwrite the
 // global instead — the slot `ensureRecharts()` fills in the app. Stubbing rather
@@ -15,11 +18,22 @@ import TrendChart, { schema } from './index';
 // assertions below would have nothing to look at.
 (globalThis as Record<string, unknown>).Recharts = {
   ResponsiveContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  LineChart: ({ children, data }: { children: ReactNode; data: unknown[] }) => (
-    <div data-testid="line-chart" data-points={data.length}>
-      {children}
-    </div>
-  ),
+  LineChart: ({
+    children,
+    data,
+    onMouseMove,
+  }: {
+    children: ReactNode;
+    data: unknown[];
+    onMouseMove?: (state: { activeLabel?: number }) => void;
+  }) => {
+    chartMouseMove = onMouseMove;
+    return (
+      <div data-testid="line-chart" data-points={data.length}>
+        {children}
+      </div>
+    );
+  },
   Line: ({
     dataKey,
     type,
@@ -169,6 +183,60 @@ describe('TrendChart', () => {
     await waitFor(() => expect(screen.getByTestId('line-chart')).toBeInTheDocument());
     expect(screen.getByTestId('line-chart')).toHaveAttribute('data-points', '2');
     expect(screen.getByTestId('line-v0')).toHaveAttribute('data-type', 'linear');
+  });
+
+  it("tabulates each line's now, min, max and average under the chart", async () => {
+    vi.stubGlobal(
+      'fetch',
+      mockFetchOnce({
+        series: [
+          {
+            variable: 'PLC:Temp',
+            data: [
+              { t: 1, v: 10 },
+              { t: 2, v: 16 },
+              { t: 3, v: 13 },
+            ],
+          },
+        ],
+      }),
+    );
+    renderTrendChart({ variables: 'PLC:Temp', showStats: 'table' });
+
+    const row = await screen.findByRole('row', { name: /Temp/ });
+    expect([...row.querySelectorAll('td')].map((td) => td.textContent)).toEqual([
+      '13,00',
+      '10,00',
+      '16,00',
+      '13,00',
+    ]);
+  });
+
+  it('reads out every line at the cursor, the latest values off the chart', async () => {
+    vi.stubGlobal(
+      'fetch',
+      mockFetchOnce({
+        series: [
+          {
+            variable: 'PLC:Temp',
+            data: [
+              { t: 1, v: 10 },
+              { t: 3, v: 13 },
+            ],
+          },
+        ],
+      }),
+    );
+    const { container } = renderTrendChart({ variables: 'PLC:Temp', cursorReadout: true });
+
+    await waitFor(() =>
+      expect(container.querySelector('.hmi-trend-chart__readout')).not.toBeNull(),
+    );
+    const readout = container.querySelector('.hmi-trend-chart__readout')!;
+    expect(readout).toHaveTextContent('Temp 13,00');
+    // Between samples the line holds its last value.
+    act(() => chartMouseMove!({ activeLabel: 2000 }));
+    expect(readout).toHaveTextContent('Temp 10,00');
   });
 
   it('names and colours a line from its Series entry, else by the last part of its path', async () => {
