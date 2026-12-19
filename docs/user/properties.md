@@ -44,10 +44,11 @@ A `Byte` is a whole number from 0 to 255 — what an OPC-UA `Byte` tag holds, a 
 | `$viewport` | String / Integer | Screen size class, orientation, width, height. |
 | `$time` · `$random` · `$alarmCount` | DateTime, Date, Time or String / Integer or Float / Integer | The clock as text in the format you pick, a random number, a live alarm count. A format is built from `YYYY` `MM` `DD` `HH` `mm` `ss`, month names `MMM` (*Mar*) and `MMMM` (*March*), day names `ddd` (*Mon*) and `dddd` (*Monday*) in the HMI's language, and `[text]` kept as typed: `dddd DD MMMM [at] HH:mm`. `ISO` gives the full ISO stamp. |
 | `$page` · `$languages` | String / Integer / String[] | Page metadata, and the configured language list. |
+| `$alarm` · `$alarmList` | String / DateTime / Integer / Boolean / Record[] | The newest or the most severe active alarm — its text, description, code, level, time, whether it is acknowledged, or how many match — and the active alarms as rows for a Data Grid or Repeater. Both take the same filter as `$alarmCount`; the list sorts newest first or by priority and can be capped. |
 | `$recipe` · `$recipeList` | String / Boolean / Record[] | Recipe state, and the saved-recipe grid. |
 | `$map` | the map's type | A value looked up in one of the project's [value maps](#reuse-a-lookup-value-maps-map). |
 
-A source with a **Field** choice — Page, Viewport, Recipe, User, Device — lists only the fields that fit the property: on a whole-number property Page offers just **Depth**, Viewport just **Width** and **Height**.
+A source with a **Field** choice — Page, Viewport, Recipe, User, Device, Alarm — lists only the fields that fit the property: on a whole-number property Page offers just **Depth**, Viewport just **Width** and **Height**.
 
 ## They nest — a worked example
 

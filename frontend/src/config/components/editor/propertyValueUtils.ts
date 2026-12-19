@@ -310,6 +310,14 @@ export function propertyValuePreview(value: unknown, fieldType?: string, depth =
     const ac = obj.$alarmCount as { filter?: string } | undefined;
     return ac?.filter ? `alarms(${ac.filter})` : 'alarms(…)';
   }
+  if (key === '$alarm') {
+    const a = obj.$alarm as { pick?: string; field?: string } | undefined;
+    return `alarm(${a?.pick ?? 'newest'}).${a?.field ?? '…'}`;
+  }
+  if (key === '$alarmList') {
+    const a = obj.$alarmList as { filter?: string } | undefined;
+    return `alarms(${a?.filter ?? 'all'})`;
+  }
   if (key === '$componentProp') {
     const propKey = obj.$componentProp;
     return typeof propKey === 'string' && propKey ? propKey : '(input)';

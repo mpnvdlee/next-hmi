@@ -30,6 +30,8 @@ export type PropertySource =
   | '$stringExpr'
   | '$http'
   | '$alarmCount'
+  | '$alarm'
+  | '$alarmList'
   | '$recipe'
   | '$recipeList'
   | '$componentProp'
@@ -143,6 +145,15 @@ export const SOURCE_FIELD_PRODUCES = {
     accounts: 'record-list',
   },
   $device: { hostname: 'string', ipAddress: 'string', macAddress: 'string', language: 'string' },
+  $alarm: {
+    text: 'string',
+    description: 'string',
+    code: 'string',
+    level: 'string',
+    time: ['datetime', 'string'],
+    count: 'integer',
+    acked: 'boolean',
+  },
 } as const satisfies Partial<
   Record<PropertySource, Record<string, ProducedValueType | readonly ProducedValueType[]>>
 >;
@@ -526,6 +537,32 @@ const DESCRIPTORS: PropertySourceDescriptor[] = [
     abbr: 'AC',
     produces: ['integer'],
     createDefault: () => ({ $alarmCount: { filter: 'unacked' } }),
+  },
+  {
+    source: '$alarm',
+    key: '$alarm',
+    contentTier: 3,
+    label: 'Alarm',
+    description: 'A field of the newest or most severe active alarm.',
+    abbr: 'AL',
+    produces: fieldProduces('$alarm'),
+    createDefault: (_fieldType, _defaultValue, fieldTypes) => ({
+      $alarm: {
+        pick: 'newest',
+        filter: 'all',
+        field: defaultSourceField('$alarm', fieldTypes, 'text'),
+      },
+    }),
+  },
+  {
+    source: '$alarmList',
+    key: '$alarmList',
+    contentTier: 3,
+    label: 'Alarm List',
+    description: 'The active alarms as rows for a data grid or repeater.',
+    abbr: 'AS',
+    produces: ['record-list'],
+    createDefault: () => ({ $alarmList: { filter: 'all', sort: 'newest' } }),
   },
   {
     source: '$recipe',

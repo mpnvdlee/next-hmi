@@ -178,6 +178,8 @@ interface EvaluationContext {
   resolveTime?: (format?: string, timezone?: string) => string | null;
   resolveComponentProp?: (componentId: string, property: string) => unknown;
   resolveAlarmCount?: (filter: 'all' | 'unacked' | AlarmLevel) => number;
+  /** The active alarms in the order they fired, for `$alarm` and `$alarmList`. */
+  resolveActiveAlarms?: () => AlarmInstance[];
   resolveRecipe?: (
     typeId: string,
     field: 'activeName' | 'loaded' | 'parametersChanged',

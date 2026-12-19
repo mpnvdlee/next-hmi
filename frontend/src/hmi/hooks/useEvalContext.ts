@@ -45,11 +45,14 @@ const ALARMS = 2;
 const RECIPES = 4;
 const OVERLAYS = 8;
 const DEVICE = 16;
-export const ALL_STORES = WIDGET_PROPS | ALARMS | RECIPES | OVERLAYS | DEVICE;
+const ALARM_LIST = 32;
+export const ALL_STORES = WIDGET_PROPS | ALARMS | RECIPES | OVERLAYS | DEVICE | ALARM_LIST;
 
 const STORES_OF_SOURCE: Record<string, number> = {
   $widgetProp: WIDGET_PROPS,
   $alarmCount: ALARMS,
+  $alarm: ALARM_LIST,
+  $alarmList: ALARM_LIST,
   $recipe: RECIPES,
   $recipeList: RECIPES,
   $device: DEVICE,
@@ -141,6 +144,7 @@ export function useEvalContext(stores?: number): EvaluationContext {
   const allUsers = useUsersData();
   const widgetProps = useComponentPropStore((s) => (follows & WIDGET_PROPS ? s.props : null));
   const alarmSummary = useAlarmStore((s) => (follows & ALARMS ? s.summary : null));
+  const activeAlarms = useAlarmStore((s) => (follows & ALARM_LIST ? s.active : null));
   const recipeConfig = useRecipeStore((s) => (follows & RECIPES ? s.config : null));
   const recipeLoaded = useRecipeStore((s) => (follows & RECIPES ? s.loaded : null));
   const deviceInfo = useDeviceInfoStore((s) => (follows & DEVICE ? s.info : null));
@@ -212,6 +216,8 @@ export function useEvalContext(stores?: number): EvaluationContext {
         },
 
         resolveAlarmCount: (filter) => useAlarmStore.getState().getCount(filter),
+
+        resolveActiveAlarms: () => useAlarmStore.getState().active,
 
         resolveRecipe: (typeId, field, parameter) =>
           useRecipeStore.getState().getField(typeId, field, parameter),
@@ -330,7 +336,7 @@ export function useEvalContext(stores?: number): EvaluationContext {
         }),
       };
     },
-    // activeLanguage/translations/alarmSummary/recipe*/widgetProps/deviceInfo/
+    // activeLanguage/translations/alarmSummary/activeAlarms/recipe*/widgetProps/deviceInfo/
     // openPageOverlays force memo invalidation even though their resolvers call
     // getState() — without them, consumers would not re-evaluate on a change to
     // a store they follow. The store's
@@ -352,6 +358,7 @@ export function useEvalContext(stores?: number): EvaluationContext {
       allUsernames,
       widgetProps,
       alarmSummary,
+      activeAlarms,
       recipeConfig,
       recipeLoaded,
       deviceInfo,

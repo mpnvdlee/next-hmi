@@ -128,8 +128,8 @@ describe('propertySourceRules', () => {
     }
   });
 
-  it('contains all 31 valid source types', () => {
-    expect(PROPERTY_SOURCE_KEYS).toHaveLength(31);
+  it('contains all 33 valid source types', () => {
+    expect(PROPERTY_SOURCE_KEYS).toHaveLength(33);
     expect(PROPERTY_SOURCE_KEYS).toContain('$and');
     expect(PROPERTY_SOURCE_KEYS).toContain('$or');
     expect(PROPERTY_SOURCE_KEYS).toContain('$overlay');

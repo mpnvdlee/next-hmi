@@ -45,6 +45,15 @@ SOURCE_FIELD_PRODUCES: dict[str, dict[str, str | list[str]]] = {
         "accounts": "record-list",
     },
     "$device": {"hostname": "string", "ipAddress": "string", "macAddress": "string", "language": "string"},
+    "$alarm": {
+        "text": "string",
+        "description": "string",
+        "code": "string",
+        "level": "string",
+        "time": ["datetime", "string"],
+        "count": "integer",
+        "acked": "boolean",
+    },
 }
 
 
@@ -93,6 +102,8 @@ SOURCE_PRODUCES: dict[str, tuple[str, ...]] = {
     "$stringExpr": ("string",),
     "$http": ("any",),
     "$alarmCount": ("integer",),
+    "$alarm": _field_produces("$alarm"),
+    "$alarmList": ("record-list",),
     "$recipe": _field_produces("$recipe"),
     "$recipeList": ("record-list",),
     "$componentProp": ("any",),
@@ -119,8 +130,8 @@ EDITOR_KIND_SOURCES: dict[str, tuple[str, ...]] = {
     "image": ("$static", "$var", "$urlParam", "$if", "$switch", "$widgetProp"),
     "video": ("$static", "$var", "$urlParam", "$if", "$switch", "$widgetProp"),
     "option-list": ("$static", "$user", "$var", "$languages", "$widgetProp"),
-    "record-list": ("$var", "$recipeList", "$widgetProp"),
-    "item-list": ("$static", "$var", "$http", "$recipeList", "$user", "$widgetProp"),
+    "record-list": ("$var", "$recipeList", "$alarmList", "$widgetProp"),
+    "item-list": ("$static", "$var", "$http", "$recipeList", "$alarmList", "$user", "$widgetProp"),
 }
 
 SOURCE_CAPABLE_TYPES: frozenset[str] = frozenset({*SCALAR_FIELD_TYPES, *EDITOR_KIND_SOURCES})

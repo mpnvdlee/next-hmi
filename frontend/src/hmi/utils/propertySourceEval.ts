@@ -1,5 +1,5 @@
 import { isRecord } from '@shared/types/propertyValueGuards';
-import type { AlarmCountFilter } from '@shared/types/alarm';
+import { sortAlarms, type AlarmCountFilter, type AlarmInstance } from '@shared/types/alarm';
 import type { RecipeField, RecipeRow } from '@shared/types/recipe';
 import {
   isBoundIndex,
@@ -58,6 +58,8 @@ export interface EvaluationContext {
   /** An input parameter of the open dialog `page`, or null while it is closed. */
   resolveOverlayParam?: (page: string, param: string) => unknown;
   resolveAlarmCount?: (filter: AlarmCountFilter) => number;
+  /** The active alarms in the order they fired, for `$alarm` and `$alarmList`. */
+  resolveActiveAlarms?: () => AlarmInstance[];
   resolveRecipe?: (typeId: string, field: RecipeField, parameter?: string) => unknown;
   /** Resolve the $recipeList property source: the datasets of a type as grid rows.
    *  Returns an array (not an ResolvedValue), so it is read via
@@ -160,6 +162,7 @@ const SOURCE_HANDLERS: Record<string, SourceHandler> = {
   $stringExpr: (payload, ctx, d) => evaluateStringExpr(payload, ctx, d),
   $http: (payload, ctx, d) => evaluateHttp(payload, ctx, d),
   $alarmCount: (payload, ctx) => evaluateAlarmCount(payload, ctx),
+  $alarm: (payload, ctx) => evaluateAlarm(payload, ctx),
   $recipe: (payload, ctx) => evaluateRecipe(payload, ctx),
   $page: (payload, ctx) => evaluatePage(payload, ctx),
   $viewport: (payload, ctx) => evaluateViewport(payload, ctx),
@@ -750,6 +753,15 @@ export function fillPlaceholders(
   });
 }
 
+/** Alarm text with each `{n}` placeholder filled by `valueAt(n - 1)`; '—' where that is empty. */
+export function fillAlarmValues(text: string, valueAt: (i: number) => unknown): string {
+  return fillPlaceholders(text, (key) => {
+    const value = valueAt(Number(key) - 1);
+    if (value == null) return '—';
+    return typeof value === 'number' ? value : String(value);
+  });
+}
+
 /**
  * Fill `{n}` placeholders in `template` from `wildcards`, evaluating each
  * wildcard as a full property value. Shared by `$stringExpr` and by `$http`,
@@ -942,20 +954,89 @@ function evaluateAlarmCount(payload: unknown, context: EvaluationContext): Resol
   return context.resolveAlarmCount?.(filter as AlarmCountFilter) ?? 0;
 }
 
+/** An ISO stamp formatted like `$time`; without a format it stays the ISO
+ *  stamp a DateTime field takes. '' when it is no date. */
+function formatStamp(stamp: unknown, format: unknown, context: EvaluationContext): string {
+  const date = typeof stamp === 'string' && stamp ? new Date(stamp) : null;
+  if (!date || Number.isNaN(date.getTime())) return '';
+  return typeof format === 'string' && format.trim()
+    ? formatDate(date, format, context.activeLanguage)
+    : (stamp as string);
+}
+
+/** The active alarms an `$alarm` / `$alarmList` payload's `filter` keeps, in `sort` order. */
+function selectAlarms(
+  payload: Record<string, unknown>,
+  context: EvaluationContext,
+  sort: string,
+): AlarmInstance[] {
+  const filter = typeof payload.filter === 'string' ? payload.filter : 'all';
+  const kept = (context.resolveActiveAlarms?.() ?? []).filter((a) =>
+    filter === 'all' ? true : filter === 'unacked' ? !a.acked : a.level === filter,
+  );
+  return sortAlarms(kept, sort);
+}
+
+/** An alarm's title or description in the active language, its `{n}` filled
+ *  from the values stored when it fired. */
+function alarmText(text: string, alarm: AlarmInstance, context: EvaluationContext): string {
+  return fillAlarmValues(context.resolveTranslation?.(text) ?? text, (i) => alarm.values?.[i]);
+}
+
+function evaluateAlarm(payload: unknown, context: EvaluationContext): ResolvedValue {
+  if (!isRecord(payload)) return null;
+  const { pick, field, format } = payload;
+  const alarms = selectAlarms(payload, context, pick === 'highest' ? 'priority' : 'newest');
+  if (field === 'count') return alarms.length;
+  const alarm = alarms[0];
+  if (field === 'acked') return alarm?.acked ?? false;
+  if (!alarm) return '';
+  switch (field) {
+    case 'text':
+      return alarmText(alarm.title, alarm, context);
+    case 'description':
+      return alarmText(alarm.description, alarm, context);
+    case 'code':
+      return alarm.code;
+    case 'level':
+      return alarm.level;
+    case 'time':
+      return formatStamp(alarm.triggered_at, format, context);
+    default:
+      return null;
+  }
+}
+
+/** The `$alarmList` record-list source: active alarms as grid rows. */
+export function alarmListRows(
+  payload: unknown,
+  context: EvaluationContext,
+): Record<string, unknown>[] {
+  if (!isRecord(payload)) return [];
+  const alarms = selectAlarms(
+    payload,
+    context,
+    payload.sort === 'priority' ? 'priority' : 'newest',
+  );
+  const limit = typeof payload.limit === 'number' && payload.limit > 0 ? payload.limit : undefined;
+  return alarms.slice(0, limit).map((a) => ({
+    id: a.id,
+    code: a.code,
+    level: a.level,
+    title: alarmText(a.title, a, context),
+    description: alarmText(a.description, a, context),
+    triggeredAt: a.triggered_at,
+    acked: a.acked,
+    ackedBy: a.acked_by,
+  }));
+}
+
 function evaluateRecipe(payload: unknown, context: EvaluationContext): ResolvedValue {
   if (typeof payload !== 'object' || payload === null) return false;
   const { type, field, parameter, format } = payload as Record<string, unknown>;
   if (typeof type !== 'string' || typeof field !== 'string') return false;
-  if (field === 'savedAt') {
-    const raw = context.resolveRecipe?.(type, 'savedAt');
-    const stamp = typeof raw === 'string' ? raw : '';
-    const date = stamp ? new Date(stamp) : null;
-    if (!date || Number.isNaN(date.getTime())) return '';
-    // Formatted like $time; without a format it stays the ISO stamp a DateTime field takes.
-    return typeof format === 'string' && format.trim()
-      ? formatDate(date, format, context.activeLanguage)
-      : stamp;
-  }
+  if (field === 'savedAt')
+    return formatStamp(context.resolveRecipe?.(type, 'savedAt'), format, context);
   const fallbacks: Record<string, ResolvedValue> = {
     activeName: '',
     parameterValue: null,

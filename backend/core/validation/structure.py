@@ -8,8 +8,9 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from datetime import time as time_of_day
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
+from models.alarm import AlarmLevel
 from models.datasource import is_present_on_server, is_subscribable
 
 from core.builtin_widgets_manifest import CatalogVersion, builtin_widgets_catalog
@@ -89,6 +90,8 @@ PROPERTY_SOURCE_KEYS = frozenset({
     "$stringExpr",
     "$http",
     "$alarmCount",
+    "$alarm",
+    "$alarmList",
     "$page",
     "$viewport",
     "$result",
@@ -1625,7 +1628,7 @@ def _repeat_item_read(payload: dict, ctx: ValidationContext) -> tuple[str, str, 
 
 # Item-list sources whose elements are values, never variables: a copy has no
 # variable behind its element to write back to.
-_VALUE_LIST_SOURCES = frozenset({"$static", "$user", "$http", "$recipeList", "$widgetProp"})
+_VALUE_LIST_SOURCES = frozenset({"$static", "$user", "$http", "$recipeList", "$alarmList", "$widgetProp"})
 _STRING = {"kind": "scalar", "base": "String", "array": False}
 _LABEL_VALUE_RECORD: tuple[dict, dict[str, dict]] = (
     {"kind": "struct", "name": "Struct", "array": False, "fields": ["label", "value"]},
@@ -1687,7 +1690,7 @@ def _repeat_list_types(ctx: ValidationContext) -> tuple[dict | None, dict[str, d
     over, when the list is known here: a literal or `$static` one typed by its
     values, a `$user` user or group list as `{ label, value }` strings. None
     for a variable, and for a list only the runtime has (`$http`,
-    `$recipeList`, `$widgetProp`)."""
+    `$recipeList`, `$alarmList`, `$widgetProp`)."""
     items = ctx.repeat_items
     if isinstance(items, dict) and "$static" in items:
         items = items["$static"]
@@ -3488,6 +3491,8 @@ def _validate_property_value(
             )
         else:
             _check_repeat_item_type(payload, ctx, path, report, schema_field)
+    elif source_key in _ALARM_SOURCE_OPTIONS and isinstance(payload, dict):
+        _check_alarm_source(source_key, payload, path, report)
     elif source_key == "$recipe" and isinstance(payload, dict):
         if not payload.get("type"):
             report.warn(
@@ -3499,6 +3504,35 @@ def _validate_property_value(
                 f"{path}/$recipe/parameter", "recipe parameter is empty",
                 severity="warning", code="recipe-parameter-empty",
             )
+
+
+_ALARM_FILTERS = ("all", "unacked", *get_args(AlarmLevel))
+# The values each `$alarm` / `$alarmList` option takes at runtime.
+_ALARM_SOURCE_OPTIONS: dict[str, dict[str, tuple[str, ...]]] = {
+    "$alarm": {
+        "filter": _ALARM_FILTERS,
+        "pick": ("newest", "highest"),
+        "field": tuple(source_rules.SOURCE_FIELD_PRODUCES["$alarm"]),
+    },
+    "$alarmList": {"filter": _ALARM_FILTERS, "sort": ("newest", "priority")},
+}
+
+
+def _check_alarm_source(source_key: str, payload: dict, path: str, report: ValidationReport) -> None:
+    for option, allowed in _ALARM_SOURCE_OPTIONS[source_key].items():
+        value = payload.get(option)
+        if value is not None and value not in allowed:
+            report.warn(
+                f"{path}/{source_key}/{option}",
+                f"unknown {option} '{value}' — expected one of {', '.join(allowed)}",
+                severity="error", code="alarm-source-option-unknown",
+            )
+    limit = payload.get("limit")
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit < 0):
+        report.warn(
+            f"{path}/{source_key}/limit", "limit must be a whole number, 0 for no limit",
+            severity="error", code="alarm-source-option-unknown",
+        )
 
 
 def validate_widget_node(

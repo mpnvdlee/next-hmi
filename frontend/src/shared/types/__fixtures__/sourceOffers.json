@@ -23,6 +23,8 @@
     "$stringExpr": ["string"],
     "$http": ["any"],
     "$alarmCount": ["integer"],
+    "$alarm": ["string", "datetime", "integer", "boolean"],
+    "$alarmList": ["record-list"],
     "$recipe": ["boolean", "string", "float", "integer", "datetime"],
     "$recipeList": ["record-list"],
     "$componentProp": ["any"],
@@ -47,6 +49,7 @@
       "$widgetProp",
       "$stringExpr",
       "$http",
+      "$alarm",
       "$recipe",
       "$overlay",
       "$page",
@@ -60,6 +63,7 @@
       "$time",
       "$widgetProp",
       "$http",
+      "$alarm",
       "$recipe",
       "$overlay"
     ],
@@ -76,6 +80,7 @@
       "$widgetProp",
       "$http",
       "$alarmCount",
+      "$alarm",
       "$recipe",
       "$overlay",
       "$page",
@@ -92,6 +97,7 @@
       "$widgetProp",
       "$http",
       "$alarmCount",
+      "$alarm",
       "$recipe",
       "$overlay",
       "$page",
@@ -124,6 +130,7 @@
       "$userGroups",
       "$widgetProp",
       "$http",
+      "$alarm",
       "$recipe",
       "$overlay"
     ],
@@ -132,8 +139,8 @@
     "image": ["$static", "$var", "$urlParam", "$if", "$switch", "$widgetProp"],
     "video": ["$static", "$var", "$urlParam", "$if", "$switch", "$widgetProp"],
     "option-list": ["$static", "$user", "$var", "$languages", "$widgetProp"],
-    "record-list": ["$var", "$recipeList", "$widgetProp"],
-    "item-list": ["$static", "$var", "$http", "$recipeList", "$user", "$widgetProp"],
+    "record-list": ["$var", "$recipeList", "$alarmList", "$widgetProp"],
+    "item-list": ["$static", "$var", "$http", "$recipeList", "$alarmList", "$user", "$widgetProp"],
     "byte": ["$static", "$var", "$if", "$switch", "$widgetProp", "$http", "$overlay"]
   },
   "fits": {
@@ -326,6 +333,7 @@
         "$recipe",
         "$overlay",
         "$alarmCount",
+        "$alarm",
         "$page",
         "$viewport"
       ]
@@ -346,6 +354,7 @@
         "$widgetProp",
         "$stringExpr",
         "$http",
+        "$alarm",
         "$recipe",
         "$overlay",
         "$page",
@@ -371,6 +380,7 @@
         "$userGroups",
         "$widgetProp",
         "$http",
+        "$alarm",
         "$recipe",
         "$overlay"
       ]

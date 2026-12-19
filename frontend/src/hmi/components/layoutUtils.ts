@@ -9,7 +9,11 @@ import type { CSSWithVars } from '@shared/types/style';
 import { getVarBinding, hasPropertySourceKey, isRecord } from '@shared/types/propertyValueGuards';
 import { DECIMAL_NUMBER_RE } from '@shared/utils/opcuaWriteCoercion';
 import { formatNumber } from '@shared/utils/formatNumber';
-import { evaluatePropertyValue, type EvaluationContext } from '../utils/propertySourceEval';
+import {
+  alarmListRows,
+  evaluatePropertyValue,
+  type EvaluationContext,
+} from '../utils/propertySourceEval';
 import { extractVarKeys } from '../utils/extractVarKeys';
 import { resolveComponentPropValue, withDeclaredDefaults } from '../utils/componentPropResolution';
 import { componentDefinition } from '@shared/store/componentStore';
@@ -734,6 +738,7 @@ function resolveRecordListSource(raw: unknown, evalCtx: EvaluationContext): unkn
     const type = typeof raw.$recipeList.type === 'string' ? raw.$recipeList.type : '';
     return evalCtx.resolveRecipeList?.(type) ?? [];
   }
+  if (isRecord(raw.$alarmList)) return alarmListRows(raw.$alarmList, evalCtx);
   if (isRecord(raw.$widgetProp)) {
     const { componentId, property } = raw.$widgetProp as {
       componentId?: string;
@@ -761,7 +766,7 @@ function resolveRecordListSource(raw: unknown, evalCtx: EvaluationContext): unkn
 /**
  * Hook: read a `record-list` property (array of records) regardless of its
  * source. Handles a `$var` binding to a struct-array variable, the
- * `$recipeList` source, a `$widgetProp` export, and a plain static array.
+ * `$recipeList` and `$alarmList` sources, a `$widgetProp` export, and a plain static array.
  * Returns `unknown[]` — cast rows/cells at the call site.
  * @example
  *   const rows = useRecordListProp(properties, 'rows');

@@ -38,5 +38,14 @@
     "ipAddress": "string",
     "macAddress": "string",
     "language": "string"
+  },
+  "$alarm": {
+    "text": "string",
+    "description": "string",
+    "code": "string",
+    "level": "string",
+    "time": ["datetime", "string"],
+    "count": "integer",
+    "acked": "boolean"
   }
 }

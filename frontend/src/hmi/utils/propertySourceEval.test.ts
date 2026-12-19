@@ -1,9 +1,11 @@
 import {
+  alarmListRows,
   evaluatePropertyValue,
   type EvaluationContext,
   type ResolvedValue,
 } from './propertySourceEval';
 import type { ValueMap } from '@shared/types/config';
+import type { AlarmInstance } from '@shared/types/alarm';
 
 describe('propertySourceEval', () => {
   it('reads one bit of a variable as a Boolean', () => {
@@ -1326,6 +1328,64 @@ describe('propertySourceEval', () => {
       expect(
         evaluatePropertyValue({ $recipe: { type: 'm', field: 'savedAt', format: 'HH:mm' } }, never),
       ).toBe('');
+    });
+  });
+
+  describe('$alarm and $alarmList', () => {
+    const alarm = (id: string, level: AlarmInstance['level'], acked = false) =>
+      ({
+        id,
+        code: id.toUpperCase(),
+        level,
+        title: id === 'w1' ? 'temp.high' : `Alarm ${id}`,
+        description: '',
+        values: [81.5],
+        triggered_at: '2026-10-27T08:45:00',
+        acked,
+        acked_by: acked ? 'ann' : '',
+      }) as AlarmInstance;
+    // In the order they fired.
+    const ctx: EvaluationContext = {
+      resolveActiveAlarms: () => [
+        alarm('e1', 'error'),
+        alarm('c1', 'critical', true),
+        alarm('w1', 'warning'),
+      ],
+      resolveTranslation: (key) => (key === 'temp.high' ? 'Temperatuur {1} °C' : key),
+    };
+
+    it('reads the newest or the most severe alarm the filter keeps', () => {
+      expect(evaluatePropertyValue({ $alarm: { field: 'code' } }, ctx)).toBe('W1');
+      expect(evaluatePropertyValue({ $alarm: { pick: 'highest', field: 'code' } }, ctx)).toBe('C1');
+      expect(
+        evaluatePropertyValue(
+          { $alarm: { pick: 'highest', filter: 'unacked', field: 'code' } },
+          ctx,
+        ),
+      ).toBe('E1');
+      expect(evaluatePropertyValue({ $alarm: { filter: 'unacked', field: 'count' } }, ctx)).toBe(2);
+      expect(evaluatePropertyValue({ $alarm: { field: 'text' } }, ctx)).toBe('Temperatuur 81,5 °C');
+      expect(evaluatePropertyValue({ $alarm: { field: 'time', format: 'HH:mm' } }, ctx)).toBe(
+        '08:45',
+      );
+    });
+
+    it('is empty with no matching alarm', () => {
+      expect(evaluatePropertyValue({ $alarm: { filter: 'info', field: 'text' } }, ctx)).toBe('');
+      expect(evaluatePropertyValue({ $alarm: { filter: 'info', field: 'acked' } }, ctx)).toBe(
+        false,
+      );
+    });
+
+    it('lists the alarms as rows, most severe first and capped by the limit', () => {
+      const rows = alarmListRows({ sort: 'priority', limit: 2 }, ctx);
+      expect(rows.map((r) => r.code)).toEqual(['C1', 'E1']);
+      expect(rows[0]).toMatchObject({ level: 'critical', acked: true, ackedBy: 'ann' });
+      expect(alarmListRows({}, ctx).map((r) => r.title)).toEqual([
+        'Temperatuur 81,5 °C',
+        'Alarm c1',
+        'Alarm e1',
+      ]);
     });
   });
 

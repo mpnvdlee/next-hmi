@@ -194,6 +194,25 @@
     ]
   },
   {
+    "key": "$alarm",
+    "label": "Alarm",
+    "description": "A field of the newest or most severe active alarm.",
+    "produces": [
+      "string",
+      "datetime",
+      "integer",
+      "boolean"
+    ]
+  },
+  {
+    "key": "$alarmList",
+    "label": "Alarm List",
+    "description": "The active alarms as rows for a data grid or repeater.",
+    "produces": [
+      "record-list"
+    ]
+  },
+  {
     "key": "$recipe",
     "label": "Recipe",
     "description": "State from a selected recipe dataset type.",

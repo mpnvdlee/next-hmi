@@ -1753,3 +1753,32 @@ def test_process_layout_checks_click_action_targets(ctx):
     _validate_property_value(broken, _LAYOUT_FIELD, ctx, "/p", report)
     assert report.findings == []
     assert any(w.path.startswith("/p/els/0/onClick") for w in report.warnings)
+
+
+@pytest.mark.parametrize(
+    ("value", "where"),
+    [
+        ({"$alarm": {"pick": "oldest", "field": "text"}}, "/p/$alarm/pick"),
+        ({"$alarm": {"filter": "fatal", "field": "text"}}, "/p/$alarm/filter"),
+        ({"$alarmList": {"sort": "time"}}, "/p/$alarmList/sort"),
+        ({"$alarmList": {"limit": -1}}, "/p/$alarmList/limit"),
+    ],
+)
+def test_alarm_source_option_unknown(ctx, value, where):
+    report = ValidationReport()
+    _validate_property_value(value, None, ctx, "/p", report)
+    w = _warn(report)
+    assert (w.code, w.severity, w.path) == ("alarm-source-option-unknown", "error", where)
+
+
+def test_alarm_sources_with_known_options_are_clean(ctx):
+    report = ValidationReport()
+    _validate_property_value(
+        {"$alarm": {"pick": "highest", "filter": "critical", "field": "time", "format": "HH:mm"}},
+        {"type": "string"}, ctx, "/p", report,
+    )
+    _validate_property_value(
+        {"$alarmList": {"filter": "unacked", "sort": "priority", "limit": 5}},
+        {"type": "record-list"}, ctx, "/p", report,
+    )
+    assert report.warnings == [] and report.findings == []

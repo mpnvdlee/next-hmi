@@ -74,13 +74,13 @@ import {
   useAlarmText,
   useAlarmUsername,
   alarmLevelClass,
-  sortAlarms,
   levelDotClass,
   formatAlarmTimeShort,
   formatAlarmDateTime,
   ackAlarm,
   ackAllAlarms,
 } from '@hmi/components/alarmUtils';
+import { sortAlarms } from '@shared/types/alarm';
 import AlarmDetailDialog from '@hmi/components/AlarmDetailDialog';
 import { usePageGroup } from '@hmi/components/PageGroupStackContext';
 import { usePageTitle, resolvePageTitle } from '@shared/utils/pageTree';

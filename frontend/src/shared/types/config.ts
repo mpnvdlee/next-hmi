@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ComponentPropertySchema } from './componentProperty';
+import type { AlarmCountFilter } from './alarm';
 
 export interface LayoutConfig {
   // ── Container — flex arrangement of children ───────────────────────────────
@@ -297,6 +298,27 @@ export interface UserGroupsSource {
 export interface DeviceSource {
   $device: {
     field: 'hostname' | 'ipAddress' | 'macAddress' | 'language';
+  };
+}
+
+/** $alarm: one field of the newest or most severe active alarm `filter` keeps. */
+export interface AlarmSource {
+  $alarm: {
+    pick?: 'newest' | 'highest';
+    filter?: AlarmCountFilter;
+    field: 'text' | 'description' | 'code' | 'level' | 'time' | 'count' | 'acked';
+    /** `time` only: a `$time` pattern; absent keeps the ISO stamp. */
+    format?: string;
+  };
+}
+
+/** $alarmList: the active alarms `filter` keeps as record-list rows. */
+export interface AlarmListSource {
+  $alarmList: {
+    filter?: AlarmCountFilter;
+    sort?: 'newest' | 'priority';
+    /** Rows at most; absent or 0 for every alarm. */
+    limit?: number;
   };
 }
 

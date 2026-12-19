@@ -25,6 +25,8 @@ import { useRepeatEditorScope } from '../repeatScopeContext';
 import { varBindingOf } from '../../bindingPickerUtils';
 import { extractWildcardKeys, wrapPicker, type OpenBindingPicker, type SlotType } from './utils';
 import type {
+  AlarmListSource,
+  AlarmSource,
   DeviceSource,
   LocSource,
   LocTemplateSource,
@@ -891,6 +893,124 @@ export function AlarmCountEditor({
             </option>
           ))}
         </Select>
+      </PropRow>
+    </>
+  );
+}
+
+function AlarmFilterRow({ value, onChange }: { value?: string; onChange: (v: string) => void }) {
+  return (
+    <PropRow label="Filter" tier={2}>
+      <Select value={value ?? 'all'} onChange={onChange}>
+        {ALARM_COUNT_FILTER_OPTIONS.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </Select>
+    </PropRow>
+  );
+}
+
+const ALARM_FIELD_OPTIONS = [
+  { value: 'text', label: 'Text' },
+  { value: 'description', label: 'Description' },
+  { value: 'code', label: 'Code' },
+  { value: 'level', label: 'Level' },
+  { value: 'time', label: 'Triggered at' },
+  { value: 'count', label: 'Number of matching alarms' },
+  { value: 'acked', label: 'Acknowledged' },
+];
+
+export function AlarmEditor({
+  value,
+  onChange,
+  fieldType,
+}: {
+  value: unknown;
+  onChange: (v: unknown) => void;
+  /** The type(s) the field takes; lists only the choices that fit one. */
+  fieldType?: string | readonly string[];
+}) {
+  const obj = (value as AlarmSource)?.$alarm ?? { field: 'text' as const };
+  const set = (patch: Partial<AlarmSource['$alarm']>) => onChange({ $alarm: { ...obj, ...patch } });
+
+  return (
+    <>
+      <PropRow label="Alarm" tier={2}>
+        <Select
+          value={obj.pick ?? 'newest'}
+          onChange={(v) => set({ pick: v as 'newest' | 'highest' })}
+        >
+          <option value="newest">Newest</option>
+          <option value="highest">Most severe</option>
+        </Select>
+      </PropRow>
+      <AlarmFilterRow
+        value={obj.filter}
+        onChange={(v) => set({ filter: v as AlarmSource['$alarm']['filter'] })}
+      />
+      <PropRow label="Field" tier={2}>
+        <Select
+          value={obj.field}
+          onChange={(v) => set({ field: v as AlarmSource['$alarm']['field'] })}
+        >
+          {fittingFieldOptions('$alarm', ALARM_FIELD_OPTIONS, obj.field, fieldType).map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </Select>
+      </PropRow>
+      {obj.field === 'time' && (
+        <PropRow label="Format" tier={2}>
+          <input
+            className="cfg-prop-input"
+            placeholder="ISO"
+            value={obj.format ?? ''}
+            onChange={(e) => set({ format: e.target.value || undefined })}
+          />
+        </PropRow>
+      )}
+    </>
+  );
+}
+
+export function AlarmListEditor({
+  value,
+  onChange,
+}: {
+  value: unknown;
+  onChange: (v: unknown) => void;
+}) {
+  const obj = (value as AlarmListSource)?.$alarmList ?? {};
+  const set = (patch: Partial<AlarmListSource['$alarmList']>) =>
+    onChange({ $alarmList: { ...obj, ...patch } });
+
+  return (
+    <>
+      <AlarmFilterRow
+        value={obj.filter}
+        onChange={(v) => set({ filter: v as AlarmListSource['$alarmList']['filter'] })}
+      />
+      <PropRow label="Sort" tier={2}>
+        <Select
+          value={obj.sort ?? 'newest'}
+          onChange={(v) => set({ sort: v as 'newest' | 'priority' })}
+        >
+          <option value="newest">Newest first</option>
+          <option value="priority">Most severe first</option>
+        </Select>
+      </PropRow>
+      <PropRow label="Limit" description="Rows at most; empty for every active alarm.">
+        <input
+          className="cfg-prop-input"
+          type="number"
+          min={0}
+          placeholder="All"
+          value={obj.limit || ''}
+          onChange={(e) => set({ limit: parseInt(e.target.value, 10) || undefined })}
+        />
       </PropRow>
     </>
   );

@@ -9,6 +9,8 @@ import type { SchemaField } from '@shared/types/widgetSchema';
 import type { PropertySource } from '../propertyValueUtils';
 import {
   AlarmCountEditor,
+  AlarmEditor,
+  AlarmListEditor,
   DeviceFieldEditor,
   LanguagesEditor,
   LocEditor,
@@ -169,6 +171,10 @@ const SOURCE_EDITORS: Record<PropertySource, SourceEditorRenderer> = {
     <HttpEditor value={value} onChange={onChange} onOpenBindingPicker={onOpenBindingPicker} />
   ),
   $alarmCount: ({ value, onChange }) => <AlarmCountEditor value={value} onChange={onChange} />,
+  $alarm: ({ value, onChange, fieldType }) => (
+    <AlarmEditor value={value} onChange={onChange} fieldType={fieldType} />
+  ),
+  $alarmList: ({ value, onChange }) => <AlarmListEditor value={value} onChange={onChange} />,
   $recipe: ({ value, onChange, fieldType }) => (
     <RecipeEditor value={value} onChange={onChange} fieldType={fieldType} />
   ),

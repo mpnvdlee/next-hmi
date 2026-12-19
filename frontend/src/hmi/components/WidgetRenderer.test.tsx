@@ -5,6 +5,7 @@ import type { HmiWidgetProps, ShellConfig, WidgetConfig } from '@shared/types/co
 import { useVariableStore } from '@hmi/store/variableStore';
 import { useRecipeStore } from '@hmi/store/recipeStore';
 import { useAlarmStore } from '@hmi/store/alarmStore';
+import type { AlarmInstance } from '@shared/types/alarm';
 import { useComponentPropStore } from '@hmi/store/widgetPropStore';
 import { useDeviceInfoStore } from '@hmi/store/deviceInfoStore';
 import { useConfigStore } from '@shared/store/configStore';
@@ -191,6 +192,7 @@ describe('WidgetRenderer', () => {
 
     beforeEach(() => {
       useAlarmStore.setState({
+        active: [],
         summary: {
           total: 0,
           unacked: 0,
@@ -212,6 +214,15 @@ describe('WidgetRenderer', () => {
 
     it.each([
       ['$alarmCount', UNACKED, raiseAlarms, '3'],
+      [
+        '$alarm',
+        { $alarm: { field: 'code' } },
+        () =>
+          useAlarmStore.setState({
+            active: [{ id: 'a', code: 'P-1', level: 'error' } as AlarmInstance],
+          }),
+        'P-1',
+      ],
       [
         '$widgetProp',
         { $widgetProp: { componentId: 'grid', property: 'row' } },

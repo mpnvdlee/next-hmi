@@ -217,7 +217,7 @@ Every property has a **type** (`String`, `Integer`, `Float`, `Boolean`,
 `DateTime`, …) and a **source**. The canonical sources are: `$static`, `$var`,
 `$loc`, `$if`, `$switch`, `$map`, `$compare`, `$not`, `$and`, `$or`, `$formula`, `$random`, `$user`, `$userGroups`,
 `$device`, `$time`, `$urlParam`, `$pageIsActive`, `$widgetProp`,
-`$componentProp`, `$overlay`, `$languages`, `$stringExpr`, `$http`, `$alarmCount`,
+`$componentProp`, `$overlay`, `$languages`, `$stringExpr`, `$http`, `$alarmCount`, `$alarm`, `$alarmList`,
 `$recipe`, `$recipeList`, `$page`, `$viewport`, `$result`, `$repeatItem`.
 
 Icons and images are plain `$static` values carrying a structured payload

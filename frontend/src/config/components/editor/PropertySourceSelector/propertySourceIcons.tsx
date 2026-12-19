@@ -198,6 +198,20 @@ const ICONS: Record<PropertySource, ReactNode> = {
       <path d="M6.6 12.6 a1.5 1.5 0 0 0 2.8 0" />
     </Icon>
   ),
+  // $alarm — bell with a single row.
+  $alarm: (
+    <Icon>
+      <path d="M8 2.6 a3.4 3.4 0 0 1 3.4 3.4 c0 3.4 1.2 4.2 1.2 4.6 H3.4 c0 -0.4 1.2 -1.2 1.2 -4.6 A3.4 3.4 0 0 1 8 2.6 Z" />
+      <path d="M6.2 7.6 h3.6" />
+    </Icon>
+  ),
+  // $alarmList — bell beside stacked rows.
+  $alarmList: (
+    <Icon>
+      <path d="M5 2.8 a2.2 2.2 0 0 1 2.2 2.2 c0 2.2 0.8 2.8 0.8 3 H2 c0 -0.2 0.8 -0.8 0.8 -3 A2.2 2.2 0 0 1 5 2.8 Z" />
+      <path d="M9.6 4.5 h3.7 M9.6 8 h3.7 M2.7 11.5 h10.6" />
+    </Icon>
+  ),
   // $recipe — bookmarked document.
   $recipe: (
     <Icon>
