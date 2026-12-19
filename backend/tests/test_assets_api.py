@@ -42,6 +42,18 @@ def test_list_assets_includes_nested_videos():
     assert video["mime"] == "video/mp4"
 
 
+def test_list_assets_lists_fonts_with_the_face_their_name_declares():
+    for name in ("Exo 2-700-italic.woff2", "Brand.ttf", "notes.txt"):
+        (storage.active_fonts_dir() / name).write_bytes(b"\x00")
+
+    fonts = [item for item in asyncio.run(widgets_api.list_assets()) if item["type"] == "font"]
+
+    assert [(f["path"], f["mime"], f["family"], f["weight"], f["style"]) for f in fonts] == [
+        ("fonts/Brand.ttf", "font/ttf", "Brand", 400, "normal"),
+        ("fonts/Exo 2-700-italic.woff2", "font/woff2", "Exo 2", 700, "italic"),
+    ]
+
+
 def test_list_assets_skips_matroska_videos():
     """.mkv never plays in an HTML <video> element, so it is not an offerable asset."""
     (storage.active_videos_dir() / "clip.mkv").write_bytes(b"\x1a\x45\xdf\xa3")

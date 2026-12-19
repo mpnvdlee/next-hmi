@@ -115,7 +115,9 @@ describe('themeRuntimeStore', () => {
     let calls = 0;
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => {
+      vi.fn(async (url: string) => {
+        // A loaded theme index also lists the project's fonts.
+        if (url.includes('/api/assets')) return { ok: true, json: async () => [] };
         calls += 1;
         // The manager proxy answers 503 until the project instance is serving.
         if (calls === 1) return { ok: false, status: 503, json: async () => ({ detail: 'boot' }) };

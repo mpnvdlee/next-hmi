@@ -11,7 +11,7 @@
  * controls. No separate "preview card" repeats the list of settings.
  */
 
-import { type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useState, type CSSProperties } from 'react';
 import Button from '../../ui/Button';
 import Select from '../../ui/Select';
 import AdminSection from '../../admin/AdminSection';
@@ -19,6 +19,7 @@ import { LengthField } from '@config/utils/LengthField';
 import useCommittableDraft from '@config/hooks/useCommittableDraft';
 import type { ThemeConfig } from '@shared/types/theme';
 import { themeSections, type ThemeSection, type ThemeTokenEntry } from '@shared/utils/themeTokens';
+import { loadProjectFonts } from '@shared/utils/projectFonts';
 
 // ── Font presets ──────────────────────────────────────────────────────────────
 
@@ -45,6 +46,30 @@ const FONT_PRESETS: FontPreset[] = [
     value: "'JetBrains Mono', 'Courier New', 'Consolas', 'Monaco', monospace",
   },
 ];
+
+/** The families in the project's `assets/fonts/`, offered after the bundled ones. */
+const ProjectFontsContext = createContext<FontPreset[]>([]);
+
+function useProjectFontPresets(): FontPreset[] {
+  const [presets, setPresets] = useState<FontPreset[]>([]);
+  useEffect(() => {
+    let live = true;
+    void loadProjectFonts().then((fonts) => {
+      if (!live) return;
+      const families = [...new Set(fonts.map((font) => font.family))];
+      setPresets(
+        families.map((family) => ({
+          label: `${family} (project)`,
+          value: `'${family}', system-ui, sans-serif`,
+        })),
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return presets;
+}
 
 // ── Color helpers (client-side WCAG contrast) ─────────────────────────────────
 
@@ -124,21 +149,26 @@ export default function ThemeEditor({
   onChangeField,
   onResetSection,
 }: ThemeEditorProps) {
+  const projectFonts = useProjectFontPresets();
   return (
-    <div className="cfg-theme-view">
-      {error && <div className="cfg-theme-notice cfg-theme-notice--error">Validation: {error}</div>}
-      <div className="cfg-theme-content">
-        {themeSections().map((section) => (
-          <ThemeSectionEditor
-            key={section.key}
-            section={section}
-            theme={theme}
-            onChangeField={onChangeField}
-            onResetSection={onResetSection}
-          />
-        ))}
+    <ProjectFontsContext.Provider value={projectFonts}>
+      <div className="cfg-theme-view">
+        {error && (
+          <div className="cfg-theme-notice cfg-theme-notice--error">Validation: {error}</div>
+        )}
+        <div className="cfg-theme-content">
+          {themeSections().map((section) => (
+            <ThemeSectionEditor
+              key={section.key}
+              section={section}
+              theme={theme}
+              onChangeField={onChangeField}
+              onResetSection={onResetSection}
+            />
+          ))}
+        </div>
       </div>
-    </div>
+    </ProjectFontsContext.Provider>
   );
 }
 
@@ -583,7 +613,8 @@ function FontField({
   value: string;
   onChange: (themePath: string, value: unknown) => void;
 }) {
-  const matchedPreset = FONT_PRESETS.find((p) => p.value === value);
+  const presets = [...FONT_PRESETS, ...useContext(ProjectFontsContext)];
+  const matchedPreset = presets.find((p) => p.value === value);
 
   return (
     <div className={`cfg-theme-input-group${token.wide ? ' cfg-theme-input-group--wide' : ''}`}>
@@ -599,7 +630,7 @@ function FontField({
             {value}
           </option>
         )}
-        {FONT_PRESETS.map((preset) => (
+        {presets.map((preset) => (
           <option key={preset.value} value={preset.value} style={{ fontFamily: preset.value }}>
             {preset.label}
           </option>

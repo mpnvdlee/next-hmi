@@ -1,12 +1,14 @@
 import contextlib
 import json
 import mimetypes
+import re
 from pathlib import Path
 
 from core.exceptions import NotFoundError
 from core.storage import (
     BUILD_STATUS_PATH,
     active_custom_widgets_dir,
+    active_fonts_dir,
     active_icons_dir,
     active_images_dir,
     active_videos_dir,
@@ -22,6 +24,9 @@ _ICON_EXTENSIONS = {".svg"}
 _IMAGE_EXTENSIONS = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg"}
 # .mkv is deliberately absent: an HTML <video> element never plays it.
 _VIDEO_EXTENSIONS = {".mp4", ".webm", ".m4v", ".mov"}
+_FONT_EXTENSIONS = {".woff2", ".woff", ".ttf", ".otf"}
+# `<Family>-<weight>[-italic]`, e.g. `Exo 2-700-italic.woff2`.
+_FONT_NAME_RE = re.compile(r"(?P<family>.+?)-(?P<weight>[1-9]00)(?P<italic>-italic)?", re.IGNORECASE)
 
 
 def _scan_assets(root: Path, subfolder: str, extensions: set[str], asset_type: str) -> list[dict]:
@@ -43,18 +48,34 @@ def _scan_assets(root: Path, subfolder: str, extensions: set[str], asset_type: s
     return result
 
 
+def _with_font_face(entry: dict) -> dict:
+    """A font file with the face its name declares; a name without a weight is
+    the whole family at 400, upright."""
+    stem = Path(entry["name"]).stem
+    match = _FONT_NAME_RE.fullmatch(stem)
+    return {
+        **entry,
+        "family": match["family"] if match else stem,
+        "weight": int(match["weight"]) if match else 400,
+        "style": "italic" if match and match["italic"] else "normal",
+    }
+
+
 @router.get("/api/assets")
 async def list_assets() -> list[dict]:
     """
-    List custom icons, images and videos from the live project's assets/icons, assets/images
-    and assets/videos folders, including any nested subfolders.
-    Returns: [{ name, path, type ('icon'|'image'|'video'), mime, size }]
+    List custom icons, images, videos and fonts from the live project's assets/icons,
+    assets/images, assets/videos and assets/fonts folders, including any nested subfolders.
+    Returns: [{ name, path, type ('icon'|'image'|'video'|'font'), mime, size }], a font
+    also with the { family, weight, style } its file name declares.
     All paths are relative to the assets root so they can be used as /assets/{path}.
     """
     result: list[dict] = []
     result.extend(_scan_assets(active_icons_dir(), "icons", _ICON_EXTENSIONS, "icon"))
     result.extend(_scan_assets(active_images_dir(), "images", _IMAGE_EXTENSIONS, "image"))
     result.extend(_scan_assets(active_videos_dir(), "videos", _VIDEO_EXTENSIONS, "video"))
+    fonts = _scan_assets(active_fonts_dir(), "fonts", _FONT_EXTENSIONS, "font")
+    result.extend(_with_font_face(font) for font in fonts)
     return result
 
 

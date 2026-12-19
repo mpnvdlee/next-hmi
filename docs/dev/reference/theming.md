@@ -70,6 +70,16 @@ definitions:
 For example, label tracking is `--hmi-type-label-tracking` backed by
 `typography.label_tracking`.
 
+A font value is a CSS family list. The bundled families come from
+`frontend/public/fonts/fonts.css`; a project adds its own as files in
+`<project>/assets/fonts/`. `GET /api/assets` lists each as type `font` with the
+`family`, `weight` and `style` its name declares (`<Family>-<weight>[-italic].<ext>`),
+and `loadProjectFonts()` (`frontend/src/shared/utils/projectFonts.ts`) adds every
+file to `document.fonts` as a `FontFace` once the theme index loads — on each
+reload, so a new file arrives with the save that uses it. The theme JSON keeps a
+plain family string; the Themes editor offers project families as `<Family> (project)`.
+Only same-origin `/assets/fonts/` URLs are used, so an offline panel loads them too.
+
 #### Spacing, radius & shadow — edit in the Themes editor → Spacing
 
 | Token | Controls | Theme JSON path | Sample usage |

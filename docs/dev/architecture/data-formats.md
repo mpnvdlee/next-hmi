@@ -17,6 +17,7 @@ A project is a self-contained folder anywhere on disk, registered in the runtime
     icons/
     images/
     videos/
+    fonts/                ← project fonts, `<Family>-<weight>[-italic].woff2|woff|ttf|otf`
   certs/
   custom-widgets/
     _template/
@@ -124,8 +125,8 @@ Outside any project, the runtime keeps its own state:
   - custom component source and optional assets (compiled `index.js` lives in `<runtime_home>/.widget-build/<Name>/`, not here)
 - `<project>/external-libraries/*/`
   - third-party ESM bundles importable from custom-widget source
-- `<project>/assets/icons`, `<project>/assets/images`, `<project>/assets/videos`
-  - user-supplied SVG icons, images and recorded video, served at `/assets/*` (range requests included, so a video seeks). Nested folders are scanned; `GET /api/assets` offers `.svg` under `icons`, `.png`/`.webp`/`.jpg`/`.jpeg`/`.gif`/`.svg` under `images`, and `.mp4`/`.webm`/`.m4v`/`.mov` under `videos` — `.mkv` is excluded, an HTML `<video>` never plays it. All three folders are created at startup by `core.storage.ensure_active_project_dirs`
+- `<project>/assets/icons`, `<project>/assets/images`, `<project>/assets/videos`, `<project>/assets/fonts`
+  - user-supplied SVG icons, images, recorded video and fonts, served at `/assets/*` (range requests included, so a video seeks). Nested folders are scanned; `GET /api/assets` offers `.svg` under `icons`, `.png`/`.webp`/`.jpg`/`.jpeg`/`.gif`/`.svg` under `images`, `.mp4`/`.webm`/`.m4v`/`.mov` under `videos` — `.mkv` is excluded, an HTML `<video>` never plays it — and `.woff2`/`.woff`/`.ttf`/`.otf` under `fonts`, each with the `family`, `weight` and `style` its file name declares: `<Family>-<weight>[-italic]` (`Exo 2-700-italic.woff2`), any other name the whole family at 400, upright. All four folders are created at startup by `core.storage.ensure_active_project_dirs`
 - `<project>/certs/`
   - reserved certificate folder created by the backend. Installation-local: the whole folder is stripped by `core.project_packer` so the OPC-UA client private key never reaches a zip, a template or a peer transfer under any filename. The client pair regenerates on the receiver's first connect
 - `<project>/config.json` → `project`

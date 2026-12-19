@@ -1,5 +1,6 @@
 import type { ThemeConfig, ThemesIndex } from '@shared/types/theme';
 import { apiJson } from './api';
+import { loadProjectFonts } from './projectFonts';
 import themeDefaults from '../themeDefaults.json';
 
 /**
@@ -582,6 +583,9 @@ export function loadAndApplyThemeTokens(opts?: { force?: boolean }): Promise<voi
       if (activeThemeId && !loadedThemes[activeThemeId]) activeThemeId = '';
       const target = (activeThemeId && loadedThemes[activeThemeId]) || loadedThemes[defaultThemeId];
       if (!previewPinned) applyThemeTokens(target ?? DEFAULT_THEME);
+      // A theme may name a project font: re-listed on every reload, so a file
+      // added since shows up with the save that uses it.
+      void loadProjectFonts();
     } catch {
       // Keep current token values when the theme fetch fails. Defaults were
       // already applied at module load (see below). Clear the cached promise so
