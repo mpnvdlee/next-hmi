@@ -498,6 +498,13 @@ listed in `frontend/widgets/Content/ProcessFlow/fields.json`, mirrored by
 reach every nested `$var`, so these subscribe and validate like widget
 properties.
 
+A few plain fields shape a part rather than carry a value: a tank's or
+mixer's `shape` (`"cone"` for a cone bottom, left out for a dished one) with
+`cone`, the cone's depth as a fraction of `h` (0.3 when left out, held to
+0.1–0.8), and a `readout` symbol's `decimals` (`"0"`–`"3"`). A part's `name`
+may hold `\n` line breaks; it is drawn one line each. The `legend` symbol
+holds no data of its own: it draws a row per pipe `line` type in the layout.
+
 ### Stored actions
 
 An action list is a JSON array of action objects, each discriminated by `type`

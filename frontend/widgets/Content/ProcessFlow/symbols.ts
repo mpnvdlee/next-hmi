@@ -1,7 +1,7 @@
 // P&ID symbol library. Each `draw(w, h, c, el, x)` returns the SVG markup of a
 // symbol at its unrotated size w × h in colour c; `el` already carries its
 // live values. Registered into SYMS on import.
-import { defSym, type FlowEl, type SymCtx, type SymProp } from './model';
+import { colorVar, defSym, LINE_TYPES, type FlowEl, type SymCtx, type SymProp } from './model';
 
 export const esc = (s: unknown): string =>
   String(s == null ? '' : s).replace(
@@ -26,6 +26,12 @@ const sTxt = (
   weight = 700,
 ) =>
   `<text transform="translate(${x} ${y}) rotate(${-(el.rot || 0)}) scale(${el.flip ? -1 : 1} 1)" text-anchor="${anchor}" dominant-baseline="central" font-size="${size}" font-weight="${weight}" fill="${fill}" pointer-events="none">${esc(s)}</text>`;
+/** The HMI's decimal comma, as `formatNumber` writes it: the editor shares
+ *  this file and has no SDK globals. */
+const num = (v: number, decimals: number) =>
+  Number.isFinite(v)
+    ? v.toFixed(Math.min(6, Math.max(0, Math.trunc(decimals) || 0))).replace('.', ',')
+    : '---';
 const spin = (el: FlowEl, x: SymCtx) => (x.run && el.on !== false ? 'pf-spin' : '');
 const DANGER = 'var(--pf-danger)';
 const LBL = 'var(--pf-label)';
@@ -479,12 +485,7 @@ const instBubble = (w: number, h: number, c: string, el: FlowEl, x: SymCtx) => {
       : '';
   const letters = el.letters || '';
   let s = `<circle cx="${cx}" cy="${cy}" r="${r}" ${BODY(c)}/>${box}${mark}${sTxt(el, cx, m === 'field' ? cy - 3 : cy - 6, letters, letters.length > 2 ? 9 : 11, c)}${sTxt(el, cx, cy + 8, el.num || '', 8, TAG, 'middle', 600)}`;
-  // The HMI's decimal comma, as `formatNumber` writes it: the editor shares this
-  // file and has no SDK globals.
-  if (x.run) {
-    const value = x.value(el).toFixed(1).replace('.', ',');
-    s += sTxt(el, cx, h + 9, value + (el.unit || ''), 8.5, LBL);
-  }
+  if (x.run) s += sTxt(el, cx, h + 9, num(x.value(el), 1) + (el.unit || ''), 8.5, LBL);
   return s;
 };
 (
@@ -510,6 +511,32 @@ const instBubble = (w: number, h: number, c: string, el: FlowEl, x: SymCtx) => {
     draw: instBubble,
   }),
 );
+
+defSym('readout', {
+  name: 'Value readout',
+  cat: 'Instruments',
+  w: 96,
+  h: 50,
+  color: 'blue',
+  resize: true,
+  ports: 'none',
+  tag: '',
+  nameLabel: 'Title',
+  dname: 'VALUE',
+  reads: true,
+  props: [
+    { k: 'decimals', l: 'Decimals', t: 'seg', opts: ['0', '1', '2', '3'].map((d) => [d, d]) },
+    bindProp,
+    { k: 'unit', l: 'Unit', t: 'text' },
+  ],
+  defaults: { value: 0, decimals: '1', unit: '' },
+  // A window with its title above the value, the unit small beside it.
+  draw: (w, h, c, el, x) => {
+    const value = num(x.value(el), Number(el.decimals ?? 1));
+    const big = Math.min(h * 0.42, (w / Math.max(4, value.length + 1)) * 1.5);
+    return `<rect width="${w}" height="${h}" rx="6" ${BODY(c)}/><rect x="4" y="${h * 0.36}" width="${w - 8}" height="${h * 0.58}" rx="4" fill="var(--pf-node-bg)" stroke="${c}" stroke-opacity=".35"/>${sTxt(el, w / 2, h * 0.19, el.name || '', Math.min(10, h * 0.2), c)}${sTxt(el, el.unit ? w * 0.62 : w / 2, h * 0.66, value, big, LBL, el.unit ? 'end' : 'middle')}${el.unit ? sTxt(el, w * 0.66, h * 0.7, el.unit, big * 0.55, TAG, 'start', 600) : ''}`;
+  },
+});
 
 /* ----- annotation ----- */
 const annotation = { cat: 'Annotation', tag: '' };
@@ -543,4 +570,30 @@ defSym('junction', {
   w: 10,
   h: 10,
   draw: (w, h, c) => `<circle cx="${w / 2}" cy="${h / 2}" r="${w / 2}" fill="${c}"/>`,
+});
+defSym('legend', {
+  ...annotation,
+  name: 'Line legend',
+  w: 150,
+  h: 40,
+  resize: true,
+  ports: 'none',
+  nameLabel: 'Title',
+  dname: 'LEGEND',
+  // One row per line type the layout's pipes use, in its own dash and in the
+  // colour of the first pipe drawn with it. It grows to fit its rows.
+  draw: (w, h, c, el, x) => {
+    const pipes = x.pipes ?? [];
+    const used = Object.keys(LINE_TYPES).filter((t) =>
+      pipes.some((p) => (p.line || 'process') === t),
+    );
+    const rows = (used.length ? used : ['process']).map((t, i) => {
+      const lt = LINE_TYPES[t];
+      const pipe = pipes.find((p) => (p.line || 'process') === t);
+      const yy = 30 + i * 16;
+      return `<path d="M10,${yy} H38" fill="none" stroke="${colorVar(pipe?.color, 'blue')}" stroke-width="${3 * lt.w}"${lt.dash ? ` stroke-dasharray="${lt.dash}"` : ''}/>${sTxt(el, 46, yy, lt.name, 9, LBL, 'start', 500)}`;
+    });
+    const fh = Math.max(h, 22 + rows.length * 16);
+    return `<rect width="${w}" height="${fh}" rx="6" ${BODY(c)} stroke-width="1"/>${sTxt(el, 10, 12, el.name || '', 9, c, 'start')}${rows.join('')}`;
+  },
 });

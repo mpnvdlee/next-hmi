@@ -90,6 +90,22 @@ describe('layoutOps', () => {
     const next = ops.patchEl(l, id, { name: 'A much longer caption' });
     expect(next.els[0].w).toBeGreaterThan(90);
   });
+
+  it('sizes a label to its longest line and its line count', () => {
+    const [l, id] = ops.addEl(ops.emptyLayout(), 'label', 0, 0);
+    const one = ops.patchEl(l, id, { name: 'Hot water' }).els[0];
+    const two = ops.patchEl(l, id, { name: 'Hot water\nreturn' }).els[0];
+    expect(two.w).toBe(one.w);
+    expect(two.h).toBeGreaterThan(one.h);
+  });
+
+  it('adds a palette variant with its preset over the defaults', () => {
+    const [l] = ops.addEl(ops.emptyLayout(), 'tank', 100, 100, undefined, {
+      shape: 'cone',
+      h: 180,
+    });
+    expect(l.els[0]).toMatchObject({ type: 'tank', shape: 'cone', h: 180, y: 10 });
+  });
 });
 
 describe('bindables', () => {

@@ -5,6 +5,7 @@ import type { Bindable } from '../../../../../widgets/Content/ProcessFlow/model'
 /** The schema a widget property of this field would declare. */
 export function fieldSchema(b: Bindable<string>): SchemaField {
   const schema: SchemaField = { type: b.type, label: b.label };
+  if (b.format) schema.format = b.format;
   if (b.field === 'visible' || b.field === 'flow') schema.defaultValue = true;
   if (b.type === 'actions') schema.event = b.field;
   return schema;

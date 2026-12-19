@@ -52,6 +52,12 @@ export interface FlowEl {
   num?: string;
   mount?: string;
   unit?: string;
+  /** Digits after the decimal comma (readout). */
+  decimals?: string;
+  /** A tank's or mixer's bottom: dished (default) or a cone. */
+  shape?: 'dished' | 'cone';
+  /** A cone bottom's depth as a fraction of the height. */
+  cone?: number;
   /** Id of another element whose state this one mirrors (lamps, gauges, …). */
   bind?: string;
   visible?: boolean;
@@ -152,6 +158,8 @@ export interface SymCtx {
   run: boolean;
   /** Live numeric value: the linked vessel's level, a bound variable, or `value`. */
   value(el: FlowEl): number;
+  /** The layout's pipes, for symbols that describe the drawing (legend). */
+  pipes?: FlowPipe[];
 }
 
 export interface SymProp {
@@ -229,6 +237,8 @@ export interface Bindable<F extends string = BindField> {
   label: string;
   /** Schema type, as a widget property of this field would declare it. */
   type: string;
+  /** Editor hint (`multiline` for text that may span lines). */
+  format?: string;
 }
 
 const bind = (field: BindField, label: string): Bindable => ({
@@ -241,8 +251,9 @@ const bind = (field: BindField, label: string): Bindable => ({
 export function bindables(el: FlowEl): Bindable[] {
   const out: Bindable[] = [];
   const k = symOf(el);
-  if (el.type === 'label') out.push(bind('name', 'Text'));
-  else if (el.type === 'tank' || el.type === 'mixer') out.push(bind('name', 'Name'));
+  if (el.type === 'label') out.push({ ...bind('name', 'Text'), format: 'multiline' });
+  else if (el.type === 'tank' || el.type === 'mixer')
+    out.push({ ...bind('name', 'Name'), format: 'multiline' });
   else if (k?.nameLabel) out.push(bind('name', k.nameLabel));
   if (el.type !== 'label' && !(k && k.cat === 'Annotation')) out.push(bind('tag', 'Tag'));
   const vf = valueField(el);
@@ -322,6 +333,10 @@ export const portName = (port: string) =>
 /** Depth of a cylinder's dished head: shallower on a narrow vessel. */
 export const capRy = (w: number): number => Math.min(10, w * 0.12);
 
+/** Depth of a tank's cone bottom; 0 for a dished one. */
+export const coneDepth = (el: FlowEl): number =>
+  el.shape === 'cone' ? el.h * Math.max(0.1, Math.min(0.8, Number(el.cone) || 0.3)) : 0;
+
 export function portList(el: FlowEl): string[] {
   if (el.type === 'label') return [];
   if (el.type === 'sym') {
@@ -338,7 +353,10 @@ export function portList(el: FlowEl): string[] {
     lr = ['25', '', '75'];
   }
   const out: string[] = [];
-  for (const f of tb) out.push('t' + f, 'b' + f);
+  // A cone has one outlet, at its tip.
+  const bottom = coneDepth(el) ? [''] : tb;
+  for (const f of tb) out.push('t' + f);
+  for (const f of bottom) out.push('b' + f);
   for (const f of lr) out.push('l' + f, 'r' + f);
   return out;
 }
@@ -354,6 +372,9 @@ export function portPos(el: FlowEl, port: string): Pt {
     return [el.x + el.w / 2 + dx, el.y + el.h / 2 + dy];
   }
   const { x, y, w, h } = el;
+  // Every bottom port of a cone sits on its tip, so pipes stored on another
+  // bottom port before the bottom became a cone still connect.
+  if (s === 'b' && coneDepth(el)) return [x + w / 2, y + h];
   if (s === 't' || s === 'b') {
     let dy = 0; // follow the curved cap of a cylinder
     if (el.type === 'tank' || el.type === 'mixer') {
@@ -381,9 +402,14 @@ export function nearestPort(el: FlowEl, wx: number, wy: number): string {
 
 /** Labels size themselves to their text. */
 export function fitLabel(el: FlowEl) {
-  el.w = Math.max(24, Math.round((el.name || '').length * (el.size || 14) * 0.58));
-  el.h = Math.round((el.size || 14) * 1.4);
+  const size = el.size || 14;
+  const lines = String(el.name || '').split('\n');
+  el.w = Math.max(24, Math.round(Math.max(...lines.map((l) => l.length)) * size * 0.58));
+  el.h = Math.round(size * 1.4 + (lines.length - 1) * size * LINE_HEIGHT);
 }
+
+/** Line spacing of multi-line text, in font sizes. */
+export const LINE_HEIGHT = 1.2;
 
 /* ---------- orthogonal routing: automatic, or through custom bend points ---------- */
 

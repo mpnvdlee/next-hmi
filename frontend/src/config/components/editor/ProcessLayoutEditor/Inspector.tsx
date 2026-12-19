@@ -354,6 +354,33 @@ function ElInspector({
     <Panel kind={typeName(e)} name={elLabel(e)}>
       <ActionBar els={[e]} actions={actions} />
       {symProps}
+      {(t === 'tank' || t === 'mixer') && (
+        <Setting
+          schema={select(
+            'Bottom',
+            [
+              ['dished', 'Dished'],
+              ['cone', 'Cone'],
+            ],
+            'dished',
+          )}
+          value={e.shape}
+          onChange={(shape) => set({ shape: shape === 'cone' ? 'cone' : undefined })}
+        />
+      )}
+      {e.shape === 'cone' && (
+        <Setting
+          schema={{
+            type: 'integer',
+            label: 'Cone depth (% of height)',
+            min: 10,
+            max: 80,
+            defaultValue: 30,
+          }}
+          value={e.cone === undefined ? undefined : Math.round(e.cone * 100)}
+          onChange={(v) => set({ cone: typeof v === 'number' ? v / 100 : undefined }, false)}
+        />
+      )}
       {t === 'unit' && text('name', 'Name')}
       {t === 'unit' && text('glyph', 'Symbol')}
       {t === 'node' && (

@@ -162,7 +162,13 @@ export default function ProcessFlow({ properties, layout }: HmiWidgetProps) {
       ),
     ),
   ];
-  const ctx = makeCtx(data.els, animate, uid, (el) => live[`el:${el.id}`] as LiveValues);
+  const ctx = makeCtx(
+    data.els,
+    animate,
+    uid,
+    (el) => live[`el:${el.id}`] as LiveValues,
+    data.pipes,
+  );
   const box = layoutBounds(ctx.els);
   const canSwitch = (el: FlowEl) => {
     const f = stateField(el);

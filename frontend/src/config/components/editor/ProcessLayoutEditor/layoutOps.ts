@@ -82,16 +82,18 @@ const takeId = (layout: FlowLayout, prefix: string) => {
   return prefix + n;
 };
 
-/** Adds an element centred on cx, cy; returns the layout and its id. */
+/** Adds an element centred on cx, cy, `preset` laid over its defaults;
+ *  returns the layout and its id. */
 export function addEl(
   src: FlowLayout,
   type: ElType,
   cx: number,
   cy: number,
   kind?: string,
+  preset?: Partial<FlowEl>,
 ): [FlowLayout, string] {
   const l = clone(src);
-  const probe = newEl(l, type, 0, 0, kind);
+  const probe = { ...newEl(l, type, 0, 0, kind), ...preset };
   const e = { ...probe, x: snapTo(l, cx - probe.w / 2), y: snapTo(l, cy - probe.h / 2) };
   e.id = takeId(l, 'e');
   l.els.push(e);

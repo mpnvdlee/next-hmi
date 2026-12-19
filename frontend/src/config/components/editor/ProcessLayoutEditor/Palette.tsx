@@ -68,7 +68,7 @@ export default function Palette({ onGrab }: Props) {
               <div className="pf-ed-pal-grid hmi-process-flow">
                 {g.items.map((it) => (
                   <button
-                    key={it.kind || it.type}
+                    key={it.name}
                     type="button"
                     className="pf-ed-pal-item"
                     title={`Add ${it.name}`}

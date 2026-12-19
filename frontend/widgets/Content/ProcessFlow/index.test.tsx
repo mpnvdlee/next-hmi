@@ -9,7 +9,14 @@ import { __resetForTests } from '@hmi/utils/actionDispatcher';
 import { useLiveScalars } from '@hmi/hooks/useLiveScalars';
 import { extractVarKeys } from '@hmi/utils/extractVarKeys';
 import ProcessFlow from './index';
-import { readLayout, routePoints, segmentMoved, semiPoints, type FlowLayout } from './model';
+import {
+  portList,
+  readLayout,
+  routePoints,
+  segmentMoved,
+  semiPoints,
+  type FlowLayout,
+} from './model';
 
 vi.mock('@hmi/hooks/useWebSocket', () => ({
   sendWsMessage: vi.fn(),
@@ -145,6 +152,46 @@ describe('ProcessFlow', () => {
     });
     renderFlow({ layout });
     expect(screen.getByText('21,3°C')).toBeInTheDocument();
+  });
+
+  it('shows a readout with its title, decimals and unit', () => {
+    const layout = line();
+    layout.els.push({
+      id: 'r1',
+      type: 'sym',
+      kind: 'readout',
+      x: 0,
+      y: 300,
+      w: 96,
+      h: 50,
+      name: 'Pressure',
+      value: 1.256,
+      decimals: '2',
+      unit: 'bar',
+    });
+    renderFlow({ layout });
+    expect(screen.getByText('Pressure')).toBeInTheDocument();
+    expect(screen.getByText('1,26')).toBeInTheDocument();
+    expect(screen.getByText('bar')).toBeInTheDocument();
+  });
+
+  it('lists in a legend only the line types the pipes use', () => {
+    const layout = line();
+    layout.pipes[1].line = 'electric';
+    layout.els.push({ id: 'g1', type: 'sym', kind: 'legend', x: 0, y: 300, w: 150, h: 40 });
+    renderFlow({ layout });
+    expect(screen.getByText('Process')).toBeInTheDocument();
+    expect(screen.getByText('Electric signal')).toBeInTheDocument();
+    expect(screen.queryByText('Hydraulic')).toBeNull();
+  });
+
+  it('draws a name with line breaks as one line each', () => {
+    const layout = line();
+    layout.els[0].name = 'CCT 1\nLager';
+    layout.els.push({ id: 'l1', type: 'label', x: 0, y: 300, w: 90, h: 20, name: 'Hot\nwater' });
+    renderFlow({ layout });
+    for (const text of ['CCT 1', 'Lager', 'Hot', 'water'])
+      expect(screen.getByText(text)).toBeInTheDocument();
   });
 
   it('shows bound text on labels and vessel names', () => {
@@ -308,6 +355,22 @@ describe('pipe routing', () => {
     expect(pts[pts.length - 1]).toEqual([200, 215]);
     for (let i = 1; i < pts.length; i++)
       expect(pts[i][0] === pts[i - 1][0] || pts[i][1] === pts[i - 1][1]).toBe(true);
+  });
+
+  it("runs a cone bottom's pipes from its tip, its one bottom port", () => {
+    const cone = readLayout({
+      ...line(),
+      els: line().els.map((e) => (e.id === 't1' ? { ...e, shape: 'cone' } : e)),
+    });
+    const tank = cone.els[0];
+    expect(portList(tank).filter((p) => p[0] === 'b')).toEqual(['b']);
+    const pts = routePoints(cone.pipes[0], (id) => cone.els.find((e) => e.id === id));
+    expect(pts[0]).toEqual([55, 140]);
+    expect(
+      routePoints({ ...cone.pipes[0], from: { el: 't1', port: 'b25' } }, (id) =>
+        cone.els.find((e) => e.id === id),
+      )[0],
+    ).toEqual([55, 140]);
   });
 
   it('moves a dragged segment through custom bend points', () => {

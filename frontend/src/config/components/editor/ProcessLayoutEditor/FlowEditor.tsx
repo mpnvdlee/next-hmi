@@ -269,7 +269,7 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
     setSelPipe(null);
   };
   const addAt = (it: PaletteItem, at: Pt) => {
-    const [next, id] = ops.addEl(docRef.current, it.type, at[0], at[1], it.kind);
+    const [next, id] = ops.addEl(docRef.current, it.type, at[0], at[1], it.kind, it.preset);
     apply(next);
     select([id]);
   };
@@ -688,7 +688,7 @@ export default function FlowEditor({ value, onSave, onClose }: Props) {
   // against the current HMI state, flow and motors animated.
   const { el: liveEl, pipe: livePipe } = useLiveLayout(doc);
   const scene = useMemo(() => {
-    const ctx = makeCtx(doc.els, true, uid, liveEl);
+    const ctx = makeCtx(doc.els, true, uid, liveEl, doc.pipes);
     return {
       pipes: doc.pipes
         .map((p) => {
