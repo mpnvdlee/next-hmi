@@ -224,10 +224,14 @@ export function elSvg(
   }
   const pad = el.type === 'label' ? 2 : 0;
   const top = el.type === 'mixer' ? 18 : 0;
-  const hit = k?.nohit
-    ? ''
-    : `<rect x="${el.x - pad}" y="${el.y - top}" width="${el.w + pad * 2}" height="${el.h + top}" fill="transparent"/>`;
-  const cls = `pf-el${clickable ? ' pf-clickable' : ''}${el.locked ? ' pf-locked' : ''}${el.visible === false ? ' pf-hidden' : ''}`;
+  // Running, a part nothing happens on lets a click through to what lies
+  // under it: a label over a vessel must not swallow the vessel's click.
+  const inert = !withPorts && !clickable;
+  const hit =
+    k?.nohit || inert
+      ? ''
+      : `<rect x="${el.x - pad}" y="${el.y - top}" width="${el.w + pad * 2}" height="${el.h + top}" fill="transparent"/>`;
+  const cls = `pf-el${clickable ? ' pf-clickable' : ''}${inert ? ' pf-inert' : ''}${el.locked ? ' pf-locked' : ''}${el.visible === false ? ' pf-hidden' : ''}`;
   return `<g class="${cls}" data-eid="${el.id}">${hit}${DRAW[el.type](el, ctx)}${ports}</g>`;
 }
 
@@ -249,7 +253,7 @@ export function pipeSvg(p: FlowPipe, ctx: DrawCtx, selected = false): string {
   let s = `<g class="pf-pipe${p.visible === false ? ' pf-hidden' : ''}" data-pid="${p.id}">`;
   if (selected)
     s += `<path d="${d}" fill="none" stroke="var(--pf-sel)" stroke-opacity=".3" stroke-width="${wd + 7}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  s += `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${off ? 0.35 : 0.9}" stroke-width="${wd}" stroke-linejoin="round" stroke-linecap="round"${lt.dash ? ` stroke-dasharray="${lt.dash}"` : ''}/>`;
+  s += `<path d="${d}" fill="none" stroke="${c}" ${off ? 'class="pf-pipe-off"' : 'stroke-opacity="0.9"'} stroke-width="${wd}" stroke-linejoin="round" stroke-linecap="round"${lt.dash ? ` stroke-dasharray="${lt.dash}"` : ''}/>`;
   if (p.arrow) {
     const [ax, ay, ux, uy] = polyMid(pts);
     const dir = p.reverse ? -1 : 1;

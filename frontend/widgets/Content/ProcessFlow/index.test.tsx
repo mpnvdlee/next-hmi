@@ -89,6 +89,22 @@ describe('ProcessFlow', () => {
     expect(flowing(container)).toBe(0);
   });
 
+  it('lets clicks through parts nothing happens on, and dims idle pipes as set', () => {
+    const layout = line();
+    layout.els[1].open = false;
+    layout.els[1].vars = { open: { $var: { path: 'PLC:Valve/Open' } } };
+    const { container } = renderFlow({ layout, idlePipeOpacity: 0.5 });
+
+    const inert = [...container.querySelectorAll('.pf-inert')].map((g) =>
+      g.getAttribute('data-eid'),
+    );
+    expect(inert).toEqual(['t1', 'p1']);
+    expect(container.querySelector('[data-eid="t1"] > rect[fill="transparent"]')).toBeNull();
+    expect(container.querySelectorAll('.pf-pipe-off')).toHaveLength(2);
+    const root = container.querySelector('.hmi-process-flow') as HTMLElement;
+    expect(root.style.getPropertyValue('--pf-pipe-idle-opacity')).toBe('0.5');
+  });
+
   it('skips unknown parts and pipes that point at nothing', () => {
     const layout = line();
     layout.els.push({ id: 'x', type: 'sym', kind: 'no-such-symbol', x: 0, y: 0, w: 1, h: 1 });

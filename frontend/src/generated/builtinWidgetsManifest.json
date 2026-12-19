@@ -409,7 +409,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "e568e7cac9e58b66",
+    "buildTs": "ef6f544e1f457e6b",
     "displayName": "Process Flow",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -421,6 +421,9 @@
       },
       "animate": {
         "type": "boolean"
+      },
+      "idlePipeOpacity": {
+        "type": "float"
       }
     },
     "schemaError": null

@@ -1089,6 +1089,13 @@
             "defaultValue": true
           },
           {
+            "key": "idlePipeOpacity",
+            "label": "Idle pipe opacity",
+            "type": "Float",
+            "group": "Drawing",
+            "defaultValue": 0.35
+          },
+          {
             "key": "visible",
             "label": "Visible",
             "type": "Boolean",

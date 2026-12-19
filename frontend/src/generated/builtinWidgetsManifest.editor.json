@@ -772,6 +772,15 @@
         "group": "Drawing",
         "description": "Animates pipes that carry flow and spins running pumps.",
         "defaultValue": true
+      },
+      "idlePipeOpacity": {
+        "label": "Idle pipe opacity",
+        "group": "Drawing",
+        "description": "How strongly a pipe without flow shows, from 0 (hidden) to 1 (as a flowing one).",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "defaultValue": 0.35
       }
     }
   },

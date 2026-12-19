@@ -53,6 +53,14 @@
   cursor: pointer;
 }
 
+.hmi-process-flow .pf-inert {
+  pointer-events: none;
+}
+
+.hmi-process-flow .pf-pipe-off {
+  stroke-opacity: var(--pf-pipe-idle-opacity, 0.35);
+}
+
 .hmi-process-flow .pf-pipe-hit {
   fill: none;
   stroke: transparent;

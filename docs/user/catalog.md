@@ -302,6 +302,7 @@ A process drawing of vessels, valves, pumps and pipes, with levels, states and t
 |---|---|---|
 | `layout` | Layout | `process-layout` |
 | `animate` | Animate flow | `Boolean` |
+| `idlePipeOpacity` | Idle pipe opacity | `Float` |
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |
 

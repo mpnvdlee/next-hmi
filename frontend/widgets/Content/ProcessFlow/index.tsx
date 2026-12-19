@@ -32,6 +32,16 @@ export const schema = {
     description: 'Animates pipes that carry flow and spins running pumps.',
     defaultValue: true,
   },
+  idlePipeOpacity: {
+    type: 'float' as const,
+    label: 'Idle pipe opacity',
+    group: 'Drawing',
+    description: 'How strongly a pipe without flow shows, from 0 (hidden) to 1 (as a flowing one).',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    defaultValue: 0.35,
+  },
 };
 
 export const displayName = 'Process Flow';
@@ -98,6 +108,7 @@ const actionsOf = (el: FlowEl) => el.onClick?.onClick ?? [];
 export default function ProcessFlow({ properties, layout }: HmiWidgetProps) {
   const data = useMemo(() => readLayout(properties?.layout), [properties?.layout]);
   const animate = usePropBoolean(properties, 'animate', true);
+  const idlePipeOpacity = usePropNumber(properties, 'idlePipeOpacity', null);
   const uid = useRef(`pf${Math.random().toString(36).slice(2, 8)}`).current;
   const scope = useHmiScope();
   const evalCtx = useEvalContext();
@@ -192,7 +203,13 @@ export default function ProcessFlow({ properties, layout }: HmiWidgetProps) {
 
   const pad = 20;
   return (
-    <div className="hmi-component hmi-process-flow" style={selfLayoutStyle(layout)}>
+    <div
+      className="hmi-component hmi-process-flow"
+      style={{
+        ...selfLayoutStyle(layout),
+        ...(idlePipeOpacity != null && { '--pf-pipe-idle-opacity': String(idlePipeOpacity) }),
+      }}
+    >
       {feeds}
       <svg
         className={`hmi-process-flow__svg${animate ? ' pf-run' : ''}`}
