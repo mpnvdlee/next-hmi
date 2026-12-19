@@ -920,7 +920,13 @@
           {
             "key": "text",
             "label": "Text",
-            "type": "String",
+            "type": "String | Float | Integer",
+            "group": "Content"
+          },
+          {
+            "key": "decimals",
+            "label": "Decimal places",
+            "type": "Integer",
             "group": "Content"
           },
           {

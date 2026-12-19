@@ -1,6 +1,15 @@
 /* @jsxRuntime classic */
 export const schema = {
-  text: { type: 'string' as const, label: 'Text', group: 'Content' },
+  text: { type: ['string', 'float', 'integer'] as const, label: 'Text', group: 'Content' },
+  decimals: {
+    type: 'integer' as const,
+    label: 'Decimal places',
+    group: 'Content',
+    min: 0,
+    max: 6,
+    step: 1,
+    description: 'For a number: how many digits after the comma. Empty shows the digits it has.',
+  },
   typography: {
     type: 'string' as const,
     format: 'select' as const,
@@ -85,7 +94,11 @@ const ALIGN = ['left', 'center', 'right'];
 
 export default function Label({ properties, layout }: HmiWidgetProps) {
   const evalCtx = useEvalContext();
-  const text = getPropString(properties, 'text', '', evalCtx);
+  const decimals = getPropNumber(properties, 'decimals', NaN, evalCtx);
+  const number = Number.isNaN(decimals) ? NaN : getPropNumber(properties, 'text', NaN, evalCtx);
+  const text = Number.isNaN(number)
+    ? getPropString(properties, 'text', '', evalCtx)
+    : formatNumber(number, decimals);
   const typography = getPropString(properties, 'typography', 'body', evalCtx);
   const align = getPropString(properties, 'align', 'left', evalCtx);
   const wrap = getPropString(properties, 'wrap', 'wrap', evalCtx);

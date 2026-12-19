@@ -258,7 +258,8 @@ Text in one of the theme typography combos, with translation support.
 
 | Property | Label | Type |
 |---|---|---|
-| `text` | Text | `String` |
+| `text` | Text | `String | Float | Integer` |
+| `decimals` | Decimal places | `Integer` |
 | `typography` | Typography | `String` |
 | `color` | Color | `color` |
 | `align` | Content alignment | `String` |

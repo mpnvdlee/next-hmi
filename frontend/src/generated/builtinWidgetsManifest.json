@@ -303,7 +303,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "19fd8cc1aa37eefa",
+    "buildTs": "53dc1f8d4d1bc08d",
     "displayName": null,
     "hostsChildren": null,
     "flowsChildren": null,
@@ -311,7 +311,14 @@
     "category": "Content & controls",
     "schema": {
       "text": {
-        "type": "string"
+        "type": [
+          "string",
+          "float",
+          "integer"
+        ]
+      },
+      "decimals": {
+        "type": "integer"
       },
       "typography": {
         "type": "string"
@@ -402,7 +409,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "ca08b75ed0b0be8d",
+    "buildTs": "514ffd1be2219f36",
     "displayName": "Process Flow",
     "hostsChildren": null,
     "flowsChildren": null,

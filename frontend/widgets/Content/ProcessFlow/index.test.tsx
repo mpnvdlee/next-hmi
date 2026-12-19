@@ -114,6 +114,23 @@ describe('ProcessFlow', () => {
     expect(flowing(container)).toBe(0);
   });
 
+  it("writes an instrument's value with a decimal comma", () => {
+    const layout = line();
+    layout.els.push({
+      id: 'i1',
+      type: 'sym',
+      kind: 'inst_tt',
+      x: 0,
+      y: 300,
+      w: 42,
+      h: 42,
+      value: 21.25,
+      unit: '°C',
+    });
+    renderFlow({ layout });
+    expect(screen.getByText('21,3°C')).toBeInTheDocument();
+  });
+
   it('shows bound text on labels and vessel names', () => {
     const layout = line();
     layout.els.push({ id: 'l1', type: 'label', x: 0, y: 300, w: 90, h: 20, name: 'static' });

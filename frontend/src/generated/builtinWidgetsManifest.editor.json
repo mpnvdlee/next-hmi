@@ -589,6 +589,14 @@
         "label": "Text",
         "group": "Content"
       },
+      "decimals": {
+        "label": "Decimal places",
+        "group": "Content",
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "description": "For a number: how many digits after the comma. Empty shows the digits it has."
+      },
       "typography": {
         "format": "select",
         "label": "Typography",

@@ -13,6 +13,15 @@ describe('Label', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('writes a number with its decimal places', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Label properties={{ text: 3.14159, decimals: 2 }} />
+      </MemoryRouter>,
+    );
+    expect(container).toHaveTextContent('3,14');
+  });
+
   it('applies the typography combo, alignment and overflow classes', () => {
     const { container } = render(
       <MemoryRouter>
