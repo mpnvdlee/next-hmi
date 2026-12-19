@@ -94,11 +94,14 @@ const ALIGN = ['left', 'center', 'right'];
 
 export default function Label({ properties, layout }: HmiWidgetProps) {
   const evalCtx = useEvalContext();
+  const value = usePropVar(properties, 'text');
   const decimals = getPropNumber(properties, 'decimals', NaN, evalCtx);
-  const number = Number.isNaN(decimals) ? NaN : getPropNumber(properties, 'text', NaN, evalCtx);
-  const text = Number.isNaN(number)
-    ? getPropString(properties, 'text', '', evalCtx)
-    : formatNumber(number, decimals);
+  const text =
+    typeof value === 'number'
+      ? formatNumber(value, Number.isNaN(decimals) ? undefined : decimals)
+      : value == null || typeof value === 'object'
+        ? ''
+        : String(value);
   const typography = getPropString(properties, 'typography', 'body', evalCtx);
   const align = getPropString(properties, 'align', 'left', evalCtx);
   const wrap = getPropString(properties, 'wrap', 'wrap', evalCtx);

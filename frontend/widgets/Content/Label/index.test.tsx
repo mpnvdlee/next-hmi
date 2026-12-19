@@ -22,6 +22,15 @@ describe('Label', () => {
     expect(container).toHaveTextContent('3,14');
   });
 
+  it('keeps text that only looks like a number as written', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Label properties={{ text: '007', decimals: 2 }} />
+      </MemoryRouter>,
+    );
+    expect(container).toHaveTextContent(/^007$/);
+  });
+
   it('applies the typography combo, alignment and overflow classes', () => {
     const { container } = render(
       <MemoryRouter>
