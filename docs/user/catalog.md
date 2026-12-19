@@ -339,6 +339,8 @@ Plots recorded tag history over selectable time ranges, or buffers live values w
 | `liveWindow` | Live window (s) | `Integer` |
 | `liveMaxSamples` | Max samples per variable | `Integer` |
 | `showControls` | Show zoom buttons | `Boolean` |
+| `controlSize` | Zoom button size | `String` |
+| `series` | Series | `item-list` |
 | `seriesColors` | Line colors | `String` |
 | `visible` | Visible | `Boolean` |
 | `interactable` | Interactable | `Boolean` |

@@ -36,20 +36,38 @@
 }
 
 .hmi-trend-chart__controls {
+  --hmi-trend-chart-control-height: var(--hmi-select-height);
   display: flex;
   gap: var(--hmi-space-tight);
   flex-wrap: wrap;
   margin-bottom: var(--hmi-space-sm);
 }
 
+.hmi-trend-chart__controls--medium {
+  --hmi-trend-chart-control-height: 40px;
+}
+
+.hmi-trend-chart__controls--touch {
+  --hmi-trend-chart-control-height: 48px;
+}
+
 .hmi-trend-chart__range {
   all: unset;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--hmi-trend-chart-control-height);
   font-size: var(--hmi-type-caption-size);
-  padding: var(--hmi-space-hair) var(--hmi-space-sm);
+  padding: 0 var(--hmi-space-sm);
   border-radius: var(--hmi-radius-sm);
   cursor: pointer;
   color: var(--hmi-text-muted);
   background: transparent;
+}
+
+.hmi-trend-chart__controls--touch .hmi-trend-chart__range {
+  padding: 0 var(--hmi-space-md);
+  font-size: var(--hmi-type-body-size);
 }
 
 .hmi-trend-chart__range--active {

@@ -42,8 +42,11 @@ Add a **Trend Chart** widget ([catalog](catalog.md#trend-chart)) and set:
 - **Variables** — one row per line on the chart, added with **+ Add** and set from the row's own dropdown, which lists exactly the variables you added in the Historian area — a tag that is not logged has nothing to draw. The `⌃` / `⌄` buttons move a line up or down, and **Line colors** follows that order. (A **Live buffer** chart picks from the whole variable tree instead, through the usual `✎` binding picker — it reads values off the connection and needs no history at all. Its time axis is fixed: the last **Live window (s)** seconds up to now, and a line whose value holds still runs on flat to now. A change draws as a step, since the value held until it changed. A Boolean draws as 0 and 1.)
 - **Default time range** — the window the chart opens on, from **1 min** to **30 days**.
 - **Refresh interval (s)** — how often it re-queries. `10` by default; `0` freezes it on the first query, which suits a report screen.
-- **Show zoom buttons** — adds the range controls so the operator can widen or narrow the window themselves.
-- **Line colors** — comma-separated colours matched to the variable list in order (`#2563eb, #dc2626`). Leave it empty to use the theme's series colours.
+- **Show zoom buttons** — adds the range controls so the operator can widen or narrow the window themselves. **Zoom button size** makes them Compact (32 px), Medium (40 px) or Touch (48 px) high.
+- **Series** — a name and a colour per line, as a list of `{ "variable", "name", "color" }` entries matched to the variables by their path: `[{ "variable": "LinePLC:Tank/Level", "name": { "$loc": "Level" }, "color": "#2563eb" }]`. The name shows in the legend and the tooltip and may be any source, a translation included. A line without an entry is named after the last part of its path (`Level` for `LinePLC:Tank/Level`).
+- **Line colors** — comma-separated colours matched to the variable list in order (`#2563eb, #dc2626`), for the lines **Series** gives no colour. Leave it empty to use the theme's series colours.
+
+The chart's own captions (the range buttons, *No data available for the selected time range*) translate through the project's dictionaries, and its time axis and tooltip follow the active language — see [Translations](translations.md#translate-the-products-own-captions).
 
 Long windows are **downsampled** before they reach the browser — a 30-day query returns a few hundred points, not a million — so the widget stays responsive at any range. A chart reads at most 32 variables; with more it shows the warning *This chart asks for too much data. It shows at most 32 variables.* instead of drawing, and stops asking the historian until its variables or range change.
 

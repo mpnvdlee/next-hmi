@@ -90,12 +90,33 @@ export const schema = {
     defaultValue: false,
     visibleWhen: { property: 'source', notEquals: 'live' },
   },
+  controlSize: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Zoom button size',
+    group: 'Appearance',
+    defaultValue: 'compact',
+    description: 'Button height: Compact 32 px, Medium 40 px, Touch 48 px for a finger.',
+    visibleWhen: { property: 'showControls', equals: true },
+    options: [
+      { label: 'Compact', value: 'compact' },
+      { label: 'Medium', value: 'medium' },
+      { label: 'Touch', value: 'touch' },
+    ],
+  },
+  series: {
+    type: 'item-list',
+    label: 'Series',
+    group: 'Appearance',
+    description:
+      'Names and colours per line: one entry { variable, name, color } per variable it styles, matched by the variable path. The name may be any source, a translation included. A line without an entry is named after the last part of its path.',
+  },
   seriesColors: {
     type: 'string' as const,
     label: 'Line colors',
     group: 'Appearance',
     description:
-      'Comma-separated colours, one per series. Left empty, the theme series palette is used.',
+      'Comma-separated colours, one per line in order, for lines Series gives no colour. Left empty, the theme series palette is used.',
   },
 };
 
@@ -131,16 +152,24 @@ const TIME_RANGES: Record<string, { label: string; ms: number }> = {
   '30d': { label: '30 days', ms: 2592000000 },
 };
 
-// Built once: `toLocaleTimeString` with options constructs a fresh formatter
-// on every call, and the axis formats every tick on every render — that alone
-// was most of the chart's first-mount cost.
-const TICK_SECONDS = new Intl.DateTimeFormat([], {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-});
-const TICK_MINUTES = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' });
-const TICK_DAYS = new Intl.DateTimeFormat([], { month: 'short', day: 'numeric' });
+/** The axis formatters in `locale`. Built once per language: `toLocaleTimeString`
+ *  with options constructs a fresh formatter on every call, and the axis formats
+ *  every tick on every render — that alone was most of the chart's first-mount cost. */
+function tickFormats(locale: string | undefined) {
+  return {
+    seconds: new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }),
+    minutes: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
+    days: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }),
+  };
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
 
 interface SeriesPoint {
   t: number;
@@ -181,6 +210,9 @@ function LiveSampler({
 
 export default function TrendChart({ properties, layout }: HmiWidgetProps) {
   const evalCtx = useEvalContext();
+  const t = useUiText();
+  const locale = useUiLocale();
+  const ticks = useMemo(() => tickFormats(locale), [locale]);
   // .hmi-plot-surface opts this subtree into the suppressed-recharts-outline
   // rule in hmi.css so only chart widgets lose the focus ring, not the app.
   const wrapStyle = selfLayoutStyle(layout);
@@ -199,6 +231,7 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
   const defaultTimeRange = getPropString(properties, 'timeRange', '1h', evalCtx);
   const refreshInterval = getPropNumber(properties, 'refreshInterval', 10, evalCtx);
   const showControls = !isLive && getPropBoolean(properties, 'showControls', false, evalCtx);
+  const controlSize = getPropString(properties, 'controlSize', 'compact', evalCtx);
   const liveWindow = getPropNumber(properties, 'liveWindow', 300, evalCtx);
   const liveMaxSamples = getPropNumber(properties, 'liveMaxSamples', 300, evalCtx);
 
@@ -220,6 +253,7 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
         : COLORS,
     [colorsRaw],
   );
+  const { items: seriesItems } = useItemListProp(properties, 'series');
 
   const [series, setSeries] = useState<Series[]>([]);
   const [loading, setLoading] = useState(true);
@@ -339,6 +373,17 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
 
   const activeSeries = isLive ? liveSeries : series;
 
+  // Recomputed each render: a `$loc` name follows a language switch.
+  const lines = activeSeries.map((s, i) => {
+    const entry = seriesItems.find((e) => isRecord(e) && e.variable === s.variable) as
+      Record<string, unknown> | undefined;
+    const path = parseVarKey(s.variable).path;
+    return {
+      name: getPropString(entry, 'name', '', evalCtx) || path.slice(path.lastIndexOf('/') + 1),
+      color: getPropString(entry, 'color', '', evalCtx) || colors[i % colors.length],
+    };
+  });
+
   const chartData = useMemo<ChartRow[]>(() => {
     if (!activeSeries.length) return [];
     const merged: Record<number, ChartRow> = {};
@@ -361,28 +406,11 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
     (ts: number) => {
       // A live buffer spans minutes, not hours: minute resolution would label
       // every tick identically.
-      if (isLive) return TICK_SECONDS.format(ts);
+      if (isLive) return ticks.seconds.format(ts);
       const rangeMs = TIME_RANGES[timeRange]?.ms || 3600000;
-      return (rangeMs <= 86400000 ? TICK_MINUTES : TICK_DAYS).format(ts);
+      return (rangeMs <= 86400000 ? ticks.minutes : ticks.days).format(ts);
     },
-    [timeRange, isLive],
-  );
-
-  const tooltipFormatter = useCallback(
-    (value: unknown, name: unknown) => {
-      const idx = parseInt(String(name).replace('v', ''), 10);
-      const label = activeSeries[idx]?.variable || String(name);
-      return [typeof value === 'number' ? formatNumber(value, 2) : String(value), label];
-    },
-    [activeSeries],
-  );
-
-  const legendFormatter = useCallback(
-    (value: unknown) => {
-      const idx = parseInt(String(value).replace('v', ''), 10);
-      return activeSeries[idx]?.variable || String(value);
-    },
-    [activeSeries],
+    [timeRange, isLive, ticks],
   );
 
   // Rendered in the empty branch too — the buffer only fills while its
@@ -403,7 +431,7 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
   if (!isLive && loading) {
     return (
       <div className={ROOT_CLASS} style={wrapStyle}>
-        <div className="hmi-trend-chart__placeholder">Loading trend data...</div>
+        <div className="hmi-trend-chart__placeholder">{t('Loading trend data...')}</div>
       </div>
     );
   }
@@ -412,7 +440,7 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
     return (
       <div className={ROOT_CLASS} style={wrapStyle}>
         <div className="hmi-trend-chart__placeholder">
-          Configure variables to display trend data
+          {t('Configure variables to display trend data')}
         </div>
       </div>
     );
@@ -423,7 +451,7 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
       <div className={ROOT_CLASS} style={wrapStyle}>
         <div className="hmi-trend-chart__placeholder">
           <p className="hmi-trend-chart__refused">
-            This chart asks for too much data. It shows at most 32 variables.
+            {t('This chart asks for too much data. It shows at most 32 variables.')}
           </p>
         </div>
       </div>
@@ -435,7 +463,7 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
       <div className={ROOT_CLASS} style={wrapStyle}>
         {samplers}
         <div className="hmi-trend-chart__placeholder">
-          {isLive ? 'Waiting for live data...' : 'No data available for the selected time range'}
+          {t(isLive ? 'Waiting for live data...' : 'No data available for the selected time range')}
         </div>
       </div>
     );
@@ -445,14 +473,14 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
     <div className={ROOT_CLASS} style={wrapStyle}>
       {samplers}
       {showControls && (
-        <div className="hmi-trend-chart__controls">
+        <div className={`hmi-trend-chart__controls hmi-trend-chart__controls--${controlSize}`}>
           {Object.entries(TIME_RANGES).map(([key, r]) => (
             <button
               key={key}
               className={`hmi-trend-chart__range${activeRange === key ? ' hmi-trend-chart__range--active' : ''}`}
               onClick={() => setActiveRange(key)}
             >
-              {r.label}
+              {t(r.label)}
             </button>
           ))}
         </div>
@@ -494,8 +522,10 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
             domain={['auto', 'auto']}
           />
           <Recharts.Tooltip
-            formatter={tooltipFormatter}
-            labelFormatter={(ts: unknown) => new Date(ts as number).toLocaleString()}
+            formatter={(value: unknown) =>
+              typeof value === 'number' ? formatNumber(value, 2) : String(value)
+            }
+            labelFormatter={(ts: unknown) => new Date(ts as number).toLocaleString(locale)}
             contentStyle={{
               background: 'var(--hmi-surface)',
               border: '1px solid var(--hmi-border)',
@@ -504,7 +534,6 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
             }}
           />
           <Recharts.Legend
-            formatter={legendFormatter}
             wrapperStyle={{
               fontSize: 'var(--hmi-type-caption-size)',
               paddingTop: 'var(--hmi-space-tight)',
@@ -517,7 +546,8 @@ export default function TrendChart({ properties, layout }: HmiWidgetProps) {
               // steps there instead of ramping from the previous change.
               type={isLive ? 'stepAfter' : 'linear'}
               dataKey={`v${i}`}
-              stroke={colors[i % colors.length]}
+              name={lines[i].name}
+              stroke={lines[i].color}
               fill="none"
               strokeWidth={2}
               dot={false}

@@ -20,8 +20,18 @@ import TrendChart, { schema } from './index';
       {children}
     </div>
   ),
-  Line: ({ dataKey, type }: { dataKey: string; type: string }) => (
-    <div data-testid={`line-${dataKey}`} data-type={type} />
+  Line: ({
+    dataKey,
+    type,
+    name,
+    stroke,
+  }: {
+    dataKey: string;
+    type: string;
+    name: string;
+    stroke: string;
+  }) => (
+    <div data-testid={`line-${dataKey}`} data-type={type} data-name={name} data-stroke={stroke} />
   ),
   XAxis: ({ domain }: { domain: unknown[] }) => (
     <div data-testid="x-axis" data-domain={JSON.stringify(domain)} />
@@ -159,6 +169,28 @@ describe('TrendChart', () => {
     await waitFor(() => expect(screen.getByTestId('line-chart')).toBeInTheDocument());
     expect(screen.getByTestId('line-chart')).toHaveAttribute('data-points', '2');
     expect(screen.getByTestId('line-v0')).toHaveAttribute('data-type', 'linear');
+  });
+
+  it('names and colours a line from its Series entry, else by the last part of its path', async () => {
+    vi.stubGlobal(
+      'fetch',
+      mockFetchOnce({
+        series: [
+          { variable: 'PLC:Tank/Level', data: [{ t: 1, v: 10 }] },
+          { variable: 'PLC:Tank/Temp', data: [{ t: 1, v: 20 }] },
+        ],
+      }),
+    );
+    renderTrendChart({
+      variables: 'PLC:Tank/Level, PLC:Tank/Temp',
+      series: { $static: [{ variable: 'PLC:Tank/Temp', name: 'Temperature', color: '#f00' }] },
+    });
+
+    await waitFor(() => expect(screen.getByTestId('line-v1')).toBeInTheDocument());
+    expect(screen.getByTestId('line-v0')).toHaveAttribute('data-name', 'Level');
+    expect(screen.getByTestId('line-v0')).toHaveAttribute('data-stroke', 'var(--hmi-series-1)');
+    expect(screen.getByTestId('line-v1')).toHaveAttribute('data-name', 'Temperature');
+    expect(screen.getByTestId('line-v1')).toHaveAttribute('data-stroke', '#f00');
   });
 
   it('requests the configured variables and time range from the historian API', async () => {

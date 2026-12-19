@@ -1255,6 +1255,19 @@
             "defaultValue": false
           },
           {
+            "key": "controlSize",
+            "label": "Zoom button size",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "compact"
+          },
+          {
+            "key": "series",
+            "label": "Series",
+            "type": "item-list",
+            "group": "Appearance"
+          },
+          {
             "key": "seriesColors",
             "label": "Line colors",
             "type": "String",

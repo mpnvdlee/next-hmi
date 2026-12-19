@@ -1010,10 +1010,40 @@
           "notEquals": "live"
         }
       },
+      "controlSize": {
+        "format": "select",
+        "label": "Zoom button size",
+        "group": "Appearance",
+        "defaultValue": "compact",
+        "description": "Button height: Compact 32 px, Medium 40 px, Touch 48 px for a finger.",
+        "visibleWhen": {
+          "property": "showControls",
+          "equals": true
+        },
+        "options": [
+          {
+            "label": "Compact",
+            "value": "compact"
+          },
+          {
+            "label": "Medium",
+            "value": "medium"
+          },
+          {
+            "label": "Touch",
+            "value": "touch"
+          }
+        ]
+      },
+      "series": {
+        "label": "Series",
+        "group": "Appearance",
+        "description": "Names and colours per line: one entry { variable, name, color } per variable it styles, matched by the variable path. The name may be any source, a translation included. A line without an entry is named after the last part of its path."
+      },
       "seriesColors": {
         "label": "Line colors",
         "group": "Appearance",
-        "description": "Comma-separated colours, one per series. Left empty, the theme series palette is used."
+        "description": "Comma-separated colours, one per line in order, for lines Series gives no colour. Left empty, the theme series palette is used."
       }
     }
   },
