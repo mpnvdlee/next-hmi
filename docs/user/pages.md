@@ -176,7 +176,7 @@ page itself.
 
 You don't hand-wire links. Navigation widgets read the page tree and stay in sync as it changes. Add whichever fits the layout:
 
-- **Navigation Menu** — A sidebar or top-bar menu that mirrors the page tree automatically. Choose orientation, icon/label display, flat vs. tree hierarchy, and how sub-menus expand.
+- **Navigation Menu** — A sidebar or top-bar menu that mirrors the page tree automatically. Choose orientation, icon/label display (**Icon over label** stacks a small caption under each icon, as a tab bar does), flat vs. tree hierarchy, and how sub-menus expand. **Active style** marks the current page with a left bar, a tinted background, an underline or a **Solid** fill; **Background**, **Text color**, **Active color** and **Active text color** recolour the menu, each falling back to the theme when left empty.
 - **Tab Bar** — Switches between the sibling pages of a group as tabs — ideal inside a page group.
 - **Breadcrumb** — Shows the trail of pages leading to the current one, with an optional home icon.
 - **Page Navigator** — Previous / next controls that step through the pages of a page

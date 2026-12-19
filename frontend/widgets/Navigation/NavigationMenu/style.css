@@ -3,11 +3,24 @@
    widget — including the Hug the panel shows as the default, which a hard
    `width: 100%` used to override whatever the author (or their container's
    Align) asked for. */
+/* The colour props arrive as --hmi-navmenu-bg / -text / -active / -active-text,
+   set only when given; unset, each falls back to the theme token it replaces.
+   The flyout is portalled out of the menu, so it derives its own copy. */
+.hmi-navmenu,
+.hmi-navmenu__flyout {
+  --hmi-navmenu-accent: var(--hmi-navmenu-active, var(--hmi-accent));
+  --hmi-navmenu-accent-soft: color-mix(in oklch, var(--hmi-navmenu-accent) 12%, var(--hmi-surface));
+  --hmi-navmenu-accent-ink: var(
+    --hmi-navmenu-active-text,
+    color-mix(in oklch, var(--hmi-navmenu-accent) 80%, black)
+  );
+}
+
 .hmi-navmenu {
   display: flex;
   flex-direction: column;
   gap: var(--hmi-space-tight);
-  background: transparent;
+  background: var(--hmi-navmenu-bg, transparent);
   overflow-y: auto;
   overflow-x: hidden;
   flex-shrink: 0;
@@ -20,7 +33,7 @@
    box against the Layout panel, which is the one thing this widget must not
    do. */
 [data-region] > .hmi-preview-node > .hmi-navmenu {
-  background: var(--hmi-surface);
+  background: var(--hmi-navmenu-bg, var(--hmi-surface));
   border-right: 1px solid var(--hmi-border);
 }
 
@@ -48,7 +61,7 @@
 }
 
 .hmi-navmenu__toggle:active {
-  background: var(--hmi-accent-soft);
+  background: var(--hmi-navmenu-accent-soft);
 }
 
 .hmi-navmenu__toggle:focus-visible,
@@ -69,7 +82,7 @@
   border: none;
   border-radius: var(--hmi-radius-sm);
   background: none;
-  color: var(--hmi-text-2);
+  color: var(--hmi-navmenu-text, var(--hmi-text-2));
   text-decoration: none;
   text-align: left;
   font-size: var(--hmi-type-body-size);
@@ -110,7 +123,7 @@
 }
 
 .hmi-navmenu__expand:active {
-  background: var(--hmi-accent-soft);
+  background: var(--hmi-navmenu-accent-soft);
 }
 
 .hmi-navmenu__link--child {
@@ -152,16 +165,16 @@
 
 .hmi-navmenu__link:hover {
   background: var(--hmi-surface-3);
-  color: var(--hmi-text);
+  color: var(--hmi-navmenu-text, var(--hmi-text));
 }
 
 .hmi-navmenu__link:active {
-  background: var(--hmi-accent-soft);
+  background: var(--hmi-navmenu-accent-soft);
 }
 
 .hmi-navmenu__link--active {
-  color: var(--hmi-accent-ink);
-  background: var(--hmi-accent-soft);
+  color: var(--hmi-navmenu-accent-ink);
+  background: var(--hmi-navmenu-accent-soft);
 }
 
 /* Left-border variant: a bar inset from the pill's rounded corners rather than
@@ -174,12 +187,12 @@
   bottom: var(--hmi-space-md);
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--hmi-accent);
+  background: var(--hmi-navmenu-accent);
 }
 
 .hmi-navmenu__link--active:hover {
-  background: var(--hmi-accent-soft);
-  color: var(--hmi-accent-ink);
+  background: var(--hmi-navmenu-accent-soft);
+  color: var(--hmi-navmenu-accent-ink);
 }
 
 .hmi-navmenu__icon {
@@ -208,7 +221,7 @@
 }
 
 .hmi-navmenu__link--active .hmi-navmenu__icon--letter {
-  background: var(--hmi-accent);
+  background: var(--hmi-navmenu-accent);
   color: var(--hmi-accent-on);
 }
 
@@ -230,16 +243,40 @@
 
 /* ── Active style variants ─────────────────────────────────────────────── */
 .hmi-navmenu__link--active-bg {
-  background: var(--hmi-accent-soft);
+  background: var(--hmi-navmenu-accent-soft);
 }
 
 .hmi-navmenu__link--active-underline {
   background: transparent;
-  box-shadow: inset 0 -2px 0 0 var(--hmi-accent);
+  box-shadow: inset 0 -2px 0 0 var(--hmi-navmenu-accent);
+}
+
+.hmi-navmenu__link--active-solid,
+.hmi-navmenu__link--active-solid:hover {
+  background: var(--hmi-navmenu-accent);
+  color: var(--hmi-navmenu-active-text, var(--hmi-accent-on));
 }
 
 .hmi-navmenu__link--active-bg::before,
-.hmi-navmenu__link--active-underline::before {
+.hmi-navmenu__link--active-underline::before,
+.hmi-navmenu__link--active-solid::before {
+  display: none;
+}
+
+/* ── Icon over label: a tab-bar button, the caption under its icon ────── */
+.hmi-navmenu--icon-over-label .hmi-navmenu__link {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--hmi-space-hair);
+  text-align: center;
+}
+
+.hmi-navmenu--icon-over-label .hmi-navmenu__title {
+  flex: none;
+  font-size: var(--hmi-type-caption-size);
+}
+
+.hmi-navmenu--icon-over-label .hmi-navmenu__link--active::before {
   display: none;
 }
 
@@ -263,7 +300,7 @@
 }
 
 .hmi-navmenu--horizontal .hmi-navmenu__link--active {
-  border-bottom-color: var(--hmi-accent);
+  border-bottom-color: var(--hmi-navmenu-accent);
 }
 
 .hmi-navmenu--horizontal .hmi-navmenu__link--active::before,
@@ -321,7 +358,7 @@
   flex-direction: column;
   min-width: 180px;
   padding: var(--hmi-space-tight) 0;
-  background: var(--hmi-surface);
+  background: var(--hmi-navmenu-bg, var(--hmi-surface));
   border: 1px solid var(--hmi-border);
   border-radius: var(--hmi-radius);
   box-shadow: var(--hmi-modal-shadow);

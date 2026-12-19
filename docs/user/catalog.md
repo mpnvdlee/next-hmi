@@ -709,6 +709,10 @@ Sidebar or top-bar menu mirroring the page tree, with rich display options.
 | `submenuMode` | Submenu mode | `String` |
 | `iconStrategy` | Icon strategy | `String` |
 | `activeStyle` | Active style | `String` |
+| `background` | Background | `color` |
+| `textColor` | Text color | `color` |
+| `activeColor` | Active color | `color` |
+| `activeTextColor` | Active text color | `color` |
 | `groupExpansion` | Group expansion | `String` |
 | `showSearch` | Show search | `Boolean` |
 | `collapsed` | Collapsed | `Boolean` |

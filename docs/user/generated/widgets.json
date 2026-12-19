@@ -2912,6 +2912,30 @@
             "defaultValue": "left-border"
           },
           {
+            "key": "background",
+            "label": "Background",
+            "type": "color",
+            "group": "Appearance"
+          },
+          {
+            "key": "textColor",
+            "label": "Text color",
+            "type": "color",
+            "group": "Appearance"
+          },
+          {
+            "key": "activeColor",
+            "label": "Active color",
+            "type": "color",
+            "group": "Appearance"
+          },
+          {
+            "key": "activeTextColor",
+            "label": "Active text color",
+            "type": "color",
+            "group": "Appearance"
+          },
+          {
             "key": "groupExpansion",
             "label": "Group expansion",
             "type": "String",

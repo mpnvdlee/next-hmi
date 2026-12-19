@@ -3143,6 +3143,10 @@
             "value": "icon-label"
           },
           {
+            "label": "Icon over label",
+            "value": "icon-over-label"
+          },
+          {
             "label": "Icon only",
             "value": "icon-only"
           },
@@ -3225,8 +3229,33 @@
           {
             "label": "Underline",
             "value": "underline"
+          },
+          {
+            "label": "Solid",
+            "value": "solid"
           }
         ]
+      },
+      "background": {
+        "label": "Background",
+        "group": "Appearance",
+        "description": "Behind the whole menu. Empty: none, or the surface colour as a shell sidebar."
+      },
+      "textColor": {
+        "label": "Text color",
+        "defaultToken": "--hmi-text-2",
+        "group": "Appearance"
+      },
+      "activeColor": {
+        "label": "Active color",
+        "defaultToken": "--hmi-accent",
+        "group": "Appearance",
+        "description": "The active item's bar, underline or fill, and its tint."
+      },
+      "activeTextColor": {
+        "label": "Active text color",
+        "group": "Appearance",
+        "description": "The active item's text. Empty: a dark shade of Active color, white on Solid."
       },
       "groupExpansion": {
         "format": "select",

@@ -37,6 +37,7 @@ export const schema = {
     defaultValue: 'icon-label',
     options: [
       { label: 'Icon + label', value: 'icon-label' },
+      { label: 'Icon over label', value: 'icon-over-label' },
       { label: 'Icon only', value: 'icon-only' },
       { label: 'Label only', value: 'label-only' },
     ],
@@ -86,7 +87,33 @@ export const schema = {
       { label: 'Left border', value: 'left-border' },
       { label: 'Background', value: 'background' },
       { label: 'Underline', value: 'underline' },
+      { label: 'Solid', value: 'solid' },
     ],
+  },
+  background: {
+    type: 'color' as const,
+    label: 'Background',
+    group: 'Appearance',
+    description: 'Behind the whole menu. Empty: none, or the surface colour as a shell sidebar.',
+  },
+  textColor: {
+    type: 'color' as const,
+    label: 'Text color',
+    defaultToken: '--hmi-text-2',
+    group: 'Appearance',
+  },
+  activeColor: {
+    type: 'color' as const,
+    label: 'Active color',
+    defaultToken: '--hmi-accent',
+    group: 'Appearance',
+    description: "The active item's bar, underline or fill, and its tint.",
+  },
+  activeTextColor: {
+    type: 'color' as const,
+    label: 'Active text color',
+    group: 'Appearance',
+    description: "The active item's text. Empty: a dark shade of Active color, white on Solid.",
   },
   groupExpansion: {
     type: 'String' as const,
@@ -126,11 +153,11 @@ export const icon = { type: 'builtin', name: 'sidebar-simple' } as const;
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type Orientation = 'vertical' | 'horizontal';
-type DisplayMode = 'icon-label' | 'icon-only' | 'label-only';
+type DisplayMode = 'icon-label' | 'icon-over-label' | 'icon-only' | 'label-only';
 type Hierarchy = 'flat' | 'tree';
 type SubmenuMode = 'flyout' | 'inline-expand' | 'auto';
 type IconStrategy = 'configured' | 'first-letter' | 'none';
-type ActiveStyle = 'left-border' | 'background' | 'underline';
+type ActiveStyle = 'left-border' | 'background' | 'underline' | 'solid';
 type Mode = 'auto' | 'manual';
 type GroupExpansion = 'auto' | 'all-expanded' | 'all-collapsed' | 'remember';
 
@@ -329,6 +356,18 @@ export default function NavigationMenu({ properties, layout }: HmiWidgetProps = 
     'auto',
     evalCtx,
   ) as GroupExpansion;
+  // Set only when given, so the stylesheet's theme tokens show otherwise. The
+  // flyout is portalled out of the menu, so it takes them too.
+  const colorVars: Record<string, string> = {};
+  for (const [key, cssVar] of [
+    ['background', '--hmi-navmenu-bg'],
+    ['textColor', '--hmi-navmenu-text'],
+    ['activeColor', '--hmi-navmenu-active'],
+    ['activeTextColor', '--hmi-navmenu-active-text'],
+  ]) {
+    const color = getPropString(properties, key, '', evalCtx);
+    if (color) colorVars[cssVar] = color;
+  }
 
   // Optional bottom slot — accepts a single widget node (authored via JSON).
   const footerSlot = properties?.footerSlot as WidgetConfig | null | undefined;
@@ -427,6 +466,8 @@ export default function NavigationMenu({ properties, layout }: HmiWidgetProps = 
         return ' hmi-navmenu__link--active hmi-navmenu__link--active-bg';
       case 'underline':
         return ' hmi-navmenu__link--active hmi-navmenu__link--active-underline';
+      case 'solid':
+        return ' hmi-navmenu__link--active hmi-navmenu__link--active-solid';
       case 'left-border':
       default:
         return ' hmi-navmenu__link--active';
@@ -674,13 +715,14 @@ export default function NavigationMenu({ properties, layout }: HmiWidgetProps = 
     'hmi-component',
     'hmi-navmenu',
     orientation === 'horizontal' ? 'hmi-navmenu--horizontal' : '',
+    display === 'icon-over-label' ? 'hmi-navmenu--icon-over-label' : '',
     collapsed ? 'hmi-navmenu--collapsed' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   return (
-    <nav className={navClassName} style={selfLayoutStyle(layout)}>
+    <nav className={navClassName} style={{ ...selfLayoutStyle(layout), ...colorVars }}>
       {orientation === 'vertical' && !hasExternalCollapsed && (
         <button
           className="hmi-navmenu__toggle"
@@ -711,7 +753,12 @@ export default function NavigationMenu({ properties, layout }: HmiWidgetProps = 
 
       {/* Flyout panel */}
       {flyout && effectiveSubmenuMode === 'flyout' && (
-        <FlyoutPanel rect={flyout.rect} orientation={orientation} onDismiss={closeFlyout}>
+        <FlyoutPanel
+          rect={flyout.rect}
+          orientation={orientation}
+          colorVars={colorVars}
+          onDismiss={closeFlyout}
+        >
           {(() => {
             const groupNode = findGroupById(visiblePages, flyout.parentId);
             if (!groupNode) return null;
@@ -730,11 +777,13 @@ export default function NavigationMenu({ properties, layout }: HmiWidgetProps = 
 function FlyoutPanel({
   rect,
   orientation,
+  colorVars,
   onDismiss,
   children,
 }: {
   rect: AnchorRect;
   orientation: Orientation;
+  colorVars: Record<string, string>;
   onDismiss: () => void;
   children?: unknown;
 }) {
@@ -763,7 +812,7 @@ function FlyoutPanel({
   }, [ref, onDismiss]);
 
   return createPortal(
-    <div ref={ref} className="hmi-navmenu__flyout" style={style}>
+    <div ref={ref} className="hmi-navmenu__flyout" style={{ ...style, ...colorVars }}>
       {children}
     </div>,
     document.body,

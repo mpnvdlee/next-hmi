@@ -580,6 +580,35 @@ describe('NavigationMenu layout', () => {
     expect(root.style.maxWidth).toBe('400px');
   });
 
+  it('hands only the colours it is given to its stylesheet, and the Solid and icon-over-label classes', () => {
+    useConfigStore.setState({ pages: [mkPage('home', 'Home')] });
+    const { container } = render(
+      <MemoryRouter initialEntries={['/pages/home']}>
+        <Routes>
+          <Route
+            path="/pages/:id"
+            element={
+              <NavigationMenu
+                properties={{
+                  activeColor: '#c00',
+                  activeStyle: 'solid',
+                  display: 'icon-over-label',
+                }}
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.style.getPropertyValue('--hmi-navmenu-active')).toBe('#c00');
+    expect(root.style.getPropertyValue('--hmi-navmenu-bg')).toBe('');
+    expect(root).toHaveClass('hmi-navmenu--icon-over-label');
+    expect(screen.getByRole('button', { name: /Home/ })).toHaveClass(
+      'hmi-navmenu__link--active-solid',
+    );
+  });
+
   it('pins no width of its own, so an unset menu sizes like a literal Hug', () => {
     // The sheet used to carry `width: 100%` (and 200px inside a region), which
     // outranked whatever the Layout panel said — including the Hug the panel

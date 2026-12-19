@@ -1783,7 +1783,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "272cb53b1283e3ca",
+    "buildTs": "e271743d72384d13",
     "displayName": "Navigation Menu",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -1813,6 +1813,18 @@
       },
       "activeStyle": {
         "type": "String"
+      },
+      "background": {
+        "type": "color"
+      },
+      "textColor": {
+        "type": "color"
+      },
+      "activeColor": {
+        "type": "color"
+      },
+      "activeTextColor": {
+        "type": "color"
       },
       "groupExpansion": {
         "type": "String"
