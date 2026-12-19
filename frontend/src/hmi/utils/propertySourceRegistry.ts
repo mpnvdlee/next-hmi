@@ -24,6 +24,7 @@ export type PropertySource =
   | '$user'
   | '$userGroups'
   | '$device'
+  | '$datasource'
   | '$time'
   | '$widgetProp'
   | '$languages'
@@ -145,6 +146,7 @@ export const SOURCE_FIELD_PRODUCES = {
     accounts: 'record-list',
   },
   $device: { hostname: 'string', ipAddress: 'string', macAddress: 'string', language: 'string' },
+  $datasource: { connected: 'boolean', state: 'string' },
   $alarm: {
     text: 'string',
     description: 'string',
@@ -469,6 +471,19 @@ const DESCRIPTORS: PropertySourceDescriptor[] = [
     produces: fieldProduces('$device'),
     createDefault: (_fieldType, _defaultValue, fieldTypes) => ({
       $device: { field: defaultSourceField('$device', fieldTypes, 'hostname') },
+    }),
+  },
+  {
+    source: '$datasource',
+    key: '$datasource',
+    contentTier: 3,
+    label: 'Datasource Status',
+    description: 'Whether the HMI reaches a datasource: connected, disconnected or offline.',
+    short: 'Datasource',
+    abbr: 'DS',
+    produces: fieldProduces('$datasource'),
+    createDefault: (_fieldType, _defaultValue, fieldTypes) => ({
+      $datasource: { name: '', field: defaultSourceField('$datasource', fieldTypes, 'connected') },
     }),
   },
   {

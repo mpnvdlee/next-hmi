@@ -175,6 +175,8 @@ interface EvaluationContext {
    *  empty unless the signed-in user is a user admin. */
   resolveUserAccounts?: () => UserAccount[];
   resolveDevice?: (field: 'hostname' | 'ipAddress' | 'macAddress') => string | null;
+  /** Whether the HMI reaches datasource `name`, for `$datasource`. */
+  resolveDatasourceState?: (name: string) => 'connected' | 'disconnected' | 'offline';
   resolveTime?: (format?: string, timezone?: string) => string | null;
   resolveComponentProp?: (componentId: string, property: string) => unknown;
   resolveAlarmCount?: (filter: 'all' | 'unacked' | AlarmLevel) => number;

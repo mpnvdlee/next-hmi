@@ -246,6 +246,10 @@ export function propertyValuePreview(value: unknown, fieldType?: string, depth =
     const d = obj.$device as { field?: string } | undefined;
     return d?.field ? `device.${d.field}` : 'device(…)';
   }
+  if (key === '$datasource') {
+    const d = obj.$datasource as { name?: string; field?: string } | undefined;
+    return d?.name ? `${d.name}.${d.field ?? 'connected'}` : 'datasource(…)';
+  }
   if (key === '$page') {
     const p = obj.$page as { field?: string; pageId?: string } | undefined;
     if (!p?.field) return 'page(…)';

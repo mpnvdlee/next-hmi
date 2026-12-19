@@ -11,6 +11,7 @@ import {
   AlarmCountEditor,
   AlarmEditor,
   AlarmListEditor,
+  DatasourceStatusEditor,
   DeviceFieldEditor,
   LanguagesEditor,
   LocEditor,
@@ -158,6 +159,9 @@ const SOURCE_EDITORS: Record<PropertySource, SourceEditorRenderer> = {
   $userGroups: ({ value, onChange }) => <UserGroupsEditor value={value} onChange={onChange} />,
   $device: ({ value, onChange, fieldType }) => (
     <DeviceFieldEditor value={value} onChange={onChange} fieldType={fieldType} />
+  ),
+  $datasource: ({ value, onChange, fieldType }) => (
+    <DatasourceStatusEditor value={value} onChange={onChange} fieldType={fieldType} />
   ),
   $time: ({ value, onChange }) => <TimeEditor value={value} onChange={onChange} />,
   $widgetProp: ({ value, onChange, schema, slot }) => (

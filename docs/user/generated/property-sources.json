@@ -143,6 +143,15 @@
     ]
   },
   {
+    "key": "$datasource",
+    "label": "Datasource Status",
+    "description": "Whether the HMI reaches a datasource: connected, disconnected or offline.",
+    "produces": [
+      "boolean",
+      "string"
+    ]
+  },
+  {
     "key": "$time",
     "label": "Current Time",
     "description": "The current date and time in a chosen format.",

@@ -209,7 +209,7 @@ describe('WidgetRenderer', () => {
       useConfigStore
         .getState()
         .setValueMaps([{ id: 'm', type: 'Integer', cases: [{ when: 1, then: UNACKED }] }]);
-      useVariableStore.setState({ values: { 'PLC:A': 1 } });
+      useVariableStore.setState({ values: { 'PLC:A': 1 }, wsConnected: true, opcuaConnected: {} });
     });
 
     it.each([
@@ -222,6 +222,12 @@ describe('WidgetRenderer', () => {
             active: [{ id: 'a', code: 'P-1', level: 'error' } as AlarmInstance],
           }),
         'P-1',
+      ],
+      [
+        '$datasource',
+        { $datasource: { name: 'Line2', field: 'state' } },
+        () => useVariableStore.getState().setOpcuaConnected('Line2', false),
+        'disconnected',
       ],
       [
         '$widgetProp',

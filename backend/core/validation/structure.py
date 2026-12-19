@@ -80,6 +80,7 @@ PROPERTY_SOURCE_KEYS = frozenset({
     "$user",
     "$userGroups",
     "$device",
+    "$datasource",
     "$time",
     "$urlParam",
     "$pageIsActive",
@@ -3491,6 +3492,18 @@ def _validate_property_value(
             )
         else:
             _check_repeat_item_type(payload, ctx, path, report, schema_field)
+    elif source_key == "$datasource" and isinstance(payload, dict):
+        name = payload.get("name")
+        if not name:
+            report.warn(
+                f"{path}/$datasource/name", "datasource is empty",
+                severity="warning", code="datasource-empty",
+            )
+        elif name not in ctx.datasource_registry:
+            report.warn(
+                f"{path}/$datasource/name", f"unknown datasource '{name}'",
+                severity="error", code="datasource-unknown",
+            )
     elif source_key in _ALARM_SOURCE_OPTIONS and isinstance(payload, dict):
         _check_alarm_source(source_key, payload, path, report)
     elif source_key == "$recipe" and isinstance(payload, dict):

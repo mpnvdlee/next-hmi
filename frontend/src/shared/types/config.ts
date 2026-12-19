@@ -301,6 +301,14 @@ export interface DeviceSource {
   };
 }
 
+/** $datasource: whether the HMI reaches a datasource. */
+export interface DatasourceSource {
+  $datasource: {
+    name: string;
+    field: 'connected' | 'state';
+  };
+}
+
 /** $alarm: one field of the newest or most severe active alarm `filter` keeps. */
 export interface AlarmSource {
   $alarm: {

@@ -88,7 +88,7 @@ The flow below describes a **single project instance** (`backend/main.py`). Each
 
 Property values support a unified `$`-keyed property-source contract for dynamic behavior
 (`$static`, `$var`, `$loc`, `$if`, `$switch`, `$compare`, `$user`, `$time`,
-`$widgetProp`, `$componentProp`, `$stringExpr`, `$alarmCount`, `$alarm`, `$page`,
+`$widgetProp`, `$componentProp`, `$stringExpr`, `$alarmCount`, `$alarm`, `$datasource`, `$page`,
 `$viewport`, `$result`, …). The complete model — every source, its shape and
 produced type, the `$var` tree, OPC-UA type collapse, and resolution/coercion
 rules — is the single source of truth in [value-types.md](value-types.md).

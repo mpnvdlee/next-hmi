@@ -1782,3 +1782,18 @@ def test_alarm_sources_with_known_options_are_clean(ctx):
         {"type": "record-list"}, ctx, "/p", report,
     )
     assert report.warnings == [] and report.findings == []
+
+
+@pytest.mark.parametrize(
+    ("name", "code", "severity"),
+    [("", "datasource-empty", "warning"), ("Nowhere", "datasource-unknown", "error")],
+)
+def test_datasource_status_names_a_datasource(ctx, name, code, severity):
+    report = ValidationReport()
+    _validate_property_value({"$datasource": {"name": name, "field": "connected"}}, None, ctx, "/p", report)
+    w = _warn(report)
+    assert (w.code, w.severity) == (code, severity)
+
+    clean = ValidationReport()
+    _validate_property_value({"$datasource": {"name": "PLC", "field": "state"}}, None, ctx, "/p", clean)
+    assert clean.warnings == [] and clean.findings == []

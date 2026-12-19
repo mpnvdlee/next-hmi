@@ -46,7 +46,9 @@ const RECIPES = 4;
 const OVERLAYS = 8;
 const DEVICE = 16;
 const ALARM_LIST = 32;
-export const ALL_STORES = WIDGET_PROPS | ALARMS | RECIPES | OVERLAYS | DEVICE | ALARM_LIST;
+const CONNECTIONS = 64;
+export const ALL_STORES =
+  WIDGET_PROPS | ALARMS | RECIPES | OVERLAYS | DEVICE | ALARM_LIST | CONNECTIONS;
 
 const STORES_OF_SOURCE: Record<string, number> = {
   $widgetProp: WIDGET_PROPS,
@@ -56,6 +58,7 @@ const STORES_OF_SOURCE: Record<string, number> = {
   $recipe: RECIPES,
   $recipeList: RECIPES,
   $device: DEVICE,
+  $datasource: CONNECTIONS,
   // Both evaluate a value kept elsewhere, which may hold any source: a dialog
   // input as the opener passed it, a value map's cases.
   $overlay: ALL_STORES,
@@ -148,6 +151,8 @@ export function useEvalContext(stores?: number): EvaluationContext {
   const recipeConfig = useRecipeStore((s) => (follows & RECIPES ? s.config : null));
   const recipeLoaded = useRecipeStore((s) => (follows & RECIPES ? s.loaded : null));
   const deviceInfo = useDeviceInfoStore((s) => (follows & DEVICE ? s.info : null));
+  const wsConnected = useVariableStore((s) => (follows & CONNECTIONS ? s.wsConnected : null));
+  const opcuaConnected = useVariableStore((s) => (follows & CONNECTIONS ? s.opcuaConnected : null));
   // Subscribe so consumers re-render when these change, but read them fresh
   // via getState()/getViewportSnapshot() inside resolvers — keeps the evalCtx
   // reference stable so downstream useMemos don't invalidate on every tick.
@@ -204,6 +209,14 @@ export function useEvalContext(stores?: number): EvaluationContext {
         resolveUserAccounts: () => currentUsersByScope[scope]?.accounts ?? NO_ACCOUNTS,
 
         resolveDevice: (field) => useDeviceInfoStore.getState().info?.[field] ?? null,
+
+        // Only an OPC-UA client reports a connection; the HMI serves every other
+        // datasource itself, so it is reached while the backend is.
+        resolveDatasourceState: (name) => {
+          const state = useVariableStore.getState();
+          if (!state.wsConnected) return 'offline';
+          return state.opcuaConnected[name] === false ? 'disconnected' : 'connected';
+        },
 
         activeLanguage,
 
@@ -337,6 +350,7 @@ export function useEvalContext(stores?: number): EvaluationContext {
       };
     },
     // activeLanguage/translations/alarmSummary/activeAlarms/recipe*/widgetProps/deviceInfo/
+    // wsConnected/opcuaConnected/
     // openPageOverlays force memo invalidation even though their resolvers call
     // getState() — without them, consumers would not re-evaluate on a change to
     // a store they follow. The store's
@@ -362,6 +376,8 @@ export function useEvalContext(stores?: number): EvaluationContext {
       recipeConfig,
       recipeLoaded,
       deviceInfo,
+      wsConnected,
+      opcuaConnected,
       activePageId,
       hostPageId,
     ],

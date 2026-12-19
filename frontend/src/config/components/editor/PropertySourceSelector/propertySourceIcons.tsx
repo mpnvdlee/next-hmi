@@ -156,6 +156,12 @@ const ICONS: Record<PropertySource, ReactNode> = {
       <path d="M6 13.2 h4 M8 10.5 v2.7" />
     </Icon>
   ),
+  // $datasource — plug.
+  $datasource: (
+    <Icon>
+      <path d="M5.5 2.5 v3 M10.5 2.5 v3 M3.8 5.5 h8.4 v2.2 a4.2 4.2 0 0 1 -8.4 0 Z M8 11.9 v1.6" />
+    </Icon>
+  ),
   // $time — clock.
   $time: (
     <Icon>

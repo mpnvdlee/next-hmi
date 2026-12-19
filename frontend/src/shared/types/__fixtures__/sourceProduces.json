@@ -39,6 +39,10 @@
     "macAddress": "string",
     "language": "string"
   },
+  "$datasource": {
+    "connected": "boolean",
+    "state": "string"
+  },
   "$alarm": {
     "text": "string",
     "description": "string",

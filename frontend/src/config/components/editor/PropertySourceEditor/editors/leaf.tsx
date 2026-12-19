@@ -27,6 +27,7 @@ import { extractWildcardKeys, wrapPicker, type OpenBindingPicker, type SlotType 
 import type {
   AlarmListSource,
   AlarmSource,
+  DatasourceSource,
   DeviceSource,
   LocSource,
   LocTemplateSource,
@@ -51,6 +52,7 @@ import { FieldRowBelow } from '../../../ui/FieldGroup';
 import { useFieldLabel } from '../../../ui/FieldGroup/fieldPathContext';
 import { TakesOneValueContext } from '../slotContext';
 import { useRecipeConfigStore } from '@config/store/recipeConfigStore';
+import { useVariablesDomainStore } from '@config/store/domains/variablesDomainStore';
 import { useConfigStore } from '@shared/store/configStore';
 import { findPageNodeById, flattenPageNodes, pageLabel } from '@shared/utils/pageTree';
 import { sourceFieldFits, type FieldSelectingSource } from '@hmi/utils/propertySourceRegistry';
@@ -704,6 +706,63 @@ export function DeviceFieldEditor({
               {o.label}
             </option>
           ))}
+        </Select>
+      </PropRow>
+    </>
+  );
+}
+
+const DATASOURCE_FIELD_OPTIONS = [
+  { value: 'connected', label: 'Connected' },
+  { value: 'state', label: 'State (connected, disconnected, offline)' },
+] as const;
+
+export function DatasourceStatusEditor({
+  value,
+  onChange,
+  fieldType,
+}: {
+  value: unknown;
+  onChange: (v: unknown) => void;
+  /** The type(s) the field takes; lists only the choices that fit one. */
+  fieldType?: string | readonly string[];
+}) {
+  const datasources = useVariablesDomainStore((s) => s.datasources);
+  const loadList = useVariablesDomainStore((s) => s.loadList);
+  useEffect(() => {
+    void loadList();
+  }, [loadList]);
+
+  const obj = (value as DatasourceSource)?.$datasource ?? { name: '', field: 'connected' as const };
+
+  return (
+    <>
+      <PropRow label="Datasource" tier={2}>
+        <Select value={obj.name} onChange={(v) => onChange({ $datasource: { ...obj, name: v } })}>
+          <option value="">Select a datasource…</option>
+          {datasources.map((ds) => (
+            <option key={ds.name} value={ds.name}>
+              {ds.name}
+            </option>
+          ))}
+        </Select>
+      </PropRow>
+      <PropRow label="Field" tier={2}>
+        <Select
+          value={obj.field}
+          onChange={(v) =>
+            onChange({
+              $datasource: { ...obj, field: v as DatasourceSource['$datasource']['field'] },
+            })
+          }
+        >
+          {fittingFieldOptions('$datasource', DATASOURCE_FIELD_OPTIONS, obj.field, fieldType).map(
+            (o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ),
+          )}
         </Select>
       </PropRow>
     </>

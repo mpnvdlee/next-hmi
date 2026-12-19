@@ -1331,6 +1331,21 @@ describe('propertySourceEval', () => {
     });
   });
 
+  it('reads whether a datasource is reached as a Boolean or its state', () => {
+    const ctx: EvaluationContext = {
+      resolveDatasourceState: (name) => (name === 'PLC' ? 'disconnected' : 'connected'),
+    };
+    expect(evaluatePropertyValue({ $datasource: { name: 'PLC', field: 'connected' } }, ctx)).toBe(
+      false,
+    );
+    expect(evaluatePropertyValue({ $datasource: { name: 'PLC', field: 'state' } }, ctx)).toBe(
+      'disconnected',
+    );
+    expect(evaluatePropertyValue({ $datasource: { name: 'Sim', field: 'connected' } }, ctx)).toBe(
+      true,
+    );
+  });
+
   describe('$alarm and $alarmList', () => {
     const alarm = (id: string, level: AlarmInstance['level'], acked = false) =>
       ({

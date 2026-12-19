@@ -50,6 +50,8 @@ export interface EvaluationContext {
    *  empty unless the signed-in user is a user admin. Record-list path only. */
   resolveUserAccounts?: () => UserAccount[];
   resolveDevice?: (field: 'hostname' | 'ipAddress' | 'macAddress') => string | null;
+  /** Whether the HMI reaches datasource `name`, for `$datasource`. */
+  resolveDatasourceState?: (name: string) => 'connected' | 'disconnected' | 'offline';
   /** The language code the HMI is shown in: `$device` → language, and the
    *  day and month names of a date pattern. */
   activeLanguage?: string;
@@ -144,6 +146,11 @@ const SOURCE_HANDLERS: Record<string, SourceHandler> = {
   $user: (payload, ctx) => evaluateUser(payload, ctx),
   $userGroups: (payload, ctx) => evaluateUserGroups(payload, ctx),
   $device: (payload, ctx) => evaluateDevice(payload, ctx),
+  $datasource: (payload, ctx) => {
+    if (!isRecord(payload) || typeof payload.name !== 'string') return null;
+    const state = ctx.resolveDatasourceState?.(payload.name) ?? 'offline';
+    return payload.field === 'state' ? state : state === 'connected';
+  },
   $time: (payload, ctx) => evaluateTime(payload, ctx),
   $widgetProp: (payload, ctx) => evaluateWidgetProp(payload, ctx),
   $componentProp: (payload, ctx, depth) => evaluateComponentProp(payload, ctx, depth),

@@ -45,6 +45,7 @@ SOURCE_FIELD_PRODUCES: dict[str, dict[str, str | list[str]]] = {
         "accounts": "record-list",
     },
     "$device": {"hostname": "string", "ipAddress": "string", "macAddress": "string", "language": "string"},
+    "$datasource": {"connected": "boolean", "state": "string"},
     "$alarm": {
         "text": "string",
         "description": "string",
@@ -94,6 +95,7 @@ SOURCE_PRODUCES: dict[str, tuple[str, ...]] = {
     "$user": _field_produces("$user"),
     "$userGroups": ("boolean",),
     "$device": _field_produces("$device"),
+    "$datasource": _field_produces("$datasource"),
     # The time as text formatted by `format`, which decides whether that text
     # is a DateTime, a Date, a Time or just a string.
     "$time": ("datetime", "string", "date", "time"),
