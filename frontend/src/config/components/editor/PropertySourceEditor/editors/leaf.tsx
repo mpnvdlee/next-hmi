@@ -43,7 +43,7 @@ import { useFieldLabel } from '../../../ui/FieldGroup/fieldPathContext';
 import { TakesOneValueContext } from '../slotContext';
 import { useRecipeConfigStore } from '@config/store/recipeConfigStore';
 import { useConfigStore } from '@shared/store/configStore';
-import { findPageNodeById, flattenPageNodes, resolvePageTitle } from '@shared/utils/pageTree';
+import { findPageNodeById, flattenPageNodes, pageLabel } from '@shared/utils/pageTree';
 import { sourceFieldFits, type FieldSelectingSource } from '@hmi/utils/propertySourceRegistry';
 
 /** Parse a typed `datasource:location[n].b` string into a VariableBinding —
@@ -481,7 +481,7 @@ export function OverlayEditor({
           <option value="">(Pick a dialog)</option>
           {flattenPageNodes(dialogs).map((n) => (
             <option key={n.id} value={n.id}>
-              {resolvePageTitle(n.title) || n.id}
+              {pageLabel(n)}
             </option>
           ))}
         </Select>

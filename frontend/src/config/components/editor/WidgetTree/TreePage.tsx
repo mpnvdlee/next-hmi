@@ -7,11 +7,7 @@ import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
 import { useConfigStore } from '@shared/store/configStore';
 import type { WidgetConfig, PageConfig, PageRoot } from '@shared/types/config';
 import { getPageChildren } from '@shared/utils/pageContent';
-import {
-  pageHasExplicitSections,
-  pageSectionGroups,
-  resolvePageTitle,
-} from '@shared/utils/pageTree';
+import { pageHasExplicitSections, pageSectionGroups, pageLabel } from '@shared/utils/pageTree';
 import { TreeDiagnosticDot, TreeRenameInput } from '../../ui/TreeAffordances';
 import TreeRow from '../../ui/TreeRow';
 import { useIsCut } from './cutState';
@@ -127,7 +123,7 @@ export default function TreePage({
             draft={editingTitle}
             onChange={onEditChange}
             onCommit={onEditCommit}
-            label={<TreeSearchHighlight text={resolvePageTitle(page.title)} />}
+            label={<TreeSearchHighlight text={pageLabel(page)} />}
           />
         }
         onSelect={() => {

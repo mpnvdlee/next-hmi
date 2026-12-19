@@ -34,6 +34,12 @@ export function resolvePageTitle(title: PageTitle): string {
   return '';
 }
 
+/** A node's title, or its id where the title is empty — for a list or tree
+ *  entry that needs something to show. */
+export function pageLabel(node: { id: string; title: PageTitle }): string {
+  return resolvePageTitle(node.title) || node.id;
+}
+
 /**
  * React hook variant of `resolvePageTitle`. Subscribes to the translation
  * store's `activeLanguage` and `translations`, so the consumer re-renders on
@@ -165,7 +171,8 @@ export function normalizePageNode(node: unknown): PageNode | null {
         : null;
   const icon = typeof candidate.icon === 'string' ? candidate.icon : undefined;
 
-  if (!id || !title) return null;
+  // An empty title is a page or dialog meant to show none; only a missing one is invalid.
+  if (!id || title === null) return null;
   const metadata = readMetadata(candidate);
 
   if (isLikelyPageGroupCandidate(candidate)) {

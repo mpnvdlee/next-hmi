@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { getStaticString } from '@config/components/editor/propertyValueUtils';
 import { useConfigStore } from '@shared/store/configStore';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
-import { allPageRootNodes, resolvePageTitle } from '@shared/utils/pageTree';
+import { allPageRootNodes, pageLabel } from '@shared/utils/pageTree';
 import { findInPages } from '@shared/utils/widgetTree';
 import type { PageGroupConfig } from '@shared/types/config';
 import Select from './Select';
@@ -15,7 +15,7 @@ interface Props {
 
 function groupLabel(group: PageGroupConfig | undefined): string {
   if (!group) return '';
-  return resolvePageTitle(group.title) || group.id;
+  return pageLabel(group);
 }
 
 export default function PageGroupSelect({ value, onChange, placeholder }: Props) {

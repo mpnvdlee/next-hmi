@@ -17,6 +17,7 @@ import {
   mapPages,
   normalizePageNode,
   normalizePageNodes,
+  pageLabel,
   pageHasExplicitSections,
   pageSectionGroups,
   removePageGroup,
@@ -120,6 +121,12 @@ describe('normalizePageNode', () => {
 
   it('returns null when title is missing', () => {
     expect(normalizePageNode({ id: 'p1' })).toBeNull();
+  });
+
+  it('keeps a node whose title is empty, labelled by its id', () => {
+    const result = normalizePageNode({ id: 'confirm', title: '' });
+    expect(result?.title).toBe('');
+    expect(pageLabel(result!)).toBe('confirm');
   });
 
   it('normalizes a minimal page node', () => {

@@ -13,7 +13,7 @@ import {
   pageGroupSeverity,
   useArtifactSeverities,
 } from '@config/hooks/useProjectDiagnostics';
-import { findFirstPage, isPageGroup, resolvePageTitle } from '@shared/utils/pageTree';
+import { findFirstPage, isPageGroup, pageLabel } from '@shared/utils/pageTree';
 import type { CSSWithVars, NodeKind } from './types';
 import TreePage from './TreePage';
 import PageGroupSectionFolder from './PageGroupSectionFolder';
@@ -90,7 +90,7 @@ export default function TreePageGroup({
             draft={editingTitle}
             onChange={onEditChange}
             onCommit={onEditCommit}
-            label={<TreeSearchHighlight text={resolvePageTitle(group.title)} />}
+            label={<TreeSearchHighlight text={pageLabel(group)} />}
           />
         }
         onSelect={() => useEditorDomainStore.getState().setSelected(group.id, root)}

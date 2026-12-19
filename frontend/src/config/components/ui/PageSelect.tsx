@@ -6,7 +6,7 @@ import {
   findPageNodeById,
   flattenPages,
   isPageGroup,
-  resolvePageTitle,
+  pageLabel,
 } from '@shared/utils/pageTree';
 import type { PageNode } from '@shared/types/config';
 import Select from './Select';
@@ -29,10 +29,10 @@ function renderPageOptions(nodes: PageNode[]): ReactNode[] {
       const descendants = flattenPages([node]);
       if (descendants.length === 0) continue;
       out.push(
-        <optgroup key={node.id} label={resolvePageTitle(node.title)}>
+        <optgroup key={node.id} label={pageLabel(node)}>
           {descendants.map((p) => (
             <option key={p.id} value={p.id}>
-              {resolvePageTitle(p.title)}
+              {pageLabel(p)}
             </option>
           ))}
         </optgroup>,
@@ -40,16 +40,16 @@ function renderPageOptions(nodes: PageNode[]): ReactNode[] {
     } else {
       out.push(
         <option key={node.id} value={node.id}>
-          {resolvePageTitle(node.title)}
+          {pageLabel(node)}
         </option>,
       );
       const nestedDescendants = flattenPages([node]).filter((p) => p.id !== node.id);
       if (nestedDescendants.length > 0) {
         out.push(
-          <optgroup key={`${node.id}__nested`} label={`${resolvePageTitle(node.title)} →`}>
+          <optgroup key={`${node.id}__nested`} label={`${pageLabel(node)} →`}>
             {nestedDescendants.map((p) => (
               <option key={p.id} value={p.id}>
-                {resolvePageTitle(p.title)}
+                {pageLabel(p)}
               </option>
             ))}
           </optgroup>,
@@ -98,9 +98,7 @@ export default function PageSelect({
         <optgroup label="Dialogs">{renderPageOptions(dialogs)}</optgroup>
       )}
       {strandedOverlay && (
-        <option value={current}>
-          {resolvePageTitle(strandedOverlay.title)} (overlay — not navigable)
-        </option>
+        <option value={current}>{pageLabel(strandedOverlay)} (overlay — not navigable)</option>
       )}
       {current && !known.has(current) && !strandedOverlay && (
         <option value={current}>{current} (missing)</option>
