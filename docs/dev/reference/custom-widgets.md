@@ -266,6 +266,9 @@ Non-hook variants (safe in event handlers, action callbacks, utilities — accep
 - `useUserGroupsData()` → `Array<{ id, label }>` — all configured groups, used by `option-list` fields with `$user / field: 'groups'`.
 - `useLanguagesData()` → `Array<{ code }>` — used by `option-list` fields with `$languages`.
 - `useLanguageSelection()` → `{ activeLanguage, setActiveLanguage }` — the active interface language and the setter that changes it. The other half of `useLanguagesData`, for shipping your own language picker; calling the setter re-runs every `$loc` source in the app. The built-in `Language Switcher` is the two combined.
+- `useUiText()` → `t(key)` — translates a caption your widget draws itself (`t('No data')`). The English text is the key into the project's dictionaries and comes back unchanged when no entry matches, so rewording a caption orphans its translations. Calling the hook re-renders the widget on a language switch.
+- `useUiLocale()` → `string | undefined` — the active language as a locale for `Intl.DateTimeFormat` and `toLocaleString`, `undefined` (the browser's) when the project's language code is not a valid locale tag. Numbers still go through `formatNumber`: the decimal comma is the same in every language.
+- `formatDate(date, pattern, language?, timezone?)` — a `Date` written by the patterns `$time` takes (`YYYY-MM-DD HH:mm:ss`, day and month names `ddd` `dddd` `MMM` `MMMM`, `[text]` literal, or `ISO`). Names come out in `language` — pass `useUiLocale()` — English without one; `timezone` is an IANA zone, local time without one.
 - `useVisiblePages()` → `PageNode[]` — the currently visible page index tree (respects `hidden` and role filters).
 - `useCurrentUserGroups()` → `readonly string[]` — group ids of the signed-in user, `[]` when nobody is. The group source behind `useVisiblePages`' role filter — use it, not `useEvalContext().resolveUserGroups()`, to reapply that filter at a nested level of the page tree: the eval context answers `['guest']` for an anonymous viewer, which would list pages the top level hides.
 
@@ -294,8 +297,8 @@ worked examples.
 - `ackAllAlarms(username?, options?)` → `Promise<boolean>` — acknowledge every active alarm.
 - `alarmLevelClass(level)` — the class that publishes a severity as `--hmi-alarm-level` on an alarm surface. Every severity-driven rule in the app's shared alarm stylesheet reads that one custom property, so putting this on the row, toast or card is what drives its stripe, tint and dot — a level maps to a colour in exactly one place.
 - `levelDotClass(level)` — the composed class string for a level indicator dot (`hmi-pill__dot hmi-alarm-dot` plus the level class).
-- `formatAlarmTimeShort(iso)` — an ISO timestamp as a short local time (`HH:MM:SS`); `''` for an empty string.
-- `formatAlarmDateTime(iso)` — an ISO timestamp as a full local date and time; `'—'` for an empty string.
+- `formatAlarmTimeShort(iso, locale?)` — an ISO timestamp as a short time (`HH:MM:SS`) in `locale` — pass `useUiLocale()` — or the browser's; `''` for an empty string.
+- `formatAlarmDateTime(iso, locale?)` — an ISO timestamp as a full date and time in `locale` or the browser's; `'—'` for an empty string.
 - `formatNumber(value, decimals?)` — a number as the operator reads it everywhere in the runtime: a decimal comma and no thousands separator (`1234.5` → `'1234,5'`). `decimals` fixes the digits after the comma, clamped to 0–6 (a bound one can deliver anything); left out, the number keeps its own. `'---'` when the value is not finite. Use it for every number a widget shows.
 - `AlarmDetailDialog` — the product's alarm detail dialog, driven by `{ alarm, clearedAt?, onClose }` (a `username` prop is accepted and ignored). It draws its own modal overlay, resolves the instance's `resolutions` through the evaluation context, and offers an acknowledge button when the alarm isn't acked yet. Render it conditionally on your own selection state rather than mounting it always.
 

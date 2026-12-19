@@ -36,6 +36,10 @@ Set any `String` field's source to **Localizable Text (`$loc`)** and pick the ph
 
 Need live values in the sentence? Write them as placeholders in the phrase itself: add the row `Tank {1} of {2}`, and give the Dutch column `Tank {1} van {2}` — each language puts the values where its grammar wants them. Pick that phrase in a **Localizable Text** field and the field opens one row per placeholder, **{1}** and **{2}**; fill each with a fixed value, a tag or another translation. A language without the row shows the phrase as written, with the values filled in. An alarm's title and description are the exception: there `{1}`, `{2}` come from the alarm's own values when it fires, so the field does not open them.
 
+## Translate the product's own captions
+
+The text the built-in widgets draw themselves — *Acknowledge All*, *No active alarms*, the time-range buttons on a Trend Chart, the numpad's *Min* and *Max* — is looked up in the same dictionaries. Its English text is the key: add a row `Acknowledge All` to any dictionary and fill the Dutch column, and every Alarm List shows the Dutch caption. Without such a row the English shows. Dates and times in those widgets (alarm times, chart axes) follow the active language code when it is a valid locale (`nl-NL`, `de-DE`), the browser's settings otherwise. Numbers keep the decimal comma in every language.
+
 ## Let operators switch language
 
 Three ways, pick whichever suits the panel:

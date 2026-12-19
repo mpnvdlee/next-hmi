@@ -802,14 +802,31 @@ declare function useAlarmUsername(): string;
 declare function alarmLevelClass(level: AlarmLevel): string;
 /** Composed class string for an alarm level indicator dot. */
 declare function levelDotClass(level: AlarmLevel): string;
-/** ISO timestamp as a short local time (HH:MM:SS); '' when empty. */
-declare function formatAlarmTimeShort(iso: string): string;
-/** ISO timestamp as a full local date and time; '—' when empty. */
-declare function formatAlarmDateTime(iso: string): string;
+/** ISO timestamp as a short time (HH:MM:SS) in `locale` (pass `useUiLocale()`),
+ *  the browser's without one; '' when empty. */
+declare function formatAlarmTimeShort(iso: string, locale?: string): string;
+/** ISO timestamp as a full date and time in `locale` (pass `useUiLocale()`), the
+ *  browser's without one; '—' when empty. */
+declare function formatAlarmDateTime(iso: string, locale?: string): string;
 /** A number as the operator reads it: a decimal comma, no thousands separator
  *  (1234.5 → '1234,5'). `decimals` fixes the digits after the comma, clamped to
  *  0–6; left out, the number keeps its own. '---' when not finite. */
 declare function formatNumber(value: number, decimals?: number): string;
+/** `date` written by a `$time` pattern (`YYYY-MM-DD HH:mm:ss`, names `ddd`/`dddd`/
+ *  `MMM`/`MMMM`, `[text]` literal, or `ISO`). Names in `language` (pass
+ *  `useUiLocale()`), English without one; `timezone` an IANA zone, local without one. */
+declare function formatDate(
+  date: Date,
+  pattern: string,
+  language?: string,
+  timezone?: string,
+): string;
+/** `t(key)` for a built-in caption: the English text is the key into the project's
+ *  dictionaries, returned unchanged when none matches. Re-renders on a language switch. */
+declare function useUiText(): (key: string) => string;
+/** The active language as a locale for `Intl` / `toLocale…String`; undefined (the
+ *  browser's) when the project's language code is not a valid locale. */
+declare function useUiLocale(): string | undefined;
 interface AckAlarmOptions {
   /**
    * How a refused acknowledgement is surfaced. `'toast'` (the default) shows one

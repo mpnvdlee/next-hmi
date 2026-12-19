@@ -14,6 +14,7 @@ import { imageBodyToUrl } from '@shared/utils/imageAsset';
 import { readBit } from '@shared/utils/valueTypes';
 import { withBase } from '@shared/utils/runtimeBase';
 import { toDecimalComma } from '@shared/utils/formatNumber';
+import { formatDate } from '@shared/utils/formatDate';
 import { resolveComponentPropKey } from './componentPropResolution';
 import { toNumber } from './coercion';
 import { evaluateFormula, parseFormula } from './formula';
@@ -642,7 +643,7 @@ function evaluateTime(timeObj: unknown, context: EvaluationContext): ResolvedVal
     return context.resolveTime(format, timezone);
   }
 
-  return formatDateByPattern(new Date(), format, timezone, context.activeLanguage);
+  return formatDate(new Date(), format, context.activeLanguage, timezone);
 }
 
 // ── String Expression ────────────────────────────────────────────────────────
@@ -952,7 +953,7 @@ function evaluateRecipe(payload: unknown, context: EvaluationContext): ResolvedV
     if (!date || Number.isNaN(date.getTime())) return '';
     // Formatted like $time; without a format it stays the ISO stamp a DateTime field takes.
     return typeof format === 'string' && format.trim()
-      ? formatDateByPattern(date, format, undefined, context.activeLanguage)
+      ? formatDate(date, format, context.activeLanguage)
       : stamp;
   }
   const fallbacks: Record<string, ResolvedValue> = {
@@ -967,104 +968,4 @@ function evaluateRecipe(payload: unknown, context: EvaluationContext): ResolvedV
     typeof parameter === 'string' ? parameter : undefined,
   );
   return (value ?? fallback) as ResolvedValue;
-}
-
-/** A date pattern's tokens, longest first; `[text]` is literal text. */
-const DATE_TOKEN_RE = /\[[^\]]*\]|YYYY|MMMM|MMM|MM|dddd|ddd|DD|HH|mm|ss/g;
-
-const DATE_NAMES: Record<string, Intl.DateTimeFormatOptions> = {
-  MMMM: { month: 'long' },
-  MMM: { month: 'short' },
-  dddd: { weekday: 'long' },
-  ddd: { weekday: 'short' },
-};
-
-function formatDateByPattern(
-  date: Date,
-  format: string,
-  timezone?: string,
-  language?: string,
-): string {
-  if (format === 'ISO') {
-    return date.toISOString();
-  }
-
-  const parts = getDateParts(date, timezone);
-  const numbers: Record<string, string> = {
-    YYYY: parts.year,
-    MM: parts.month,
-    DD: parts.day,
-    HH: parts.hour,
-    mm: parts.minute,
-    ss: parts.second,
-  };
-  return format.replace(DATE_TOKEN_RE, (token) =>
-    token.startsWith('[')
-      ? token.slice(1, -1)
-      : (numbers[token] ?? dateName(date, DATE_NAMES[token], language, timezone)),
-  );
-}
-
-/** A day or month name in `language`. */
-function dateName(
-  date: Date,
-  options: Intl.DateTimeFormatOptions,
-  language?: string,
-  timezone?: string,
-): string {
-  try {
-    return new Intl.DateTimeFormat(language || 'en', { ...options, timeZone: timezone }).format(
-      date,
-    );
-  } catch {
-    // A language code or time zone Intl does not know: English, in local time.
-    return new Intl.DateTimeFormat('en', options).format(date);
-  }
-}
-
-function getDateParts(
-  date: Date,
-  timezone?: string,
-): {
-  year: string;
-  month: string;
-  day: string;
-  hour: string;
-  minute: string;
-  second: string;
-} {
-  try {
-    const formatter = new Intl.DateTimeFormat('en-GB', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-    const tokenMap = new Map<string, string>();
-    for (const p of formatter.formatToParts(date)) {
-      tokenMap.set(p.type, p.value);
-    }
-    return {
-      year: tokenMap.get('year') ?? '0000',
-      month: tokenMap.get('month') ?? '01',
-      day: tokenMap.get('day') ?? '01',
-      hour: tokenMap.get('hour') ?? '00',
-      minute: tokenMap.get('minute') ?? '00',
-      second: tokenMap.get('second') ?? '00',
-    };
-  } catch {
-    const fallback = new Date(date.getTime());
-    return {
-      year: String(fallback.getFullYear()),
-      month: String(fallback.getMonth() + 1).padStart(2, '0'),
-      day: String(fallback.getDate()).padStart(2, '0'),
-      hour: String(fallback.getHours()).padStart(2, '0'),
-      minute: String(fallback.getMinutes()).padStart(2, '0'),
-      second: String(fallback.getSeconds()).padStart(2, '0'),
-    };
-  }
 }

@@ -11,7 +11,7 @@ import {
   type EvaluationContext,
 } from '@hmi/utils/propertySourceEval';
 import { useHmiScope } from '@hmi/context/HmiScopeContext';
-import { useTranslationStore } from '@shared/store/translationStore';
+import { useUiText } from '@shared/hooks/useUiText';
 import { sendWsMessage } from '@hmi/hooks/useWebSocket';
 import { beginTrackedWrite, resolvePending } from '@hmi/utils/actionDispatcher';
 import './alarmShared.css';
@@ -59,16 +59,11 @@ export function formatAlarmValues(
  * values, so `AlarmDetailDialog` evaluates their `$loc` through the normal
  * evaluation context.
  *
- * `resolve` reads live store state, so it never goes stale on its own — but a
- * component that only called it would never re-render on a language switch. The
- * two bare subscriptions below exist for that: they are what changes underneath
- * `resolve`, so reading them is what keeps alarm surfaces in the current
- * language rather than the one that was active when they mounted.
+ * `useUiText` re-renders the caller on a language switch, which keeps alarm
+ * surfaces in the current language rather than the one active when they mounted.
  */
 export function useAlarmText(): (text: string, alarm?: AlarmTextValues) => string {
-  const resolve = useTranslationStore((s) => s.resolve);
-  useTranslationStore((s) => s.activeLanguage);
-  useTranslationStore((s) => s.translations);
+  const resolve = useUiText();
   // Passing the alarm fills its `{n}` placeholders: live while it is in the
   // active list (so re-render when one of those variables ticks), else from
   // the values stored at fire time.
@@ -111,12 +106,12 @@ export function levelDotClass(level: AlarmLevel): string {
 }
 
 /**
- * Format an ISO timestamp as a short time string (HH:MM:SS).
- * Used in active alarm lists.
+ * Format an ISO timestamp as a short time string (HH:MM:SS) in `locale`
+ * (`useUiLocale()`), the browser's without one. Used in active alarm lists.
  */
-export function formatAlarmTimeShort(iso: string): string {
+export function formatAlarmTimeShort(iso: string, locale?: string): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleTimeString([], {
+  return new Date(iso).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -124,12 +119,13 @@ export function formatAlarmTimeShort(iso: string): string {
 }
 
 /**
- * Format an ISO timestamp as a full locale date and time string.
- * Used in alarm history rows and detail dialogs.
+ * Format an ISO timestamp as a full date and time string in `locale`
+ * (`useUiLocale()`), the browser's without one. Used in alarm history rows and
+ * detail dialogs.
  */
-export function formatAlarmDateTime(iso: string): string {
+export function formatAlarmDateTime(iso: string, locale?: string): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString();
+  return new Date(iso).toLocaleString(locale);
 }
 
 export interface AckAlarmOptions {

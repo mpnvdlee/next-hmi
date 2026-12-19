@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import CloseButton from './CloseButton';
-import { useTranslationStore } from '@shared/store/translationStore';
+import { useUiText } from '@shared/hooks/useUiText';
 import { VirtualKeyIcon } from './VirtualKeyIcon';
 import { formatNumber } from '@shared/utils/formatNumber';
 
@@ -83,11 +83,7 @@ export function VirtualNumpad({
   autoFocus = true,
 }: VirtualNumpadProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
-  // Min and Max are dictionary keys, English as on any screen. Subscribed so a
-  // language switch re-renders an open numpad.
-  useTranslationStore((s) => s.activeLanguage);
-  useTranslationStore((s) => s.translations);
-  const t = useTranslationStore.getState().resolve;
+  const t = useUiText();
 
   useEffect(() => {
     if (!isOpen || inline) return;

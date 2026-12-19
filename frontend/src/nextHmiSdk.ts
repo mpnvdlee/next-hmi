@@ -89,6 +89,8 @@ import { parseVarKey } from '@shared/types/datasource';
 import { VirtualKeyboard } from '@shared/components/VirtualKeyboard';
 import { VirtualNumpad } from '@shared/components/VirtualNumpad';
 import { formatNumber } from '@shared/utils/formatNumber';
+import { formatDate } from '@shared/utils/formatDate';
+import { useUiText, useUiLocale } from '@shared/hooks/useUiText';
 import CloseButton from '@shared/components/CloseButton';
 import { renderWidget, renderSlotWidgets } from '@hmi/components/renderRegion';
 import EmbeddedPageView from '@hmi/components/EmbeddedPageView';
@@ -155,6 +157,9 @@ export const nextHmiSdk = {
   formatAlarmTimeShort,
   formatAlarmDateTime,
   formatNumber,
+  formatDate,
+  useUiText,
+  useUiLocale,
   ackAlarm,
   ackAllAlarms,
   AlarmDetailDialog,
