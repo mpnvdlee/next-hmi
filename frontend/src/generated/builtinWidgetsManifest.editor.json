@@ -468,7 +468,28 @@
         "format": "columns",
         "label": "Columns",
         "group": "Data",
-        "description": "One entry per column: the member it shows, its title from any source, a width — Fill shares the free space, Fixed is a length such as 60px — its alignment, and a value map that shows each value as its text, such as a state number as its name. Empty shows a column per member of the first row."
+        "description": "One entry per column: the member it shows, its title from any source, a width — Fill shares the free space, Fixed is a length such as 60px — its alignment, a format (a number with fixed decimals, or a date by pattern), a value map that shows each value as its text, such as a state number as its name, and a width below which the column hides. Empty shows a column per member of the first row."
+      },
+      "rowSize": {
+        "format": "select",
+        "label": "Row size",
+        "group": "Appearance",
+        "defaultValue": "medium",
+        "description": "Row and header height: Compact 32 px, Medium 40 px, Touch 48 px for a finger.",
+        "options": [
+          {
+            "label": "Compact",
+            "value": "compact"
+          },
+          {
+            "label": "Medium",
+            "value": "medium"
+          },
+          {
+            "label": "Touch",
+            "value": "touch"
+          }
+        ]
       },
       "sortMember": {
         "label": "Sort by",

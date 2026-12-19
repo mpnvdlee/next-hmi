@@ -19,8 +19,15 @@ export interface ColumnEntry {
   title?: unknown;
   width?: string | number;
   align?: string;
+  /** `number` or `date`; unset shows each value as it comes. */
+  format?: string;
+  decimals?: number;
+  /** A `$time` date pattern, for `format: 'date'`. */
+  pattern?: string;
   /** The project value map each cell is shown through, by id. */
   map?: string;
+  /** The grid width in px below which the column hides. */
+  hideBelow?: number;
 }
 
 interface Props {
@@ -52,6 +59,31 @@ const WIDTH_SCHEMA: SchemaField = {
     { label: 'Fill', value: 'fill' },
     { label: 'Fixed', value: 'fixed' },
   ],
+};
+const FORMAT_SCHEMA: SchemaField = {
+  type: 'String',
+  label: 'Format',
+  format: 'select',
+  display: 'button-text',
+  defaultValue: '',
+  options: [
+    { label: 'Auto', value: '' },
+    { label: 'Number', value: 'number' },
+    { label: 'Date', value: 'date' },
+  ],
+};
+const DECIMALS_SCHEMA: SchemaField = { type: 'Integer', label: 'Decimals', min: 0, max: 6 };
+const PATTERN_SCHEMA: SchemaField = {
+  type: 'String',
+  label: 'Pattern',
+  placeholder: 'YYYY-MM-DD HH:mm:ss',
+};
+const HIDE_BELOW_SCHEMA: SchemaField = {
+  type: 'Integer',
+  label: 'Hide below',
+  min: 0,
+  step: 10,
+  placeholder: 'Always shown',
 };
 const PX_ONLY = ['px'];
 
@@ -190,11 +222,39 @@ export default function ColumnsInput({ value, onChange, rows }: Props) {
               update({ align: (align as string | undefined) ?? undefined }),
             )}
           </PropRow>
+          <PropRow label="Format">
+            {renderSchemaField(FORMAT_SCHEMA, column.format, (format) =>
+              update({
+                format: (format as string | undefined) || undefined,
+                decimals: undefined,
+                pattern: undefined,
+              }),
+            )}
+          </PropRow>
+          {column.format === 'number' && (
+            <PropRow label="Decimals">
+              {renderSchemaField(DECIMALS_SCHEMA, column.decimals, (decimals) =>
+                update({ decimals: decimals as number | undefined }),
+              )}
+            </PropRow>
+          )}
+          {column.format === 'date' && (
+            <PropRow label="Pattern">
+              {renderSchemaField(PATTERN_SCHEMA, column.pattern, (pattern) =>
+                update({ pattern: (pattern as string | undefined) || undefined }),
+              )}
+            </PropRow>
+          )}
           <PropRow label="Value map">
             <MapField
               value={column.map ?? ''}
               onChange={(map) => update({ map: map || undefined })}
             />
+          </PropRow>
+          <PropRow label="Hide below (px)">
+            {renderSchemaField(HIDE_BELOW_SCHEMA, column.hideBelow, (hideBelow) =>
+              update({ hideBelow: (hideBelow as number | undefined) || undefined }),
+            )}
           </PropRow>
         </>
       )}

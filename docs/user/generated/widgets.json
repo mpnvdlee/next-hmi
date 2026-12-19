@@ -782,6 +782,13 @@
             "group": "Data"
           },
           {
+            "key": "rowSize",
+            "label": "Row size",
+            "type": "String",
+            "group": "Appearance",
+            "defaultValue": "medium"
+          },
+          {
             "key": "sortMember",
             "label": "Sort by",
             "type": "String",

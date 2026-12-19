@@ -218,6 +218,7 @@ A table of an array, one row per element, with sorting, a filter and a selection
 |---|---|---|
 | `items` | Items | `item-list` |
 | `columns` | Columns | `item-list` |
+| `rowSize` | Row size | `String` |
 | `sortMember` | Sort by | `String` |
 | `sortDirection` | Sort direction | `String` |
 | `filterMember` | Filter member | `String` |

@@ -157,4 +157,25 @@ describe('ItemListInput', () => {
     fireEvent.click(screen.getByRole('option', { name: 'ecState' }));
     expect(onChange).toHaveBeenLastCalledWith([{ member: 'nState', map: 'ecState' }]);
   });
+
+  it('formats a Data Grid column as a number with its decimals', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <ItemListInput columns value={[{ member: 'nTemp' }]} onChange={onChange} />,
+    );
+    fireEvent.click(screen.getByTitle('Expand in drawer'));
+    fireEvent.click(screen.getByTitle('Expand'));
+    expect(screen.queryByText('Decimals')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Number'));
+    const numbered = [{ member: 'nTemp', format: 'number' }];
+    expect(onChange).toHaveBeenLastCalledWith([
+      { ...numbered[0], decimals: undefined, pattern: undefined },
+    ]);
+
+    rerender(<ItemListInput columns value={numbered} onChange={onChange} />);
+    const row = screen.getByText('Decimals').closest('.cfg-field-group') as HTMLElement;
+    fireEvent.change(within(row).getByRole('spinbutton'), { target: { value: '1' } });
+    expect(onChange).toHaveBeenLastCalledWith([{ ...numbered[0], decimals: 1 }]);
+  });
 });

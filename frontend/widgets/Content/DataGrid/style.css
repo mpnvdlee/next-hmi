@@ -20,6 +20,15 @@
   font-size: var(--hmi-type-body-size);
 }
 
+/* Chained like the base rule above, which sets the medium height. */
+.hmi-datagrid.hmi-datagrid--compact {
+  --hmi-datagrid-row-height: 32px;
+}
+
+.hmi-datagrid.hmi-datagrid--touch {
+  --hmi-datagrid-row-height: 48px;
+}
+
 .hmi-datagrid__head,
 .hmi-datagrid__row {
   display: grid;

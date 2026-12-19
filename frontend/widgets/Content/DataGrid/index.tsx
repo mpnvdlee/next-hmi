@@ -12,7 +12,20 @@ export const schema = {
     label: 'Columns',
     group: 'Data',
     description:
-      'One entry per column: the member it shows, its title from any source, a width — Fill shares the free space, Fixed is a length such as 60px — its alignment, and a value map that shows each value as its text, such as a state number as its name. Empty shows a column per member of the first row.',
+      'One entry per column: the member it shows, its title from any source, a width — Fill shares the free space, Fixed is a length such as 60px — its alignment, a format (a number with fixed decimals, or a date by pattern), a value map that shows each value as its text, such as a state number as its name, and a width below which the column hides. Empty shows a column per member of the first row.',
+  },
+  rowSize: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Row size',
+    group: 'Appearance',
+    defaultValue: 'medium',
+    description: 'Row and header height: Compact 32 px, Medium 40 px, Touch 48 px for a finger.',
+    options: [
+      { label: 'Compact', value: 'compact' },
+      { label: 'Medium', value: 'medium' },
+      { label: 'Touch', value: 'touch' },
+    ],
   },
   sortMember: {
     type: 'string' as const,
@@ -105,12 +118,19 @@ interface Column {
   blank: boolean;
   /** The project value map each cell is shown through, by id; empty for none. */
   map: string;
+  /** `number`, `date`, or empty: shown as it comes. */
+  format: string;
+  decimals?: number;
+  pattern: string;
+  /** The widget width in px below which the column hides; 0 never. */
+  hideBelow: number;
 }
 
 const ALIGN = /^(left|center|right)$/;
 const LENGTH = /^\d+(\.\d+)?(px|rem|em|%)?$/;
 /** Until the header is measured, and wherever it cannot be (jsdom). */
 const ROW_FALLBACK = 40;
+const DATE_PATTERN = 'YYYY-MM-DD HH:mm:ss';
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -145,6 +165,20 @@ function mapped(v: unknown, map: string, evalCtx: EvaluationContext): string {
   return getPropString({ cell: { $map: { id: map, value: v } } }, 'cell', shown(v), evalCtx);
 }
 
+/** A cell in its column's format: a number with its decimals, or an ISO date
+ *  text or epoch milliseconds by its pattern. A value the format does not
+ *  fit shows as itself, and a value map wins over both. */
+function display(v: unknown, c: Column, evalCtx: EvaluationContext, locale?: string): string {
+  if (c.map) return mapped(v, c.map, evalCtx);
+  const n = readNumberValue(v);
+  if (c.format === 'number' && n !== undefined) return formatNumber(n, c.decimals);
+  if (c.format === 'date' && (typeof v === 'number' || /^\d{4}-\d\d-\d\d/.test(String(v)))) {
+    const date = new Date(v as number | string);
+    if (!Number.isNaN(date.getTime())) return formatDate(date, c.pattern, locale);
+  }
+  return shown(v);
+}
+
 /** Ordinal, like Optix OrderBy: numbers by value, everything else by code unit. */
 function compare(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
@@ -168,6 +202,7 @@ function ColumnTitle({ column, member }: { column: Record<string, unknown>; memb
 
 export default function DataGrid({ id, properties, layout }: HmiWidgetProps) {
   const evalCtx = useEvalContext();
+  const locale = useUiLocale();
   const scope = useHmiScope();
   const { items, arrayKey, structArray } = useItemListProp(properties, 'items');
   const { items: columnList } = useItemListProp(properties, 'columns');
@@ -179,12 +214,14 @@ export default function DataGrid({ id, properties, layout }: HmiWidgetProps) {
   const sortMember = usePropString(properties, 'sortMember', '');
   const sortDesc = usePropString(properties, 'sortDirection', 'ascending') === 'descending';
   const propSelected = text(usePropVar(properties, 'selectedValue'));
+  const rowSize = usePropString(properties, 'rowSize', 'medium');
 
   const [sort, setSort] = useState({ member: sortMember, desc: sortDesc });
   useEffect(() => setSort({ member: sortMember, desc: sortDesc }), [sortMember, sortDesc]);
   const [selected, setSelected] = useState(propSelected);
   useEffect(() => setSelected(propSelected), [propSelected]);
 
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const [rowHeight, setRowHeight] = useState(ROW_FALLBACK);
@@ -192,6 +229,16 @@ export default function DataGrid({ id, properties, layout }: HmiWidgetProps) {
   useEffect(() => {
     const h = headRef.current?.offsetHeight;
     if (h) setRowHeight(h);
+  }, [rowSize]);
+
+  // Unmeasured, every column shows.
+  const [width, setWidth] = useState(Infinity);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(root);
+    return () => observer.disconnect();
   }, []);
 
   const columns = useMemo((): Column[] => {
@@ -211,9 +258,14 @@ export default function DataGrid({ id, properties, layout }: HmiWidgetProps) {
         blank: listed.length > 0 && !member,
         align: typeof c.align === 'string' && ALIGN.test(c.align) ? c.align : 'left',
         map: typeof c.map === 'string' ? c.map : '',
+        format: typeof c.format === 'string' ? c.format : '',
+        decimals: readNumberValue(c.decimals),
+        pattern: typeof c.pattern === 'string' && c.pattern ? c.pattern : DATE_PATTERN,
+        hideBelow: readNumberValue(c.hideBelow) ?? 0,
       };
     });
   }, [columnList, items]);
+  const shownColumns = columns.filter((c) => width >= c.hideBelow);
 
   const rows = useMemo((): Row[] => {
     const needle = filterValue.toLowerCase();
@@ -311,18 +363,19 @@ export default function DataGrid({ id, properties, layout }: HmiWidgetProps) {
 
   const gridStyle = {
     ...selfLayoutStyle(layout),
-    '--hmi-datagrid-columns': columns.map((c) => c.track).join(' '),
+    '--hmi-datagrid-columns': shownColumns.map((c) => c.track).join(' '),
   };
 
   return (
     <div
-      className="hmi-component hmi-datagrid"
+      ref={rootRef}
+      className={`hmi-component hmi-datagrid hmi-datagrid--${rowSize}`}
       style={gridStyle}
       role="grid"
       aria-rowcount={rows.length + 1}
     >
       <div ref={headRef} className="hmi-datagrid__head" role="row" aria-rowindex={1}>
-        {columns.map((c, i) => {
+        {shownColumns.map((c, i) => {
           const sorted = sort.member !== '' && sort.member === c.member;
           return (
             <div
@@ -367,18 +420,14 @@ export default function DataGrid({ id, properties, layout }: HmiWidgetProps) {
                 style={{ '--hmi-datagrid-row-y': `${v.start}px` }}
                 onClick={() => choose(row)}
               >
-                {columns.map((c, i) => (
+                {shownColumns.map((c, i) => (
                   <div
                     key={`${i}:${c.member}`}
                     role="gridcell"
                     className="hmi-datagrid__cell"
                     data-align={c.align}
                   >
-                    {c.blank
-                      ? ''
-                      : c.map
-                        ? mapped(cell(row.item, c.member), c.map, evalCtx)
-                        : shown(cell(row.item, c.member))}
+                    {c.blank ? '' : display(cell(row.item, c.member), c, evalCtx, locale)}
                   </div>
                 ))}
               </div>

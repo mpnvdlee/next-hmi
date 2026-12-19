@@ -305,4 +305,48 @@ describe('DataGrid', () => {
     expect(top).toBeGreaterThan(300 * ROW - BODY);
     expect(top).toBeLessThanOrEqual(300 * ROW);
   });
+
+  it('formats a column as a number or a date, keeping what does not fit as it is', () => {
+    const at = new Date(2026, 0, 2, 3, 4, 5);
+    renderGrid({
+      items: [
+        { v: 3.14159, t: at.getTime() },
+        { v: 'n/a', t: 'never' },
+      ],
+      columns: [
+        { member: 'v', format: 'number', decimals: 2 },
+        { member: 't', format: 'date', pattern: 'DD-MM HH:mm' },
+      ],
+    });
+
+    expect(cellTexts(0)).toEqual(['3,14', 'n/a']);
+    expect(cellTexts(1)).toEqual(['02-01 03:04', 'never']);
+  });
+
+  it('hides a column below its width and sizes the rows by Row size', () => {
+    let report: (width: number) => void = () => {};
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private cb: (entries: { contentRect: { width: number } }[]) => void) {}
+        observe(el: Element) {
+          if (el.classList.contains('hmi-datagrid'))
+            report = (width) => this.cb([{ contentRect: { width } }]);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const { container } = renderGrid({
+      items: RECIPES.slice(0, 2),
+      rowSize: 'touch',
+      columns: [{ member: 'nId' }, { member: 'sName', hideBelow: 300 }],
+    });
+    expect(container.querySelector('.hmi-datagrid--touch')).not.toBeNull();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+
+    act(() => report(250));
+    expect(screen.getAllByRole('columnheader')).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
 });

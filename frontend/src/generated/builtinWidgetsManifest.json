@@ -192,7 +192,7 @@
     "hasFonts": false,
     "usesRecharts": false,
     "buildOk": true,
-    "buildTs": "fae4e6d78276bfb4",
+    "buildTs": "6cf5e5b534419288",
     "displayName": "Data Grid",
     "hostsChildren": null,
     "flowsChildren": null,
@@ -204,6 +204,9 @@
       },
       "columns": {
         "type": "item-list"
+      },
+      "rowSize": {
+        "type": "string"
       },
       "sortMember": {
         "type": "string"
