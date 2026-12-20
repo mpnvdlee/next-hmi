@@ -221,7 +221,9 @@ export function useEvalContext(stores?: number): EvaluationContext {
         resolveRecipeList: (typeId) => useRecipeStore.getState().getList(typeId),
 
         resolveSequence: (sequenceId, field) =>
-          useSequenceStore.getState().getField(sequenceId, field as 'status' | 'step' | 'message' | 'fault'),
+          useSequenceStore
+            .getState()
+            .getField(sequenceId, field as 'status' | 'step' | 'message' | 'fault'),
 
         resolvePagePath: (pageId) => {
           const target = pageId ?? hostPageId;

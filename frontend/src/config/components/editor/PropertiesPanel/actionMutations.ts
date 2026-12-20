@@ -62,11 +62,7 @@ export function makeDefaultAction(
     case 'sequenceConfirm':
       return {
         type: type as
-          | 'sequenceStart'
-          | 'sequenceHold'
-          | 'sequenceResume'
-          | 'sequenceAbort'
-          | 'sequenceConfirm',
+          'sequenceStart' | 'sequenceHold' | 'sequenceResume' | 'sequenceAbort' | 'sequenceConfirm',
         sequenceId: { $static: '' },
       };
     case 'recipeSave':

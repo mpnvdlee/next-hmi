@@ -84,8 +84,15 @@ type WsMessage =
       result: DownloadResult | { datasetId: string } | null;
     }
   | { type: 'recipe_error'; requestId: string; reason: string }
-  | { type: 'sequence_snapshot' | 'sequence_update'; runs?: Record<string, import('../store/sequenceStore').SequenceRun> }
-  | { type: 'sequence_response'; requestId: string; result: { sequenceId: string; status: string } | null }
+  | {
+      type: 'sequence_snapshot' | 'sequence_update';
+      runs?: Record<string, import('../store/sequenceStore').SequenceRun>;
+    }
+  | {
+      type: 'sequence_response';
+      requestId: string;
+      result: { sequenceId: string; status: string } | null;
+    }
   | { type: 'sequence_error'; requestId: string; reason: string }
   | { type: 'alarm_ack_response'; requestId: string }
   | { type: 'user_response'; requestId: string; result: Record<string, unknown> | null }

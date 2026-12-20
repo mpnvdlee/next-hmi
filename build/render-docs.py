@@ -107,6 +107,7 @@ USER_SOURCES: list[tuple[str, str]] = [
     ("docs/user/theming.md", "Widgets & styling"),
     ("docs/user/translations.md", "Widgets & styling"),
     ("docs/user/alarms-recipes.md", "Widgets & styling"),
+    ("docs/user/sequences.md", "Widgets & styling"),
     ("docs/user/custom-widgets.md", "Widgets & styling"),
     ("docs/user/users.md", "Operations"),
     ("docs/user/network-access.md", "Operations"),
