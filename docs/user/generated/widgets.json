@@ -843,6 +843,24 @@
             "defaultValue": 0
           },
           {
+            "key": "spin",
+            "label": "Spin",
+            "type": "Boolean",
+            "defaultValue": false
+          },
+          {
+            "key": "spinSpeed",
+            "label": "Spin speed",
+            "type": "String",
+            "defaultValue": "normal"
+          },
+          {
+            "key": "spinDirection",
+            "label": "Spin direction",
+            "type": "String",
+            "defaultValue": "cw"
+          },
+          {
             "key": "chrome",
             "label": "Chip background",
             "type": "Boolean",
@@ -890,6 +908,24 @@
             "label": "Rotation (°)",
             "type": "Integer",
             "defaultValue": 0
+          },
+          {
+            "key": "spin",
+            "label": "Spin",
+            "type": "Boolean",
+            "defaultValue": false
+          },
+          {
+            "key": "spinSpeed",
+            "label": "Spin speed",
+            "type": "String",
+            "defaultValue": "normal"
+          },
+          {
+            "key": "spinDirection",
+            "label": "Spin direction",
+            "type": "String",
+            "defaultValue": "cw"
           },
           {
             "key": "indicators",

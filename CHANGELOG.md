@@ -52,6 +52,12 @@ heading.
   default, or itself; sorting and the filter still work on the value. Renaming
   the map takes the column along.
 
+- **Spin an Icon or an Image while a machine runs.** Both gain **Spin**,
+  bindable to a running signal, with **Spin speed** (slow, normal, fast) and
+  **Spin direction** (clockwise, counter-clockwise): a fan, pump or agitator
+  turns while its motor runs. The spin starts from the **Rotation** angle, and
+  when the signal drops it stops where it is and carries on from there.
+
 ### Fixed
 
 - **An AI agent can edit a page that uses one of the project's own widgets.**

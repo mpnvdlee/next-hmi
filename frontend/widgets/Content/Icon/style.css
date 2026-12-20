@@ -47,3 +47,32 @@
     no-repeat;
   mask: var(--hmi-icon-url, linear-gradient(transparent, transparent)) center / contain no-repeat;
 }
+
+/* Spin uses the `rotate` property, which stacks on the Rotation transform above,
+   so it turns from the set angle. `--spin` arrives once the widget first spins
+   and then stays, with the animation paused while off: it stops where it is. */
+.hmi-icon--spin > span {
+  animation: hmi-icon-spin 1.5s linear infinite paused;
+}
+
+.hmi-icon--spinning > span {
+  animation-play-state: running;
+}
+
+.hmi-icon--spin-slow > span {
+  animation-duration: 3s;
+}
+
+.hmi-icon--spin-fast > span {
+  animation-duration: 0.6s;
+}
+
+.hmi-icon--spin-ccw > span {
+  animation-direction: reverse;
+}
+
+@keyframes hmi-icon-spin {
+  to {
+    rotate: 360deg;
+  }
+}
