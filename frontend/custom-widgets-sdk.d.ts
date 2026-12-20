@@ -429,6 +429,41 @@ type ComponentAction =
       onFailed?: ComponentAction[];
       onSettled?: ComponentAction[];
     }
+  | {
+      type: 'sequenceStart';
+      sequenceId: unknown;
+      onSuccess?: ComponentAction[];
+      onFailed?: ComponentAction[];
+      onSettled?: ComponentAction[];
+    }
+  | {
+      type: 'sequenceHold';
+      sequenceId: unknown;
+      onSuccess?: ComponentAction[];
+      onFailed?: ComponentAction[];
+      onSettled?: ComponentAction[];
+    }
+  | {
+      type: 'sequenceResume';
+      sequenceId: unknown;
+      onSuccess?: ComponentAction[];
+      onFailed?: ComponentAction[];
+      onSettled?: ComponentAction[];
+    }
+  | {
+      type: 'sequenceAbort';
+      sequenceId: unknown;
+      onSuccess?: ComponentAction[];
+      onFailed?: ComponentAction[];
+      onSettled?: ComponentAction[];
+    }
+  | {
+      type: 'sequenceConfirm';
+      sequenceId: unknown;
+      onSuccess?: ComponentAction[];
+      onFailed?: ComponentAction[];
+      onSettled?: ComponentAction[];
+    }
   | { type: 'acknowledgeAllAlarms' }
   /** Reloads the HMI in this browser, as a page refresh does. */
   | { type: 'reloadHmi' }

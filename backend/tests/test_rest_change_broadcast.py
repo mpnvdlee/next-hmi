@@ -10,6 +10,7 @@ from api import (
     datasource_api,
     historian_api,
     recipe_api,
+    sequence_api,
     theme_api,
     users_api,
 )
@@ -42,6 +43,7 @@ CONTENT_WRITES = [
     (component_api, "DELETE", "/api/components/folders/{folder_path:path}", "component"),
     (alarm_api, "PUT", "/api/alarms/config", "alarms"),
     (recipe_api, "PUT", "/api/recipes/config", "recipes"),
+    (sequence_api, "PUT", "/api/sequences/config", "sequences"),
     (recipe_api, "POST", "/api/recipes/datasets/{dataset_id}/upload", "recipes"),
     (historian_api, "PUT", "/api/historian/config", "historian"),
     (datasource_api, "PUT", "/api/datasources/{name}", "datasource"),

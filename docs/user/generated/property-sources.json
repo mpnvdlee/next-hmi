@@ -206,6 +206,14 @@
     ]
   },
   {
+    "key": "$sequence",
+    "label": "Sequence",
+    "description": "The live step, message, status, or fault of one sequence.",
+    "produces": [
+      "string"
+    ]
+  },
+  {
     "key": "$recipeList",
     "label": "Recipe List",
     "description": "Saved recipes exposed as rows for a data grid.",

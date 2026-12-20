@@ -56,6 +56,7 @@ Project (non-manager) routes:
 - `/config/alarms` -> `AlarmsView`
 - `/config/historian` -> `HistorianView`
 - `/config/recipes` -> `RecipesView`
+- `/config/sequences` -> `SequencesView`
 - `/config/components` -> `ComponentsView`
 - `/config/admin` -> `AdminView`
 - `/config/users` -> `UsersView`

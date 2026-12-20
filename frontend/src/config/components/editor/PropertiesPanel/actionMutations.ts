@@ -55,6 +55,20 @@ export function makeDefaultAction(
       return { type: 'editValue', position: 'center' };
     case 'recipeLoad':
       return { type: 'recipeLoad', datasetId: { $static: '' }, verify: false };
+    case 'sequenceStart':
+    case 'sequenceHold':
+    case 'sequenceResume':
+    case 'sequenceAbort':
+    case 'sequenceConfirm':
+      return {
+        type: type as
+          | 'sequenceStart'
+          | 'sequenceHold'
+          | 'sequenceResume'
+          | 'sequenceAbort'
+          | 'sequenceConfirm',
+        sequenceId: { $static: '' },
+      };
     case 'recipeSave':
       return { type: 'recipeSave', datasetId: { $static: '' } };
     case 'loginUser':

@@ -18,6 +18,7 @@ const SAVE_AREA_LABELS: Record<string, string> = {
   components: 'Components',
   alarms: 'Alarms',
   recipes: 'Recipes',
+  sequences: 'Sequences',
   historian: 'Historian',
   theme: 'Themes',
 };

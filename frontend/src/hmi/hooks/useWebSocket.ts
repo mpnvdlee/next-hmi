@@ -18,6 +18,7 @@ import { useHmiStore, type UserAccount } from '../store/hmiStore';
 import { useTranslationStore } from '@shared/store/translationStore';
 import { useAlarmStore } from '../store/alarmStore';
 import { useRecipeStore } from '../store/recipeStore';
+import { useSequenceStore } from '../store/sequenceStore';
 import { publishConfigChanged, type ConfigChangedEvent } from '@shared/events/configChangedBus';
 import { publishWidgetUpdated } from '@shared/events/widgetUpdatedBus';
 import type { AlarmInstance, AlarmSummary } from '@shared/types/alarm';
@@ -83,6 +84,9 @@ type WsMessage =
       result: DownloadResult | { datasetId: string } | null;
     }
   | { type: 'recipe_error'; requestId: string; reason: string }
+  | { type: 'sequence_snapshot' | 'sequence_update'; runs?: Record<string, import('../store/sequenceStore').SequenceRun> }
+  | { type: 'sequence_response'; requestId: string; result: { sequenceId: string; status: string } | null }
+  | { type: 'sequence_error'; requestId: string; reason: string }
   | { type: 'alarm_ack_response'; requestId: string }
   | { type: 'user_response'; requestId: string; result: Record<string, unknown> | null }
   | { type: 'user_error'; requestId: string; reason: string }
@@ -401,6 +405,7 @@ export function useWebSocket(): void {
   const setLoginErrorRef = useRef(useHmiStore.getState().setLoginError);
   const setAlarmStateRef = useRef(useAlarmStore.getState().setAlarmState);
   const setRecipeSnapshotRef = useRef(useRecipeStore.getState().setSnapshot);
+  const setSequenceRunsRef = useRef(useSequenceStore.getState().setRuns);
 
   useEffect(() => {
     let destroyed = false;
@@ -564,7 +569,15 @@ export function useWebSocket(): void {
           case 'recipe_response':
             resolvePending(msg.requestId, (msg.result ?? {}) as Record<string, unknown>, true);
             return;
+          case 'sequence_snapshot':
+          case 'sequence_update':
+            if (msg.runs) setSequenceRunsRef.current(msg.runs);
+            return;
+          case 'sequence_response':
+            resolvePending(msg.requestId, (msg.result ?? {}) as Record<string, unknown>, true);
+            return;
           case 'recipe_error':
+          case 'sequence_error':
           case 'alarm_ack_error':
           case 'user_error':
             resolvePending(msg.requestId, { reason: msg.reason }, false);

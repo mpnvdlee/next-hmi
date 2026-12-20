@@ -162,6 +162,10 @@ leaving a half-initialised socket registered.
 | `recipe_update` | same shape as `recipe_snapshot`, `type: "recipe_update"` | On config change / download / upload. |
 | `recipe_response` | `{ type, requestId, result }` | A correlated `recipe_load` / `recipe_save` succeeded — `result` is the `DownloadResult` (load) or `{ datasetId }` (save). |
 | `recipe_error` | `{ type, requestId, reason }` | A correlated `recipe_load` / `recipe_save` failed. |
+| `sequence_snapshot` | `{ type, runs: { [sequenceId]: SequenceRun } }` | On connect. |
+| `sequence_update` | same shape as `sequence_snapshot`, `type: "sequence_update"` | On start, step change, hold, confirm, abort, finish, or fault. |
+| `sequence_response` | `{ type, requestId, result: { sequenceId, status } }` | A correlated sequence command succeeded. |
+| `sequence_error` | `{ type, requestId, reason }` | A correlated sequence command failed: `not_found`, `already_running`, `not_running`, `sign_in_required`, `bad_request`, `sequences_unavailable`. |
 | `alarm_ack_response` | `{ type, requestId }` | A correlated `alarm_ack` / `alarm_ack_all` succeeded. |
 | `alarm_ack_error` | `{ type, requestId, reason }` | A correlated `alarm_ack` / `alarm_ack_all` failed: `not_found` (no active instance with that id), `bad_request` (no `instanceId`), `alarms_unavailable`, `sign_in_required`. |
 | `user_identity` | `{ type, scope, username, groups, groupLabels, sessionToken?, language?, accounts? }` | After `login`, `logout`, or `request_identity`. Also unprompted, with no `requestId`: for every scope on a named panel's connections when [API v1](../reference/rest-api.md#panel-sessions) signs that panel in or out, for a scope whose user a `users` reload deleted, regrouped or gave a new password (see [Internal API](../reference/rest-api.md#internal-api)), and after every users write for each scope held by a user admin. `sessionToken` is present while the identity is a resumable login (see `request_identity`). `language` is the account's own language code; the live view switches to it when the scope's username changes, not on a refresh of the same user. `accounts` — `[{ username, groups, language, locked: { delete, password, groups } }]` — is present only while the identity is a user admin (a member of a `settings.userAdminGroups` group) and feeds `$user` → Accounts. |
@@ -374,6 +378,7 @@ integer digits keeps them too — and writes it back as a string.
     whose current value is not a boolean (never read, read failed) fails with
     `value_unavailable` and writes nothing.
 
+- `sequence_start` / `sequence_hold` / `sequence_resume` / `sequence_confirm` / `sequence_abort` — command one sequence. Each carries `sequenceId` and answers `sequence_response` or `sequence_error`. A new client receives `sequence_snapshot`; later changes arrive as `sequence_update`.
 - `recipe_load` — download a saved dataset.
 
   ```json
@@ -501,7 +506,8 @@ stored longest ago, never the scope just named.
 ## Action result correlation
 
 Client-fired async actions (`login`, `logout`, `write_field`, `toggle_field`, `recipe_load`,
-`recipe_save`, `alarm_ack`, `alarm_ack_all`, `user_update`, `user_delete`,
+`recipe_save`, `sequence_start`, `sequence_hold`, `sequence_resume`, `sequence_confirm`,
+`sequence_abort`, `alarm_ack`, `alarm_ack_all`, `user_update`, `user_delete`,
 `user_change_password`) accept an optional `requestId` (UUID). When supplied, the backend
 echoes it on the corresponding response so the frontend dispatcher
 (`frontend/src/hmi/utils/actionDispatcher.ts`) can fire the authored
@@ -513,6 +519,7 @@ echoes it on the corresponding response so the frontend dispatcher
 - `write_field` / `toggle_field` → `write_response` on success, `write_error` on failure.
 - `recipe_load` / `recipe_save` → `recipe_response` on success (with the
   `DownloadResult` exposed as `$result` in handlers), `recipe_error` on failure.
+- `sequence_start` / `sequence_hold` / `sequence_resume` / `sequence_confirm` / `sequence_abort` → `sequence_response` on success (`sequenceId`, `status`), `sequence_error` on failure.
 - `alarm_ack` / `alarm_ack_all` → `alarm_ack_response` on success,
   `alarm_ack_error` on failure.
 - `user_update` / `user_delete` / `user_change_password` → `user_response` on

@@ -413,6 +413,18 @@ There is no REST route: an acknowledgement is the `/ws` message `alarm_ack` / `a
 
 ---
 
+## Sequence API
+
+Base prefix: `/api/sequences`. Configuration lives in `models/sequence.py`; the live run is owned by `sequence_manager`, which writes through the shared `write_service`.
+
+- `GET /api/sequences/config` → `SequenceConfig` `{ version, sequences: [SequenceDefinition] }`.
+- `PUT /api/sequences/config` replaces the whole document. Refused with `409 sequence_running` while any sequence is running, held, or waiting. Recomputes the priority subscription and broadcasts `sequences`.
+- `GET /api/sequences/state` → `{ runs: { [sequenceId]: SequenceRun } }`.
+
+There is no REST route to start a sequence. Start, hold, resume, confirm, and abort are the `/ws` messages `sequence_start`, `sequence_hold`, `sequence_resume`, `sequence_confirm`, and `sequence_abort`.
+
+---
+
 ## Recipe API
 
 Base prefix: `/api/recipes`. Config models live in `models/recipe.py`; state and download/upload are owned by `recipe_manager`, which writes through the shared `write_service`.

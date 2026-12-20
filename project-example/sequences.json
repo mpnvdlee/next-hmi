@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "sequences": [
+    {
+      "id": "brew",
+      "name": "Brew",
+      "steps": [
+        {
+          "id": "power",
+          "type": "if",
+          "label": "Check power",
+          "condition": { "tag": "Brew:Machine/Power", "op": "falsy" },
+          "then": [
+            { "id": "power-fault", "type": "fault", "message": "Power is off" }
+          ],
+          "else": []
+        },
+        {
+          "id": "water",
+          "type": "if",
+          "label": "Check water",
+          "condition": { "tag": "Brew:Tank/WaterLevel", "op": "lt", "value": 15 },
+          "then": [
+            { "id": "water-fault", "type": "fault", "message": "Water tank low" }
+          ],
+          "else": []
+        },
+        {
+          "id": "heat",
+          "type": "message",
+          "label": "Heating",
+          "message": "Raise the boiler temperature to the setpoint on the Machine page."
+        },
+        {
+          "id": "wait-temp",
+          "type": "waitUntil",
+          "label": "Wait for boiler",
+          "timeoutSeconds": 120,
+          "condition": {
+            "tag": "Brew:Boiler/Temp",
+            "op": "gte",
+            "valueTag": "Brew:Boiler/Setpoint"
+          }
+        },
+        {
+          "id": "ask",
+          "type": "ask",
+          "label": "Confirm cup",
+          "message": "Cup in place?"
+        },
+        {
+          "id": "start",
+          "type": "write",
+          "label": "Start brewing",
+          "tag": "Brew:Machine/Brewing",
+          "value": true
+        },
+        {
+          "id": "shot",
+          "type": "wait",
+          "label": "Brewing",
+          "durationSeconds": 3
+        },
+        {
+          "id": "stop",
+          "type": "write",
+          "label": "Stop brewing",
+          "tag": "Brew:Machine/Brewing",
+          "value": false
+        },
+        {
+          "id": "cups",
+          "type": "write",
+          "label": "Count cup",
+          "tag": "Brew:Counters/CupsToday",
+          "add": 1
+        }
+      ],
+      "abortSteps": [
+        {
+          "id": "abort-stop",
+          "type": "write",
+          "tag": "Brew:Machine/Brewing",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

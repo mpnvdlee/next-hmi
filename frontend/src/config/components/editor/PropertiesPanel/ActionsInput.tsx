@@ -412,6 +412,14 @@ function actionSummaryText(action: ButtonAction, overlayTargets: OverlayTargets)
       const dataset = propertyValuePreview(action.datasetId, 'string');
       return dataset !== '—' ? K('Load recipe', dataset) : K('Load recipe');
     }
+    case 'sequenceStart':
+    case 'sequenceHold':
+    case 'sequenceResume':
+    case 'sequenceAbort':
+    case 'sequenceConfirm': {
+      const sequence = propertyValuePreview(action.sequenceId, 'string');
+      return sequence !== '—' ? K('Sequence', sequence) : K('Sequence');
+    }
     case 'recipeSave': {
       const dataset = propertyValuePreview(action.datasetId, 'string');
       return dataset !== '—' ? K('Save recipe', dataset) : K('Save recipe');

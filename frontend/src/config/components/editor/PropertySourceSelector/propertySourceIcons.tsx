@@ -198,6 +198,12 @@ const ICONS: Record<PropertySource, ReactNode> = {
       <path d="M6.6 12.6 a1.5 1.5 0 0 0 2.8 0" />
     </Icon>
   ),
+  // $sequence — ordered steps.
+  $sequence: (
+    <Icon>
+      <path d="M4 4 h8 M4 8 h8 M4 12 h5" />
+    </Icon>
+  ),
   // $recipe — bookmarked document.
   $recipe: (
     <Icon>

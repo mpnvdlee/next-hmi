@@ -346,6 +346,32 @@ export function executeWidgetActions(
       continue;
     }
 
+    if (
+      action.type === 'sequenceStart' ||
+      action.type === 'sequenceHold' ||
+      action.type === 'sequenceResume' ||
+      action.type === 'sequenceAbort' ||
+      action.type === 'sequenceConfirm'
+    ) {
+      const sequenceId = String(evaluatePropertyValue(action.sequenceId, evalCtx) ?? '');
+      if (!sequenceId) continue;
+      const requestId = beginAsyncAction(action, scope, inputScopeProps);
+      const wire = {
+        sequenceStart: 'sequence_start',
+        sequenceHold: 'sequence_hold',
+        sequenceResume: 'sequence_resume',
+        sequenceAbort: 'sequence_abort',
+        sequenceConfirm: 'sequence_confirm',
+      } as const;
+      sendWsMessage({
+        type: wire[action.type],
+        ...(requestId && { requestId }),
+        scope,
+        sequenceId,
+      });
+      continue;
+    }
+
     if (action.type === 'recipeSave') {
       // No datasetId configured → save the currently-loaded dataset (backend
       // default). A configured datasetId that resolves to empty is an

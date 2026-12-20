@@ -218,7 +218,7 @@ Every property has a **type** (`String`, `Integer`, `Float`, `Boolean`,
 `$loc`, `$if`, `$switch`, `$map`, `$compare`, `$not`, `$and`, `$or`, `$formula`, `$random`, `$user`, `$userGroups`,
 `$device`, `$time`, `$urlParam`, `$pageIsActive`, `$widgetProp`,
 `$componentProp`, `$overlay`, `$languages`, `$stringExpr`, `$http`, `$alarmCount`,
-`$recipe`, `$recipeList`, `$page`, `$viewport`, `$result`, `$repeatItem`.
+`$recipe`, `$recipeList`, `$sequence`, `$page`, `$viewport`, `$result`, `$repeatItem`.
 
 Icons and images are plain `$static` values carrying a structured payload
 (`{ type, name }` / `{ path }`). `$componentProp` (editor label **Input**) reads a value

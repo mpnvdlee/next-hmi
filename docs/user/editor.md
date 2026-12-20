@@ -2,7 +2,7 @@
 
 Every part of a project is edited in the same shape: a tree on the left, a working area in the middle, a properties panel on the right. Learn it once and it applies to pages, datasources, alarms — everything.
 
-![The editor's left rail: one icon per config area — pages, components, datasources, translations, themes, alarms, recipes, historian, users and admin.](images/editor-config-areas.png)
+![The editor's left rail: one icon per config area — pages, components, datasources, translations, themes, alarms, recipes, sequences, historian, users and admin.](images/editor-config-areas.png)
 
 ## The config areas
 
@@ -15,6 +15,7 @@ The editor's left rail switches between the areas that make up a project, top to
 - **Themes** — Colors, type, spacing and radii as tokens. [How-to →](theming.md)
 - **Alarms** — Condition-based definitions with acknowledgement. [How-to →](alarms-recipes.md)
 - **Recipes** — Parameter sets you download to and upload from live variables. [How-to →](alarms-recipes.md#build-a-recipe)
+- **Sequences** — Named walks the server runs: write a tag, wait, branch, and repeat. [How-to →](sequences.md)
 - **Historian** — Which variables are logged, at what rate, and for how long. [How-to →](historian.md)
 - **Users** — Accounts and groups driving who can see and interact with what. [How-to →](users.md)
 - **Admin** — Live diagnostics for this project: fast subscriptions, custom-widget build status, connected runtimes. Also the project's allowed HTTP origins. [How-to →](diagnostics.md#the-admin-area-per-project)

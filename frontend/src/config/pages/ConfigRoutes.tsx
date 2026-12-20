@@ -26,6 +26,7 @@ const ThemesView = lazy(() => import('./ThemesView'));
 const AlarmsView = lazy(() => import('./AlarmsView'));
 const HistorianView = lazy(() => import('./HistorianView'));
 const RecipesView = lazy(() => import('./RecipesView'));
+const SequencesView = lazy(() => import('./SequencesView'));
 const ComponentsView = lazy(() => import('./ComponentsView'));
 const ConfigShell = lazy(() => import('../components/shell/ConfigShell'));
 
@@ -42,6 +43,7 @@ export default function ConfigRoutes() {
           <Route path="alarms" element={<AlarmsView />} />
           <Route path="historian" element={<HistorianView />} />
           <Route path="recipes" element={<RecipesView />} />
+          <Route path="sequences" element={<SequencesView />} />
           <Route path="components" element={<ComponentsView />} />
           <Route path="admin" element={<AdminView />} />
           <Route path="users" element={<UsersView />} />

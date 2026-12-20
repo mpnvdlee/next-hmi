@@ -15,6 +15,7 @@ Everything the runtime needs is on disk, in formats you can read and diff. That'
 | `datasources/` | OPC-UA connections and static data, plus the browsed variable tree. |
 | `alarms.json` · `alarm_state.json` | Alarm definitions, and the live acknowledgement state. |
 | `recipes.json` · `recipe_state.json` | Recipe dataset types and datasets, and which dataset is loaded. |
+| `sequences.json` · `sequence_state.json` | Sequence definitions, and the live run of each sequence. |
 | `themes/` · `translations/` · `users.json` | Tokens, [message catalogs](translations.md) per dictionary and language, and [accounts + groups](users.md). |
 | `assets/icons/` · `assets/images/` · `assets/videos/` | SVG icons, images and videos referenced by widgets. See [Files & assets](files.md). |
 | `custom-widgets/` | Your authored `.tsx` widgets. See [Custom widgets](custom-widgets.md). |

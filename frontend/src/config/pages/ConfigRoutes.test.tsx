@@ -20,6 +20,7 @@ vi.mock('./ThemesView', () => ({ default: () => <div>ThemesView</div> }));
 vi.mock('./AlarmsView', () => ({ default: () => <div>AlarmsView</div> }));
 vi.mock('./HistorianView', () => ({ default: () => <div>HistorianView</div> }));
 vi.mock('./RecipesView', () => ({ default: () => <div>RecipesView</div> }));
+vi.mock('./SequencesView', () => ({ default: () => <div>SequencesView</div> }));
 vi.mock('./ComponentsView', () => ({ default: () => <div>ComponentsView</div> }));
 
 /** Mounts ConfigRoutes the way App.tsx does on the legacy `/config/*` mount. */
@@ -46,6 +47,7 @@ describe('routes', () => {
     ['/config/alarms', 'AlarmsView'],
     ['/config/historian', 'HistorianView'],
     ['/config/recipes', 'RecipesView'],
+    ['/config/sequences', 'SequencesView'],
     ['/config/components', 'ComponentsView'],
     ['/config/admin', 'AdminView'],
     ['/config/users', 'UsersView'],

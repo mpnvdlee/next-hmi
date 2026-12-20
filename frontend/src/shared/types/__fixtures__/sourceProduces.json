@@ -37,5 +37,11 @@
     "hostname": "string",
     "ipAddress": "string",
     "macAddress": "string"
+  },
+  "$sequence": {
+    "status": "string",
+    "step": "string",
+    "message": "string",
+    "fault": "string"
   }
 }

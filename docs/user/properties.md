@@ -42,7 +42,7 @@ A `Byte` is a whole number from 0 to 255 — what an OPC-UA `Byte` tag holds, a 
 | `$user` | String / String[] | The signed-in user's name or groups, or the list of all users. |
 | `$device` · `$urlParam` | String | This machine's identity (hostname, IP, MAC), or a parameter from the page URL. |
 | `$viewport` | String / Integer | Screen size class, orientation, width, height. |
-| `$time` · `$random` · `$alarmCount` | DateTime, Date, Time or String / Integer or Float / Integer | The clock as text in the format you pick, a random number, a live alarm count. |
+| `$time` · `$random` · `$alarmCount` · `$sequence` | DateTime, Date, Time or String / Integer or Float / Integer / String | The clock as text in the format you pick, a random number, a live alarm count, or one field of a running sequence (`status`, `step`, `message`, `fault`). |
 | `$page` · `$languages` | String / Integer / String[] | Page metadata, and the configured language list. |
 | `$recipe` · `$recipeList` | String / Boolean / Record[] | Recipe state, and the saved-recipe grid. |
 | `$map` | the map's type | A value looked up in one of the project's [value maps](#reuse-a-lookup-value-maps-map). |

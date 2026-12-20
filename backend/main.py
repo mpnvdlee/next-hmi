@@ -14,6 +14,7 @@ from api.http_source_api import router as http_source_router
 from api.internal_api import router as internal_router
 from api.projects_api import router as projects_router
 from api.recipe_api import router as recipe_router
+from api.sequence_api import router as sequence_router
 from api.system_api import router as system_router
 from api.theme_api import router as theme_router
 from api.thumbnail_api import instance_router as thumbnail_router
@@ -44,6 +45,7 @@ from services.component_manager import component_manager
 from services.datasource_manager import datasource_manager
 from services.historian_manager import historian_manager
 from services.recipe_manager import recipe_manager
+from services.sequence_manager import sequence_manager
 from services.websocket_manager import websocket_manager
 from starlette.websockets import WebSocketState
 
@@ -76,6 +78,11 @@ websocket_manager.set_historian_manager(historian_manager)
 websocket_manager.set_recipe_manager(recipe_manager)
 recipe_manager.set_datasource_manager(datasource_manager)
 recipe_manager.set_opcua_pool(opcua_pool)
+
+websocket_manager.set_sequence_manager(sequence_manager)
+sequence_manager.set_datasource_manager(datasource_manager)
+sequence_manager.set_opcua_pool(opcua_pool)
+datasource_manager.register_value_listener(sequence_manager.on_variable_change)
 
 # Captured at startup in lifespan(); used by sync route handlers to schedule coroutines.
 _event_loop: asyncio.AbstractEventLoop | None = None
@@ -131,6 +138,19 @@ def _schedule_recipe_broadcast(payload: dict) -> None:
 
 
 recipe_manager.set_broadcast_callback(_schedule_recipe_broadcast)
+
+
+def _schedule_sequence_broadcast(payload: dict) -> None:
+    """Bridge sequence state updates into the async event loop."""
+    if _event_loop is None or _event_loop.is_closed():
+        return
+    _event_loop.call_soon_threadsafe(
+        _event_loop.create_task,
+        websocket_manager.broadcast_sequence_update(payload),
+    )
+
+
+sequence_manager.set_broadcast_callback(_schedule_sequence_broadcast)
 
 # Wire pool references into the API module
 from api.datasource_api import set_opcua_pool, set_test_server_pool  # noqa: E402
@@ -208,6 +228,7 @@ async def lifespan(app: FastAPI):
     users_manager.load_or_create()
     alarm_manager.load()
     recipe_manager.load()
+    sequence_manager.load()
     component_manager.load()
     # Capture the running event loop so sync route handlers can schedule coroutines.
     global _event_loop
@@ -259,6 +280,7 @@ async def lifespan(app: FastAPI):
         await historian_manager.stop()
     except Exception:
         logging.getLogger(__name__).exception("Historian shutdown error")
+    await sequence_manager.stop()
     await opcua_pool.stop_all()
     await test_server_pool.stop_all()
 
@@ -288,6 +310,7 @@ app.include_router(config_router)
 app.include_router(datasource_router)
 app.include_router(alarm_router)
 app.include_router(recipe_router)
+app.include_router(sequence_router)
 app.include_router(device_router)
 app.include_router(system_router)
 app.include_router(users_router)

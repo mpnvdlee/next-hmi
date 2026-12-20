@@ -854,6 +854,42 @@ export function AlarmCountEditor({
   );
 }
 
+export function SequenceEditor({
+  value,
+  onChange,
+}: {
+  value: unknown;
+  onChange: (v: unknown) => void;
+}) {
+  const seq = (value as { $sequence?: { id?: string; field?: string } })?.$sequence ?? {
+    id: '',
+    field: 'message',
+  };
+  return (
+    <>
+      <PropRow label="Sequence" description="The sequence id from sequences.json.">
+        <input
+          className="cfg-prop-input"
+          type="text"
+          value={seq.id ?? ''}
+          onChange={(e) => onChange({ $sequence: { ...seq, id: e.target.value } })}
+        />
+      </PropRow>
+      <PropRow label="Field" description="Which part of the live run to show.">
+        <Select
+          value={seq.field ?? 'message'}
+          onChange={(v) => onChange({ $sequence: { ...seq, field: v } })}
+        >
+          <option value="status">Status</option>
+          <option value="step">Step</option>
+          <option value="message">Message</option>
+          <option value="fault">Fault</option>
+        </Select>
+      </PropRow>
+    </>
+  );
+}
+
 const RECIPE_FIELD_OPTIONS = [
   { value: 'activeName', label: 'Loaded recipe name' },
   { value: 'loaded', label: 'Is loaded' },

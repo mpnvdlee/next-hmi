@@ -172,6 +172,7 @@ class WebSocketManager:
         self._alarm_manager = None
         self._historian_manager = None
         self._recipe_manager = None
+        self._sequence_manager = None
         # Per-client identity store: client_id -> { scope -> {username, groups} }
         self._client_users: dict[str, dict[str, dict[str, Any]]] = {}
         # Resumable logins: token -> (username, monotonic expiry, credential
@@ -228,6 +229,9 @@ class WebSocketManager:
     def set_recipe_manager(self, rm) -> None:
         self._recipe_manager = rm
 
+    def set_sequence_manager(self, sm) -> None:
+        self._sequence_manager = sm
+
     async def broadcast_alarm_update(self, payload: dict) -> None:
         """Broadcast an alarm state update to all connected clients."""
         if self._connections:
@@ -235,6 +239,11 @@ class WebSocketManager:
 
     async def broadcast_recipe_update(self, payload: dict) -> None:
         """Broadcast a recipe config/state update to all connected clients."""
+        if self._connections:
+            await self._broadcast(payload)
+
+    async def broadcast_sequence_update(self, payload: dict) -> None:
+        """Broadcast sequence run state to all connected clients."""
         if self._connections:
             await self._broadcast(payload)
 
@@ -589,6 +598,9 @@ class WebSocketManager:
             if self._recipe_manager is not None:
                 recipe_payload = self._recipe_manager.build_snapshot_payload()
                 await websocket.send_text(json.dumps(recipe_payload))
+            if self._sequence_manager is not None:
+                sequence_payload = self._sequence_manager.build_snapshot_payload()
+                await websocket.send_text(json.dumps(sequence_payload))
         except Exception:
             await self.disconnect(client_id)
             raise
@@ -687,6 +699,14 @@ class WebSocketManager:
             )
         elif msg_type in ("recipe_load", "recipe_save"):
             await self._send_result(client_id, "recipe", request_id, None, REASON_RATE_LIMITED)
+        elif msg_type in (
+            "sequence_start",
+            "sequence_hold",
+            "sequence_resume",
+            "sequence_abort",
+            "sequence_confirm",
+        ):
+            await self._send_result(client_id, "sequence", request_id, None, REASON_RATE_LIMITED)
         elif msg_type in ("alarm_ack", "alarm_ack_all"):
             await self._send_ack_result(client_id, request_id, REASON_RATE_LIMITED)
 
@@ -719,6 +739,14 @@ class WebSocketManager:
             await self._handle_recipe_load(client_id, msg)
         elif msg_type == "recipe_save":
             await self._handle_recipe_save(client_id, msg)
+        elif msg_type in (
+            "sequence_start",
+            "sequence_hold",
+            "sequence_resume",
+            "sequence_abort",
+            "sequence_confirm",
+        ):
+            await self._handle_sequence_command(client_id, msg)
         elif msg_type in ("alarm_ack", "alarm_ack_all"):
             await self._handle_alarm_ack(client_id, msg)
         elif msg_type == "login":
@@ -815,6 +843,13 @@ class WebSocketManager:
         # and the $recipe parametersChanged comparison
         if self._recipe_manager is not None:
             for ds_name, paths in self._recipe_manager.get_parameter_paths_by_datasource().items():
+                if paths:
+                    ds_keys.setdefault(ds_name, set()).update(paths)
+
+        # Sequence tags stay on the fast subscription so a wait sees the PLC
+        # even when no open page binds that tag.
+        if self._sequence_manager is not None:
+            for ds_name, paths in self._sequence_manager.watched_paths_by_datasource().items():
                 if paths:
                     ds_keys.setdefault(ds_name, set()).update(paths)
 
@@ -1001,6 +1036,46 @@ class WebSocketManager:
                 ds_name, path, value, field,
             )
         await self._send_write_result(client_id, request_id, ds_name, path, outcome.reason)
+
+    async def _handle_sequence_command(self, client_id: str, msg: dict) -> None:
+        """Start, hold, resume, abort, or confirm one sequence."""
+        request_id = msg.get("requestId")
+        if self._sequence_manager is None:
+            await self._send_result(client_id, "sequence", request_id, None, "sequences_unavailable")
+            return
+        if self._sign_in_missing(client_id, self._scope_identity(client_id, msg.get("scope"))):
+            await self._send_result(client_id, "sequence", request_id, None, REASON_SIGN_IN_REQUIRED)
+            return
+        sequence_id = msg.get("sequenceId")
+        if not isinstance(sequence_id, str) or not sequence_id:
+            await self._send_result(client_id, "sequence", request_id, None, REASON_BAD_REQUEST)
+            return
+        command = str(msg.get("type", "")).removeprefix("sequence_")
+        handler = {
+            "start": self._sequence_manager.start,
+            "hold": self._sequence_manager.hold,
+            "resume": self._sequence_manager.resume,
+            "abort": self._sequence_manager.abort,
+            "confirm": self._sequence_manager.confirm,
+        }.get(command)
+        if handler is None:
+            await self._send_result(client_id, "sequence", request_id, None, REASON_BAD_REQUEST)
+            return
+        try:
+            run = await handler(sequence_id)
+        except Exception as exc:
+            reason = getattr(exc, "reason", None) or "unavailable"
+            if reason == "unavailable":
+                logger.exception("sequence %s failed for %s", command, sequence_id)
+            await self._send_result(client_id, "sequence", request_id, None, reason)
+            return
+        await self._send_result(
+            client_id,
+            "sequence",
+            request_id,
+            {"sequenceId": sequence_id, "status": run.status},
+            None,
+        )
 
     async def _handle_recipe_load(self, client_id: str, msg: dict) -> None:
         """Download a saved dataset's values to their variables.

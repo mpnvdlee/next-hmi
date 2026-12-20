@@ -270,6 +270,14 @@ def active_recipe_state_path() -> Path:
     return active_project_root() / "recipe_state.json"
 
 
+def active_sequences_config_path() -> Path:
+    return active_project_root() / "sequences.json"
+
+
+def active_sequence_state_path() -> Path:
+    return active_project_root() / "sequence_state.json"
+
+
 def ensure_active_project_dirs() -> None:
     """Create all sub-folders for the live project. Safe to call every startup."""
     project_root = active_project_root()

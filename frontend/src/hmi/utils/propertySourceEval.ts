@@ -59,6 +59,7 @@ export interface EvaluationContext {
    *  Returns an array (not an ResolvedValue), so it is read via
    *  `useRecordListProp`, not the scalar `evaluatePropertyValue` path. */
   resolveRecipeList?: (typeId: string) => RecipeRow[];
+  resolveSequence?: (sequenceId: string, field: string) => string;
   /**
    * Read page metadata. Returns scalar fields directly; for `pathString` the
    * separator is honoured; for `pathSegments` the consumer can also use
@@ -157,6 +158,7 @@ const SOURCE_HANDLERS: Record<string, SourceHandler> = {
   $http: (payload, ctx, d) => evaluateHttp(payload, ctx, d),
   $alarmCount: (payload, ctx) => evaluateAlarmCount(payload, ctx),
   $recipe: (payload, ctx) => evaluateRecipe(payload, ctx),
+  $sequence: (payload, ctx) => evaluateSequence(payload, ctx),
   $page: (payload, ctx) => evaluatePage(payload, ctx),
   $viewport: (payload, ctx) => evaluateViewport(payload, ctx),
 };
@@ -918,6 +920,13 @@ function evaluateViewport(payload: unknown, context: EvaluationContext): Resolve
   }
   if (!context.resolveViewport) return null;
   return context.resolveViewport(field);
+}
+
+function evaluateSequence(payload: unknown, context: EvaluationContext): ResolvedValue {
+  if (typeof payload !== 'object' || payload === null) return '';
+  const { id, field } = payload as Record<string, unknown>;
+  if (typeof id !== 'string' || typeof field !== 'string') return '';
+  return context.resolveSequence?.(id, field) ?? '';
 }
 
 function evaluateAlarmCount(payload: unknown, context: EvaluationContext): ResolvedValue {

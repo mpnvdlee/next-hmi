@@ -24,6 +24,7 @@
     "$http": ["any"],
     "$alarmCount": ["integer"],
     "$recipe": ["boolean", "string", "float", "integer", "datetime"],
+    "$sequence": ["string"],
     "$recipeList": ["record-list"],
     "$componentProp": ["any"],
     "$overlay": ["any"],
@@ -48,6 +49,7 @@
       "$stringExpr",
       "$http",
       "$recipe",
+      "$sequence",
       "$overlay",
       "$page",
       "$viewport"
@@ -347,6 +349,7 @@
         "$stringExpr",
         "$http",
         "$recipe",
+        "$sequence",
         "$overlay",
         "$page",
         "$viewport",

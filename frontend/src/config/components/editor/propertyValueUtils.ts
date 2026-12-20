@@ -306,6 +306,10 @@ export function propertyValuePreview(value: unknown, fieldType?: string, depth =
     if (!Array.isArray(items) || depth >= MAX_PREVIEW_DEPTH) return `${op}(…)`;
     return `${op}(${items.map((c) => propertyValuePreview(c, undefined, depth + 1)).join(', ')})`;
   }
+  if (key === '$sequence') {
+    const seq = obj.$sequence as { id?: string; field?: string } | undefined;
+    return seq?.id ? `sequence(${seq.id}.${seq.field ?? 'message'})` : 'sequence(…)';
+  }
   if (key === '$alarmCount') {
     const ac = obj.$alarmCount as { filter?: string } | undefined;
     return ac?.filter ? `alarms(${ac.filter})` : 'alarms(…)';

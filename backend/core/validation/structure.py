@@ -94,6 +94,7 @@ PROPERTY_SOURCE_KEYS = frozenset({
     "$result",
     "$recipe",
     "$recipeList",
+    "$sequence",
     "$repeatItem",
 })
 
@@ -2240,6 +2241,36 @@ ACTION_FIELDS: dict[str, dict[str, str]] = {
         "onFailed": "actions",
         "onSettled": "actions",
     },
+    "sequenceStart": {
+        "sequenceId": "String",
+        "onSuccess": "actions",
+        "onFailed": "actions",
+        "onSettled": "actions",
+    },
+    "sequenceHold": {
+        "sequenceId": "String",
+        "onSuccess": "actions",
+        "onFailed": "actions",
+        "onSettled": "actions",
+    },
+    "sequenceResume": {
+        "sequenceId": "String",
+        "onSuccess": "actions",
+        "onFailed": "actions",
+        "onSettled": "actions",
+    },
+    "sequenceAbort": {
+        "sequenceId": "String",
+        "onSuccess": "actions",
+        "onFailed": "actions",
+        "onSettled": "actions",
+    },
+    "sequenceConfirm": {
+        "sequenceId": "String",
+        "onSuccess": "actions",
+        "onFailed": "actions",
+        "onSettled": "actions",
+    },
     "recipeSave": {
         "datasetId": "String",
         "onSuccess": "actions",
@@ -3536,6 +3567,14 @@ def _validate_property_value(
             )
         else:
             _check_repeat_item_type(payload, ctx, path, report, schema_field)
+    elif source_key == "$sequence" and isinstance(payload, dict):
+        if not payload.get("id"):
+            report.warn(
+                f"{path}/$sequence/id", "sequence id is empty",
+                severity="warning", code="sequence-id-empty",
+            )
+        if payload.get("field") not in ("status", "step", "message", "fault"):
+            report.add(f"{path}/$sequence/field", "field must be status, step, message, or fault")
     elif source_key == "$recipe" and isinstance(payload, dict):
         if not payload.get("type"):
             report.warn(

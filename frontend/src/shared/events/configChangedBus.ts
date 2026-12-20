@@ -20,6 +20,7 @@ export type ArtifactType =
   | 'users'
   | 'theme'
   | 'recipes'
+  | 'sequences'
   | 'historian'
   | 'http_origins';
 

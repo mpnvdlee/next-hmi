@@ -41,6 +41,7 @@ Everything under `/runtime/<project>/`, while that project runs:
 | The live connection | See the list of the project's enabled variables, their live values, the active alarms and the recipes with their saved values. A tag browsed but not enabled is never read. |
 | Variables | Write every enabled variable marked writable in its datasource, and switch a Boolean. A read-only or disabled variable is refused for everyone. See [What the server enforces](users.md#what-the-server-enforces). |
 | Recipes | Load a saved recipe to the PLC, or save the live values over a recipe. |
+| Sequences | Start, hold, resume, abort, or confirm a sequence. The sequence writes the same writable tags a button can write. |
 | Alarms | Acknowledge active alarms, and read the alarm history, including who acknowledged each alarm. |
 | Historian | Read the recorded history of every variable the historian logs. |
 | Users | Read the usernames and the group names, not who is in which group, and not whether an account has a password. Sign in with a username and its password; five wrong passwords lock that username for a minute. Once signed in as a user admin, also see every account's groups and add, change and delete accounts ([Manage users from the runtime](users.md#manage-users-from-the-runtime)); once signed in as anyone, change your own password. |

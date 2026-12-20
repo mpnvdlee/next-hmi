@@ -105,6 +105,31 @@ const ACTION_TYPE_ICON: Record<ActionType, ReactNode> = {
     </Icon>
   ),
   // Tray, arrow up — save from the form.
+  sequenceStart: (
+    <Icon>
+      <path d="M5 3.5 L12 8 L5 12.5 Z" />
+    </Icon>
+  ),
+  sequenceHold: (
+    <Icon>
+      <path d="M5 3.5 h2.2 v9 H5 Z M8.8 3.5 H11 v9 H8.8 Z" />
+    </Icon>
+  ),
+  sequenceResume: (
+    <Icon>
+      <path d="M5 3.5 L12 8 L5 12.5 Z" />
+    </Icon>
+  ),
+  sequenceAbort: (
+    <Icon>
+      <rect x="4" y="4" width="8" height="8" rx="1" />
+    </Icon>
+  ),
+  sequenceConfirm: (
+    <Icon>
+      <path d="M3.5 8.2 L6.5 11.2 L12.5 4.8" />
+    </Icon>
+  ),
   recipeSave: (
     <Icon>
       <path d="M8 11 v-6.5" />

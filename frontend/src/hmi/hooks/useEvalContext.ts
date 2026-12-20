@@ -13,6 +13,7 @@ import { readArrayElement, resolveRepeatItem } from '../utils/repeatItemResoluti
 import { scopedWidgetId } from './usePublishWidgetProp';
 import { useComponentPropStore } from '../store/widgetPropStore';
 import { useAlarmStore } from '../store/alarmStore';
+import { useSequenceStore } from '../store/sequenceStore';
 import { useRecipeStore } from '../store/recipeStore';
 import { useDeviceInfoStore } from '../store/deviceInfoStore';
 import { readHttpSource } from '../store/httpSourceStore';
@@ -45,13 +46,15 @@ const ALARMS = 2;
 const RECIPES = 4;
 const OVERLAYS = 8;
 const DEVICE = 16;
-export const ALL_STORES = WIDGET_PROPS | ALARMS | RECIPES | OVERLAYS | DEVICE;
+const SEQUENCES = 32;
+export const ALL_STORES = WIDGET_PROPS | ALARMS | RECIPES | OVERLAYS | DEVICE | SEQUENCES;
 
 const STORES_OF_SOURCE: Record<string, number> = {
   $widgetProp: WIDGET_PROPS,
   $alarmCount: ALARMS,
   $recipe: RECIPES,
   $recipeList: RECIPES,
+  $sequence: SEQUENCES,
   $device: DEVICE,
   // Both evaluate a value kept elsewhere, which may hold any source: a dialog
   // input as the opener passed it, a value map's cases.
@@ -143,6 +146,7 @@ export function useEvalContext(stores?: number): EvaluationContext {
   const alarmSummary = useAlarmStore((s) => (follows & ALARMS ? s.summary : null));
   const recipeConfig = useRecipeStore((s) => (follows & RECIPES ? s.config : null));
   const recipeLoaded = useRecipeStore((s) => (follows & RECIPES ? s.loaded : null));
+  const sequenceRuns = useSequenceStore((s) => (follows & SEQUENCES ? s.runs : null));
   const deviceInfo = useDeviceInfoStore((s) => (follows & DEVICE ? s.info : null));
   // Subscribe so consumers re-render when these change, but read them fresh
   // via getState()/getViewportSnapshot() inside resolvers — keeps the evalCtx
@@ -215,6 +219,9 @@ export function useEvalContext(stores?: number): EvaluationContext {
           useRecipeStore.getState().getField(typeId, field, parameter),
 
         resolveRecipeList: (typeId) => useRecipeStore.getState().getList(typeId),
+
+        resolveSequence: (sequenceId, field) =>
+          useSequenceStore.getState().getField(sequenceId, field as 'status' | 'step' | 'message' | 'fault'),
 
         resolvePagePath: (pageId) => {
           const target = pageId ?? hostPageId;
@@ -352,6 +359,7 @@ export function useEvalContext(stores?: number): EvaluationContext {
       alarmSummary,
       recipeConfig,
       recipeLoaded,
+      sequenceRuns,
       deviceInfo,
       activePageId,
       hostPageId,

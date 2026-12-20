@@ -17,6 +17,7 @@ import {
   PageIsActiveEditor,
   RandomEditor,
   RecipeEditor,
+  SequenceEditor,
   RecipeListEditor,
   RepeatItemEditor,
   ResultEditor,
@@ -172,6 +173,7 @@ const SOURCE_EDITORS: Record<PropertySource, SourceEditorRenderer> = {
   $recipe: ({ value, onChange, fieldType }) => (
     <RecipeEditor value={value} onChange={onChange} fieldType={fieldType} />
   ),
+  $sequence: ({ value, onChange }) => <SequenceEditor value={value} onChange={onChange} />,
   $recipeList: ({ value, onChange }) => <RecipeListEditor value={value} onChange={onChange} />,
   $componentProp: ({ value, onChange, schema, slot }) => (
     <ComponentPropEditor

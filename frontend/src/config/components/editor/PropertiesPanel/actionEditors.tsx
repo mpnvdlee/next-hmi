@@ -228,6 +228,11 @@ type AsyncActionType =
   | 'editValue'
   | 'recipeLoad'
   | 'recipeSave'
+  | 'sequenceStart'
+  | 'sequenceHold'
+  | 'sequenceResume'
+  | 'sequenceAbort'
+  | 'sequenceConfirm'
   | 'userUpdate'
   | 'userDelete'
   | 'userChangePassword';
@@ -273,6 +278,31 @@ const RESULT_FIELDS_BY_ACTION_SLOT: Record<AsyncActionType, Record<ResultEventKe
     onSuccess: ['datasetId'],
     onFailed: ['reason'],
     onSettled: ['datasetId', 'reason'],
+  },
+  sequenceStart: {
+    onSuccess: ['sequenceId', 'status'],
+    onFailed: ['reason'],
+    onSettled: ['sequenceId', 'status', 'reason'],
+  },
+  sequenceHold: {
+    onSuccess: ['sequenceId', 'status'],
+    onFailed: ['reason'],
+    onSettled: ['sequenceId', 'status', 'reason'],
+  },
+  sequenceResume: {
+    onSuccess: ['sequenceId', 'status'],
+    onFailed: ['reason'],
+    onSettled: ['sequenceId', 'status', 'reason'],
+  },
+  sequenceAbort: {
+    onSuccess: ['sequenceId', 'status'],
+    onFailed: ['reason'],
+    onSettled: ['sequenceId', 'status', 'reason'],
+  },
+  sequenceConfirm: {
+    onSuccess: ['sequenceId', 'status'],
+    onFailed: ['reason'],
+    onSettled: ['sequenceId', 'status', 'reason'],
   },
   userUpdate: {
     onSuccess: ['username', 'created'],
@@ -1599,6 +1629,28 @@ const RecipeLoadEditor: EditorFor<'recipeLoad'> = ({ action, ctx }) => (
   </>
 );
 
+const SequenceCommandEditor: EditorFor<
+  'sequenceStart' | 'sequenceHold' | 'sequenceResume' | 'sequenceAbort' | 'sequenceConfirm'
+> = ({ action, ctx }) => (
+  <>
+    <LoginFieldEditor
+      ctx={ctx}
+      fieldKey="sequenceId"
+      label="Sequence ID"
+      value={action.sequenceId}
+      onChange={(v) => ctx.update({ sequenceId: v })}
+      onOpenBindingPicker={stringSlotPicker(
+        ctx,
+        `${action.type}-sequenceId`,
+        'Sequence ID',
+        action.sequenceId,
+        (v) => ctx.update({ sequenceId: v }),
+      )}
+    />
+    <ResultHandlersSubrows action={action} actionType={action.type} ctx={ctx} />
+  </>
+);
+
 const RecipeSaveEditor: EditorFor<'recipeSave'> = ({ action, ctx }) => (
   <>
     <LoginFieldEditor
@@ -1639,6 +1691,11 @@ export const ACTION_EDITORS: ActionEditors = {
   if: IfEditor,
   recipeLoad: RecipeLoadEditor,
   recipeSave: RecipeSaveEditor,
+  sequenceStart: SequenceCommandEditor,
+  sequenceHold: SequenceCommandEditor,
+  sequenceResume: SequenceCommandEditor,
+  sequenceAbort: SequenceCommandEditor,
+  sequenceConfirm: SequenceCommandEditor,
   loginUser: LoginUserEditor,
   logoutUser: LogoutUserEditor,
   userUpdate: UserActionEditor,

@@ -783,6 +783,178 @@
             ]
           },
           {
+            "id": "brew-sequence",
+            "type": "$component:card",
+            "name": "brew-sequence",
+            "properties": {
+              "title": { "$loc": "Brew sequence" },
+              "showTitle": true
+            },
+            "layout": {
+              "widthMode": "fill",
+              "heightMode": "hug"
+            },
+            "children": [
+              {
+                "id": "brew-sequence-body",
+                "type": "Container",
+                "name": "Body",
+                "properties": {
+                  "visible": true,
+                  "showWhenEmpty": true,
+                  "background": "transparent"
+                },
+                "layout": {
+                  "direction": "column",
+                  "gap": "10px",
+                  "wrap": false,
+                  "align": "stretch",
+                  "justify": "flex-start",
+                  "radius": "0",
+                  "widthMode": "fill",
+                  "heightMode": "hug",
+                  "paddingTop": "8px",
+                  "paddingRight": "18px",
+                  "paddingBottom": "18px",
+                  "paddingLeft": "18px"
+                },
+                "children": [
+                  {
+                    "id": "brew-sequence-step",
+                    "type": "Label",
+                    "name": "Sequence step",
+                    "properties": {
+                      "typography": "body",
+                      "text": { "$sequence": { "id": "brew", "field": "step" } },
+                      "wrap": "wrap"
+                    },
+                    "layout": { "widthMode": "fill", "heightMode": "hug" }
+                  },
+                  {
+                    "id": "brew-sequence-message",
+                    "type": "Label",
+                    "name": "Sequence message",
+                    "properties": {
+                      "typography": "caption",
+                      "text": { "$sequence": { "id": "brew", "field": "message" } },
+                      "wrap": "wrap",
+                      "color": "var(--hmi-text-muted)"
+                    },
+                    "layout": { "widthMode": "fill", "heightMode": "hug" }
+                  },
+                  {
+                    "id": "brew-sequence-status",
+                    "type": "Label",
+                    "name": "Sequence status",
+                    "properties": {
+                      "typography": "code",
+                      "text": { "$sequence": { "id": "brew", "field": "status" } },
+                      "color": "var(--hmi-text-muted)"
+                    },
+                    "layout": { "widthMode": "hug", "heightMode": "hug" }
+                  },
+                  {
+                    "id": "brew-sequence-actions",
+                    "type": "Container",
+                    "name": "Sequence actions",
+                    "properties": {
+                      "visible": true,
+                      "showWhenEmpty": true,
+                      "background": "transparent"
+                    },
+                    "layout": {
+                      "direction": "row",
+                      "gap": "10px",
+                      "wrap": true,
+                      "align": "center",
+                      "justify": "flex-start",
+                      "widthMode": "fill",
+                      "heightMode": "hug"
+                    },
+                    "children": [
+                      {
+                        "id": "brew-seq-start",
+                        "type": "Button",
+                        "name": "Start sequence",
+                        "properties": {
+                          "label": { "$loc": "Start sequence" },
+                          "variant": "solid",
+                          "actions": {
+                            "onPress": [
+                              { "type": "sequenceStart", "sequenceId": { "$static": "brew" } }
+                            ]
+                          }
+                        },
+                        "layout": { "widthMode": "hug", "heightMode": "hug" }
+                      },
+                      {
+                        "id": "brew-seq-confirm",
+                        "type": "Button",
+                        "name": "Confirm",
+                        "properties": {
+                          "label": { "$loc": "Confirm" },
+                          "variant": "outline",
+                          "actions": {
+                            "onPress": [
+                              { "type": "sequenceConfirm", "sequenceId": { "$static": "brew" } }
+                            ]
+                          }
+                        },
+                        "layout": { "widthMode": "hug", "heightMode": "hug" }
+                      },
+                      {
+                        "id": "brew-seq-hold",
+                        "type": "Button",
+                        "name": "Hold",
+                        "properties": {
+                          "label": { "$loc": "Hold" },
+                          "variant": "outline",
+                          "actions": {
+                            "onPress": [
+                              { "type": "sequenceHold", "sequenceId": { "$static": "brew" } }
+                            ]
+                          }
+                        },
+                        "layout": { "widthMode": "hug", "heightMode": "hug" }
+                      },
+                      {
+                        "id": "brew-seq-resume",
+                        "type": "Button",
+                        "name": "Resume",
+                        "properties": {
+                          "label": { "$loc": "Resume" },
+                          "variant": "outline",
+                          "actions": {
+                            "onPress": [
+                              { "type": "sequenceResume", "sequenceId": { "$static": "brew" } }
+                            ]
+                          }
+                        },
+                        "layout": { "widthMode": "hug", "heightMode": "hug" }
+                      },
+                      {
+                        "id": "brew-seq-abort",
+                        "type": "Button",
+                        "name": "Abort",
+                        "properties": {
+                          "label": { "$loc": "Abort" },
+                          "variant": "outline",
+                          "actions": {
+                            "onPress": [
+                              { "type": "sequenceAbort", "sequenceId": { "$static": "brew" } }
+                            ]
+                          }
+                        },
+                        "layout": { "widthMode": "hug", "heightMode": "hug" }
+                      }
+                    ]
+                  }
+                ],
+                "slot": "body"
+              }
+            ]
+          },
+          {
             "id": "brew-today",
             "type": "$component:card",
             "name": "brew-today",

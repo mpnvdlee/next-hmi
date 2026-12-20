@@ -25,6 +25,7 @@ import {
   Cube,
   ChartLine,
   Flask,
+  ListNumbers,
 } from '@phosphor-icons/react';
 import { useUsersDomainStore } from '@config/store/domains/usersDomainStore';
 import { useSaveErrorToast } from './useSaveErrorToast';
@@ -81,6 +82,11 @@ function useNavItems(): NavItem[] {
       0,
       { to: editorPath('/alarms'), icon: <Bell size={22} weight="fill" />, title: 'Alarms' },
       { to: editorPath('/recipes'), icon: <Flask size={22} weight="fill" />, title: 'Recipes' },
+      {
+        to: editorPath('/sequences'),
+        icon: <ListNumbers size={22} weight="fill" />,
+        title: 'Sequences',
+      },
       {
         to: editorPath('/historian'),
         icon: <ChartLine size={22} weight="fill" />,

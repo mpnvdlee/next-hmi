@@ -38,6 +38,8 @@ A project is a self-contained folder anywhere on disk, registered in the runtime
   alarm_state.json        ← runtime alarm state (active + history)
   recipes.json            ← recipe dataset types (parameters + saved datasets)
   recipe_state.json       ← loaded dataset per type
+  sequences.json          ← sequence definitions (steps the server runs)
+  sequence_state.json     ← live run of each sequence
   translations/
     Default.csv
     <DictionaryName>.csv
@@ -707,7 +709,42 @@ loaded at once):
 }
 ```
 
+## Sequence Files
+
+`sequences.json` stores named sequences. Each sequence is an ordered list of
+steps, plus `abortSteps` the runner executes on Abort. Persisted in camelCase
+(models in `models/sequence.py`). The editor's Sequences area writes this file.
+
+```json
+{
+  "version": 1,
+  "sequences": [
+    {
+      "id": "brew",
+      "name": "Brew",
+      "steps": [
+        {
+          "id": "wait-temp",
+          "type": "waitUntil",
+          "label": "Wait for boiler",
+          "timeoutSeconds": 120,
+          "condition": { "tag": "Brew:Boiler/Temp", "op": "gte", "valueTag": "Brew:Boiler/Setpoint" }
+        }
+      ],
+      "abortSteps": [
+        { "id": "abort-stop", "type": "write", "tag": "Brew:Machine/Brewing", "value": false }
+      ]
+    }
+  ]
+}
+```
+
+A write step names `tag` and a `value`, `valueTag`, or `add`. `if` steps nest
+`then` and `else`; `while` and `repeat` nest `steps`. `sequence_state.json` is
+owned by the backend and holds the live run of each sequence.
+
 ## Widget Files
+
 
 Each reusable component is stored at `<project>/components/<id>.json`, or
 `<project>/components/<group>/<id>.json` inside a folder. The id and group come

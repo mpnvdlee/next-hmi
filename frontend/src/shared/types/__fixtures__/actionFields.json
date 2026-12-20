@@ -85,6 +85,36 @@
     "onFailed": "actions",
     "onSettled": "actions"
   },
+  "sequenceStart": {
+    "sequenceId": "String",
+    "onSuccess": "actions",
+    "onFailed": "actions",
+    "onSettled": "actions"
+  },
+  "sequenceHold": {
+    "sequenceId": "String",
+    "onSuccess": "actions",
+    "onFailed": "actions",
+    "onSettled": "actions"
+  },
+  "sequenceResume": {
+    "sequenceId": "String",
+    "onSuccess": "actions",
+    "onFailed": "actions",
+    "onSettled": "actions"
+  },
+  "sequenceAbort": {
+    "sequenceId": "String",
+    "onSuccess": "actions",
+    "onFailed": "actions",
+    "onSettled": "actions"
+  },
+  "sequenceConfirm": {
+    "sequenceId": "String",
+    "onSuccess": "actions",
+    "onFailed": "actions",
+    "onSettled": "actions"
+  },
   "recipeSave": {
     "datasetId": "String",
     "onSuccess": "actions",

@@ -18,6 +18,12 @@ Brew now;Nu zetten
 Brew now confirms with an alert, then writes a variable and reports back with a toast.;Nu zetten vraagt eerst om bevestiging, schrijft dan een variabele en meldt het resultaat met een toast.
 Brewing;Zetten
 Brewing started.;Zetten gestart.
+Brew sequence;Zetreeks
+Start sequence;Start reeks
+Confirm;Bevestigen
+Hold;Pauzeren
+Resume;Hervatten
+Abort;Afbreken
 Cancel;Annuleren
 Change the boiler temperature on the Machine page to make it move.;Wijzig de boilertemperatuur op de Machine-pagina om hem te laten bewegen.
 Check your levels;Controleer je niveaus

@@ -6,6 +6,7 @@ import { useTranslationStore } from '@shared/store/translationStore';
 import { useAlarmConfigStore } from '../store/alarmConfigStore';
 import { useRecipeConfigStore } from '../store/recipeConfigStore';
 import { useHistorianConfigStore } from '../store/historianConfigStore';
+import { useSequenceConfigStore } from '../store/sequenceConfigStore';
 import { useThemeViewStore } from '../store/themeViewStore';
 import { useUsersDomainStore } from '../store/domains/usersDomainStore';
 import AlarmsView from './AlarmsView';
@@ -18,7 +19,7 @@ import RecipesView from './RecipesView';
  * other page.
  */
 
-const REGISTERED_BY_PAGE_CHUNKS = ['alarms', 'recipes', 'historian', 'theme'];
+const REGISTERED_BY_PAGE_CHUNKS = ['alarms', 'recipes', 'sequences', 'historian', 'theme'];
 
 /** The registry as the imported chunks left it — restored per test, since some
  *  cases swap individual callbacks out. */
@@ -97,12 +98,14 @@ describe('save registration across lazy page chunks', () => {
     const alarmSave = vi.spyOn(useAlarmConfigStore.getState(), 'save').mockResolvedValue();
     const recipeSave = vi.spyOn(useRecipeConfigStore.getState(), 'save').mockResolvedValue();
     const historianSave = vi.spyOn(useHistorianConfigStore.getState(), 'save').mockResolvedValue();
+    const sequenceSave = vi.spyOn(useSequenceConfigStore.getState(), 'save').mockResolvedValue();
     useThemeViewStore.setState({ drafts: {} });
 
     await useProjectStore.getState().saveAll();
 
     expect(alarmSave).toHaveBeenCalled();
     expect(recipeSave).toHaveBeenCalled();
+    expect(sequenceSave).toHaveBeenCalled();
     expect(historianSave).toHaveBeenCalled();
   });
 
@@ -112,6 +115,7 @@ describe('save registration across lazy page chunks', () => {
     useThemeViewStore.setState({ drafts: {} });
     vi.spyOn(useAlarmConfigStore.getState(), 'save').mockResolvedValue();
     vi.spyOn(useRecipeConfigStore.getState(), 'save').mockResolvedValue();
+    vi.spyOn(useSequenceConfigStore.getState(), 'save').mockResolvedValue();
     vi.spyOn(useHistorianConfigStore.getState(), 'save').mockResolvedValue();
 
     await useProjectStore.getState().saveAll();

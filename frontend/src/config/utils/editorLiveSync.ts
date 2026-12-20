@@ -12,6 +12,7 @@ import { useAlarmConfigStore } from '@config/store/alarmConfigStore';
 import { useAdminViewStore } from '@config/store/adminViewStore';
 import { useHistorianConfigStore } from '@config/store/historianConfigStore';
 import { useRecipeConfigStore } from '@config/store/recipeConfigStore';
+import { useSequenceConfigStore } from '@config/store/sequenceConfigStore';
 import { useThemeViewStore } from '@config/store/themeViewStore';
 import { useEditorDomainStore } from '@config/store/domains/editorDomainStore';
 import { useUsersDomainStore } from '@config/store/domains/usersDomainStore';
@@ -115,6 +116,14 @@ const DOMAINS: Partial<Record<ArtifactType, Domain>> = {
     held: () => useRecipeConfigStore.getState().loaded,
     reload: () =>
       useRecipeConfigStore
+        .getState()
+        .load()
+        .then(() => true),
+  },
+  sequences: {
+    held: () => useSequenceConfigStore.getState().loaded,
+    reload: () =>
+      useSequenceConfigStore
         .getState()
         .load()
         .then(() => true),

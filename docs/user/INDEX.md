@@ -2,7 +2,7 @@
 
 A task-oriented guide to building operator dashboards: projects, the editor,
 widgets, layout, OPC-UA data, dynamic properties, actions, theming, translations,
-alarms, recipes, the historian, users and custom widgets.
+alarms, recipes, sequences, the historian, users and custom widgets.
 
 ## Get started
 
@@ -42,6 +42,7 @@ alarms, recipes, the historian, users and custom widgets.
 | [Theming](theming.md) | Design tokens, and theming your own widgets |
 | [Translations & languages](translations.md) | Dictionaries, `$loc` keys, letting operators switch language |
 | [Alarms & recipes](alarms-recipes.md) | Condition-based alarms, and parameter sets you load to live variables |
+| [Sequences](sequences.md) | A server-side walk that writes PLC tags, waits, branches, and repeats |
 | [Building your own widgets](custom-widgets.md) | The custom-widget SDK, the build pipeline, and authoring rules |
 
 ## Operations

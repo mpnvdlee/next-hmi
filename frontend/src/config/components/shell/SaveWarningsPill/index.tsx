@@ -51,6 +51,8 @@ function artifactLabel(d: Diagnostic): string {
       return 'Alarms';
     case 'recipes':
       return 'Recipes';
+    case 'sequences':
+      return 'Sequences';
     case 'historian':
       return 'Historian';
     case 'users':
@@ -74,6 +76,7 @@ const AWAY_FROM_TREE = new Set([
   'translations',
   'alarms',
   'recipes',
+  'sequences',
   'historian',
   'users',
 ]);
@@ -116,6 +119,7 @@ async function selectDiagnostic(d: Diagnostic, navigate: (to: string) => void) {
       return;
     case 'alarms':
     case 'recipes':
+    case 'sequences':
     case 'historian':
       navigate(editorPath(`/${d.artifactKind}`));
       return;

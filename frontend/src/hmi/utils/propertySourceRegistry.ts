@@ -30,6 +30,7 @@ export type PropertySource =
   | '$stringExpr'
   | '$http'
   | '$alarmCount'
+  | '$sequence'
   | '$recipe'
   | '$recipeList'
   | '$componentProp'
@@ -143,6 +144,7 @@ export const SOURCE_FIELD_PRODUCES = {
     accounts: 'record-list',
   },
   $device: { hostname: 'string', ipAddress: 'string', macAddress: 'string' },
+  $sequence: { status: 'string', step: 'string', message: 'string', fault: 'string' },
 } as const satisfies Partial<
   Record<PropertySource, Record<string, ProducedValueType | readonly ProducedValueType[]>>
 >;
@@ -537,6 +539,18 @@ const DESCRIPTORS: PropertySourceDescriptor[] = [
     produces: fieldProduces('$recipe'),
     createDefault: (_fieldType, _defaultValue, fieldTypes) => ({
       $recipe: { type: '', field: defaultSourceField('$recipe', fieldTypes, 'parametersChanged') },
+    }),
+  },
+  {
+    source: '$sequence',
+    key: '$sequence',
+    contentTier: 3,
+    label: 'Sequence',
+    description: 'The live step, message, status, or fault of one sequence.',
+    abbr: 'SQ',
+    produces: fieldProduces('$sequence'),
+    createDefault: (_fieldType, _defaultValue, fieldTypes) => ({
+      $sequence: { id: '', field: defaultSourceField('$sequence', fieldTypes, 'message') },
     }),
   },
   {

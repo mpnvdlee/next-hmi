@@ -802,6 +802,41 @@ export type ButtonAction =
       onFailed?: ButtonAction[];
       onSettled?: ButtonAction[];
     }
+  | {
+      type: 'sequenceStart';
+      sequenceId: unknown;
+      onSuccess?: ButtonAction[];
+      onFailed?: ButtonAction[];
+      onSettled?: ButtonAction[];
+    }
+  | {
+      type: 'sequenceHold';
+      sequenceId: unknown;
+      onSuccess?: ButtonAction[];
+      onFailed?: ButtonAction[];
+      onSettled?: ButtonAction[];
+    }
+  | {
+      type: 'sequenceResume';
+      sequenceId: unknown;
+      onSuccess?: ButtonAction[];
+      onFailed?: ButtonAction[];
+      onSettled?: ButtonAction[];
+    }
+  | {
+      type: 'sequenceAbort';
+      sequenceId: unknown;
+      onSuccess?: ButtonAction[];
+      onFailed?: ButtonAction[];
+      onSettled?: ButtonAction[];
+    }
+  | {
+      type: 'sequenceConfirm';
+      sequenceId: unknown;
+      onSuccess?: ButtonAction[];
+      onFailed?: ButtonAction[];
+      onSettled?: ButtonAction[];
+    }
   | { type: 'acknowledgeAllAlarms' }
   /** Reloads the HMI in this browser, as a page refresh does. */
   | { type: 'reloadHmi' }
