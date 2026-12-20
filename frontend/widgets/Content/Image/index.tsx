@@ -22,12 +22,59 @@ export const schema = {
     step: 90,
     description: 'Turns the picture clockwise. Bind it to show one asset in any orientation.',
   },
+  spin: {
+    type: 'boolean' as const,
+    label: 'Spin',
+    defaultValue: false,
+    description:
+      'Turns continuously while true. Bind it to a running signal; it stops where it is.',
+  },
+  spinSpeed: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Spin speed',
+    defaultValue: 'normal',
+    options: [
+      { label: 'Slow', value: 'slow' },
+      { label: 'Normal', value: 'normal' },
+      { label: 'Fast', value: 'fast' },
+    ],
+  },
+  spinDirection: {
+    type: 'string' as const,
+    format: 'select' as const,
+    label: 'Spin direction',
+    defaultValue: 'cw',
+    options: [
+      { label: 'Clockwise', value: 'cw' },
+      { label: 'Counter-clockwise', value: 'ccw' },
+    ],
+  },
   indicators: { type: 'image-indicators' as const, label: 'Indicators' },
 };
 
 export const description = 'Shows an asset with a fit mode and optional data-driven indicators.';
 export const category = 'Content & controls';
 export const icon = { type: 'builtin', name: 'image-square' } as const;
+
+/** An animated element is its own compositor layer even while paused, so the
+ *  animation is attached only once the widget first spins. From then on it is
+ *  paused rather than removed while off: it stops where it is and carries on
+ *  from there. Normal speed and clockwise are the base rule. */
+function spinModifiers(
+  block: string,
+  armed: boolean,
+  on: boolean,
+  speed: string,
+  direction: string,
+): string {
+  if (!armed) return '';
+  let cls = ` ${block}--spin`;
+  if (on) cls += ` ${block}--spinning`;
+  if (speed === 'slow' || speed === 'fast') cls += ` ${block}--spin-${speed}`;
+  if (direction === 'ccw') cls += ` ${block}--spin-ccw`;
+  return cls;
+}
 
 type ObjectFit = 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';
 
@@ -51,6 +98,16 @@ export default function Image({ properties, layout }: HmiWidgetProps) {
   const alt = getPropString(properties, 'alt', '', evalCtx);
   const fit = getPropString(properties, 'fit', 'contain', evalCtx) as ObjectFit;
   const rotation = getPropNumber(properties, 'rotation', 0, evalCtx);
+  const spinning = getPropBoolean(properties, 'spin', false, evalCtx);
+  const hasSpun = useRef(false);
+  if (spinning) hasSpun.current = true;
+  const spinClass = spinModifiers(
+    'hmi-image',
+    hasSpun.current,
+    spinning,
+    getPropString(properties, 'spinSpeed', 'normal', evalCtx),
+    getPropString(properties, 'spinDirection', 'cw', evalCtx),
+  );
   const indicators = (
     Array.isArray(properties?.indicators) ? properties.indicators : []
   ) as ImageIndicator[];
@@ -65,7 +122,7 @@ export default function Image({ properties, layout }: HmiWidgetProps) {
 
   return (
     <div
-      className="hmi-component hmi-image"
+      className={`hmi-component hmi-image${spinClass}`}
       style={{ ...selfLayoutStyle(layout), '--hmi-image-rotation': `${rotation}deg` }}
     >
       <img

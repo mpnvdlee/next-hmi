@@ -520,6 +520,45 @@
         "step": 90,
         "description": "Turns the icon clockwise. Bind it to show one asset in any orientation."
       },
+      "spin": {
+        "label": "Spin",
+        "defaultValue": false,
+        "description": "Turns continuously while true. Bind it to a running signal; it stops where it is."
+      },
+      "spinSpeed": {
+        "format": "select",
+        "label": "Spin speed",
+        "defaultValue": "normal",
+        "options": [
+          {
+            "label": "Slow",
+            "value": "slow"
+          },
+          {
+            "label": "Normal",
+            "value": "normal"
+          },
+          {
+            "label": "Fast",
+            "value": "fast"
+          }
+        ]
+      },
+      "spinDirection": {
+        "format": "select",
+        "label": "Spin direction",
+        "defaultValue": "cw",
+        "options": [
+          {
+            "label": "Clockwise",
+            "value": "cw"
+          },
+          {
+            "label": "Counter-clockwise",
+            "value": "ccw"
+          }
+        ]
+      },
       "chrome": {
         "format": "show",
         "label": "Chip background",
@@ -572,6 +611,45 @@
         "defaultValue": 0,
         "step": 90,
         "description": "Turns the picture clockwise. Bind it to show one asset in any orientation."
+      },
+      "spin": {
+        "label": "Spin",
+        "defaultValue": false,
+        "description": "Turns continuously while true. Bind it to a running signal; it stops where it is."
+      },
+      "spinSpeed": {
+        "format": "select",
+        "label": "Spin speed",
+        "defaultValue": "normal",
+        "options": [
+          {
+            "label": "Slow",
+            "value": "slow"
+          },
+          {
+            "label": "Normal",
+            "value": "normal"
+          },
+          {
+            "label": "Fast",
+            "value": "fast"
+          }
+        ]
+      },
+      "spinDirection": {
+        "format": "select",
+        "label": "Spin direction",
+        "defaultValue": "cw",
+        "options": [
+          {
+            "label": "Clockwise",
+            "value": "cw"
+          },
+          {
+            "label": "Counter-clockwise",
+            "value": "ccw"
+          }
+        ]
       },
       "indicators": {
         "label": "Indicators"
