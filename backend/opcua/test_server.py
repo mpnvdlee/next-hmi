@@ -25,6 +25,7 @@ from core.value_types import is_array_shape, is_fixed_array
 from opcua.security import (
     SECURE_POLICY_NAMES,
     SECURITY_MODES,
+    certificate_application_uri,
     ensure_client_certificate,
 )
 
@@ -226,6 +227,9 @@ class TestServerInstance:
             ensure_client_certificate(
                 str(cert_path), str(key_path), common_name=f"nexthmi-test-server-{self.name}",
             )
+            application_uri = await certificate_application_uri(str(cert_path))
+            if application_uri:
+                await server.set_application_uri(application_uri)
             await server.load_certificate(str(cert_path))
             await server.load_private_key(str(key_path))
 

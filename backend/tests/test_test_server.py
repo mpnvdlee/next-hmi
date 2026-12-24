@@ -140,6 +140,9 @@ class _FakeSecureServer(_FakeServer):
     def set_security_policy(self, policy) -> None:
         self.security_policy = policy
 
+    async def set_application_uri(self, uri: str) -> None:
+        self.application_uri = uri
+
     async def load_certificate(self, path: str) -> None:
         self.certificate_path = path
 
@@ -189,6 +192,7 @@ async def test_start_with_secured_policy_loads_a_generated_certificate(monkeypat
         assert server.private_key_path == str(tmp_path / "test-server-ts-secure-key.pem")
         assert (tmp_path / "test-server-ts-secure-cert.pem").exists()
         assert (tmp_path / "test-server-ts-secure-key.pem").exists()
+        assert server.application_uri.endswith(":nexthmi:nexthmi-test-server-ts-secure")
     finally:
         await instance.stop()
 
