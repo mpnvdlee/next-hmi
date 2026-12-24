@@ -80,3 +80,48 @@ A **Process Flow** widget holds a whole process drawing — tanks, valves, pumps
 - **Make it live** — select a part or pipe; its **Data** rows are the same rows as the properties panel, each with a source pill. Bind a field to a variable through the picker, or give it any other source — **If**, **Formula**, **Switch**, a translation — exactly as for a widget property. Parts offer the fields they draw (a tank's **Name** and **Level (%)**, a valve's **Open**, a pump's **Running / on**, an instrument's **Value** and **Unit**, a label's **Text**, an area's **Title**, tags) plus **Color**, **Visible** and **On click**; pipes offer **Color**, **Label**, **Flow** and **Visible**. The canvas is always live: it shows every bound field with the current PLC values, animates flowing pipes and running motors, and falls back to the fixed value while a source has none yet. A part with **On click** actions runs them when clicked; without, clicking switches a part whose Open or Running field is a writable variable.
 
 **Save** stores the drawing on the widget; **Cancel** asks before throwing edits away. **⋯ → Layout JSON…** shows the layout as text to copy elsewhere or paste in.
+
+## Bring your own drawing: the SVG View widget
+
+An **SVG View** shows an SVG you made yourself — a machine, a line, a plant overview, flat or drawn in 3D — and makes parts of it live: colour them, hide them, grey them out, make them clickable, and bring one forward while the rest fades. Put the file in `assets/images/` and pick it as the widget's **SVG file** ([Files](files.md)). The drawing keeps its own colours, gradients and soft shadows, and scales to the widget's box with its proportions kept.
+
+![An isometric PCB assembly line in an SVG View: Pick & Place 2 is the highlighted part and stays bright, while the loader, paste printer, the red-coloured Pick & Place 1, the orange-coloured reflow oven and the AOI fade into the background.](images/svg-view-highlight.png)
+
+### Prepare the drawing
+
+A *part* is any element or group of the drawing that has an **id**. Give the shapes you want to control a name in your drawing program — in Inkscape **Object Properties → ID**, in Illustrator the layer or group name (export with **Object IDs: Layer Names**) — such as `pump1`, `valve_in` or `btn_start`. Ids a program generates on its own (`path123`, `g45`) are not offered.
+
+- **Group what belongs together** and name the group: a whole machine as `pnp1`, so colouring or hiding it takes every shape it is made of. A part may sit inside another — a lamp `pnp1_lamp` inside the machine — and keeps its own settings.
+- **Draw parts in light colours.** A part's colour is laid over it like a tinted glass, so a light grey machine turns clearly green while a dark one barely changes.
+- **Embed bitmaps.** A photo or texture inside the drawing works when it is embedded in the file (Inkscape asks on import). The file is cleaned when it loads: scripts, links, animation, HTML islands and anything that loads another file — a linked image, a web font, a stylesheet with an outside `url()` — are dropped. Shapes, text, gradients, patterns, masks and filters such as blur and drop shadow stay.
+- **Turn text into paths** (Inkscape **Path → Object to Path**) when its exact font matters: text is drawn with the fonts of the screen that shows it.
+
+Two views of the same file, on one page or in a component used twice, do not affect each other.
+
+### Set up the parts
+
+![The SVG parts dialog for pcb-line.svg: the drawing on the left with Pick & Place 1 selected and bright, the parts list top right with a colour dot and Select, Inactive or Hidden tags per row, and below it the selected part's Color, Visible, Active and On click settings.](images/svg-view-parts-editor.png)
+
+**Parts → Edit parts…** opens the drawing beside the part list. **+ Add** adds the next named id of the drawing; type another in the row or pick it from the row's dropdown. Click a part in the drawing to select it in the list, or click its row; the selected part's settings show below the list, and the drawing dims everything else so you can see which shape it is.
+
+Each row shows the part's colour as a dot — a dashed ring when the colour comes from a variable or another source — and tags for what is set: **Hidden**, **Inactive**, **Select** or **Action**. An id the file no longer has is kept with a warning, so re-exporting a drawing never silently loses its settings. **Save** stores the list (rows without an id are left out); **Cancel** drops your changes.
+
+Each part has:
+
+- **Color** — tints the part while its shading stays visible, so a grey pump turns into a green pump rather than a green silhouette. A part inside another keeps its own colour: a green lamp stays green on a red machine. Empty shows the drawing's own colours.
+- **Visible** — off hides the part, for options a machine may not have or things that only exist in one state (an open hatch, a flame).
+- **Active** — off greys the part out and ignores clicks on it, for a button that may not be pressed right now.
+- **On click** — **Nothing**, **Select** (makes it the highlighted part) or **Action**, which runs the actions you give it, as on a Button — open a dialog, go to a page, toggle a variable. A click on a part set to Nothing goes to the part it sits in, so a lamp passes its click on to its machine.
+
+Color, Visible and Active take any source — bind them to a variable, or use **If**, **Switch** or **Formula**. A **Switch** on a machine's state variable colours it per state: Running green, Waiting yellow, Fault red. The dialog's drawing shows a bound part in the drawing's own colours, visible and active; the live value shows at runtime.
+
+### Highlight a part
+
+**Highlighted part** brings one part forward: everything else fades by **Dim others (%)**. A click on a Select part sets it, a click on the background clears it. Bind it to a writable String variable and the click is written there, so a list or a button elsewhere can highlight a part too, and an alarm can, through an **If**; other widgets can read it as this widget's **Highlighted part** (Widget Property source). Colour and highlight are independent: colour parts to show their state, highlight one to point at it.
+
+### Limits
+
+- One part is highlighted at a time.
+- Parts answer a mouse click or a touch, not the keyboard. Where an operator works without either, place buttons beside the drawing.
+- Text in the drawing is not bound to variables and nothing is animated; show live values with a Label or Value Display beside the drawing.
+- An id the drawing does not have is flagged in the parts dialog only, not in the editor's diagnostics.

@@ -64,7 +64,7 @@ import {
   isBuiltinIconId,
   isCustomIconAssetPath,
 } from '@shared/utils/phosphorIcons';
-import { useInlineSvg } from '@hmi/utils/useInlineSvg';
+import { useInlineSvg, useSvgAsset } from '@hmi/utils/useInlineSvg';
 import { withBase } from '@shared/utils/runtimeBase';
 import { assetSrc } from '@shared/utils/imageAsset';
 import { apiJson, isApiError } from '@shared/utils/api';
@@ -162,6 +162,7 @@ export const nextHmiSdk = {
   isBuiltinIconId,
   isCustomIconAssetPath,
   useInlineSvg,
+  useSvgAsset,
   withBase,
   assetSrc,
   apiJson,

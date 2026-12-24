@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { isCustomIconAssetPath } from '@shared/utils/phosphorIcons';
+import { isCustomIconAssetPath, isImageSvgAssetPath } from '@shared/utils/phosphorIcons';
 import { withBase } from '@shared/utils/runtimeBase';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -37,27 +37,67 @@ const ICON_ELEMENTS = new Set([
 ]);
 
 /**
+ * What a picture draws with on top of an icon: the filter primitives that only
+ * compute from what is drawn (soft shadows, glows) and `image`, which survives
+ * only with an embedded raster. `feImage` stays out — it loads a URL.
+ */
+const PICTURE_ELEMENTS = new Set([
+  ...ICON_ELEMENTS,
+  'filter',
+  'feBlend',
+  'feColorMatrix',
+  'feComponentTransfer',
+  'feComposite',
+  'feConvolveMatrix',
+  'feDiffuseLighting',
+  'feDisplacementMap',
+  'feDistantLight',
+  'feDropShadow',
+  'feFlood',
+  'feFuncA',
+  'feFuncB',
+  'feFuncG',
+  'feFuncR',
+  'feGaussianBlur',
+  'feMerge',
+  'feMergeNode',
+  'feMorphology',
+  'feOffset',
+  'fePointLight',
+  'feSpecularLighting',
+  'feSpotLight',
+  'feTile',
+  'feTurbulence',
+  'image',
+]);
+
+/** The one href an `image` may keep: a raster embedded in the file itself. */
+const EMBEDDED_RASTER = /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=\s]*$/i;
+
+/**
  * A reference out of the icon, in an attribute or in CSS: a url() that is not a
  * `#fragment`, an @import, image(), image-set() or src() that can name a URL
  * as a plain string, or a backslash, since a CSS escape can spell `url(` unseen.
  */
 const OUTSIDE_REF = /\\|@import|url\(\s*(?!['"]?\s*#)|image(?:-set)?\(|src\(/i;
 
-function isIconElement(node: Element): boolean {
+function isKeptElement(node: Element, kept: Set<string>): boolean {
   return (
-    ICON_ELEMENTS.has(node.localName) &&
+    kept.has(node.localName) &&
     node.prefix === null &&
     (node.namespaceURI === SVG_NS || node.namespaceURI === null) &&
     !(node.localName === 'style' && OUTSIDE_REF.test(node.textContent ?? ''))
   );
 }
 
-function cleanElement(el: Element): void {
+function cleanElement(el: Element, kept: Set<string>): void {
   for (const attr of [...el.attributes]) {
     const name = attr.localName.toLowerCase();
+    const embedded =
+      name === 'href' && el.localName === 'image' && EMBEDDED_RASTER.test(attr.value);
     if (
       name.startsWith('on') ||
-      (name === 'href' && !attr.value.startsWith('#')) ||
+      (name === 'href' && !attr.value.startsWith('#') && !embedded) ||
       OUTSIDE_REF.test(attr.value)
     ) {
       el.removeAttributeNode(attr);
@@ -65,7 +105,7 @@ function cleanElement(el: Element): void {
   }
   for (const child of [...el.childNodes]) {
     if (child instanceof Element) {
-      if (isIconElement(child)) cleanElement(child);
+      if (isKeptElement(child, kept)) cleanElement(child, kept);
       else child.remove();
     } else if (child.nodeType === Node.CDATA_SECTION_NODE) {
       child.replaceWith(child.textContent ?? '');
@@ -79,18 +119,18 @@ function cleanElement(el: Element): void {
 }
 
 /**
- * Parse an SVG file as XML and keep only icon elements and their harmless
+ * Parse an SVG file as XML and keep only the `kept` elements and their harmless
  * attributes. The result reaches the HTML parser through innerHTML; the XML
  * serializer escapes text and attribute values, and nothing is left that the
  * HTML parser reads differently.
  */
-function sanitizeSvg(text: string): string {
+function sanitizeSvg(text: string, kept: Set<string>): string {
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
   const root = doc.documentElement;
-  if (root.localName !== 'svg' || !isIconElement(root) || doc.querySelector('parsererror')) {
+  if (root.localName !== 'svg' || !isKeptElement(root, kept) || doc.querySelector('parsererror')) {
     return '';
   }
-  cleanElement(root);
+  cleanElement(root, kept);
   return new XMLSerializer().serializeToString(root);
 }
 
@@ -128,7 +168,16 @@ function recolorSvg(svgText: string): string {
   return svg;
 }
 
-// Recoloured markup per URL for the rest of the page load. Icons remount on
+type SvgKind = 'icon' | 'picture';
+
+/** Recoloured icon markup, or a picture's markup with its own palette. */
+function prepare(text: string, kind: SvgKind): string {
+  if (kind === 'picture') return sanitizeSvg(text, PICTURE_ELEMENTS);
+  const clean = sanitizeSvg(text, ICON_ELEMENTS);
+  return clean && recolorSvg(clean);
+}
+
+// Prepared markup per kind and URL for the rest of the page load. Icons remount on
 // every page switch, and without this each remount paid a fetch and painted one
 // frame without its icon. `resolved` is what a first render can read
 // synchronously; `pending` shares one fetch between icons mounting together.
@@ -147,10 +196,11 @@ export function forgetInlineSvgs(): void {
   pending.clear();
 }
 
-function loadInlineSvg(url: string): Promise<string> {
-  const hit = resolved.get(url);
+function loadSvg(url: string, kind: SvgKind): Promise<string> {
+  const key = `${kind}:${url}`;
+  const hit = resolved.get(key);
   if (hit !== undefined) return Promise.resolve(hit);
-  let load = pending.get(url);
+  let load = pending.get(key);
   if (!load) {
     load = fetch(withBase(url))
       .then((r) => {
@@ -158,19 +208,41 @@ function loadInlineSvg(url: string): Promise<string> {
         return r.text();
       })
       .then((text) => {
-        const clean = sanitizeSvg(text);
-        const svg = clean && recolorSvg(clean);
-        resolved.set(url, svg);
+        const svg = prepare(text, kind);
+        resolved.set(key, svg);
         return svg;
       })
-      .finally(() => pending.delete(url));
-    pending.set(url, load);
+      .finally(() => pending.delete(key));
+    pending.set(key, load);
   }
   return load;
 }
 
-function cachedSvg(url: string | null | undefined): string {
-  return url ? (resolved.get(url) ?? '') : '';
+function cachedSvg(url: string | null, kind: SvgKind): string {
+  return url ? (resolved.get(`${kind}:${url}`) ?? '') : '';
+}
+
+function useSvg(url: string | null, kind: SvgKind): string {
+  const [shown, setShown] = useState(() => ({ url, svg: cachedSvg(url, kind) }));
+  // Reset during render rather than from an effect, so a changed URL never
+  // gets a frame of the previous file.
+  if (shown.url !== url) setShown({ url, svg: cachedSvg(url, kind) });
+
+  useEffect(() => {
+    if (!url) return;
+    let cancelled = false;
+    loadSvg(url, kind).then(
+      (svg) => {
+        if (!cancelled) setShown((s) => (s.url === url && s.svg === svg ? s : { url, svg }));
+      },
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [url, kind]);
+
+  return shown.url === url ? shown.svg : cachedSvg(url, kind);
 }
 
 /**
@@ -181,25 +253,17 @@ function cachedSvg(url: string | null | undefined): string {
  * A value that is not a custom icon path is never fetched.
  */
 export function useInlineSvg(value: string | null | undefined): string {
-  const url = value && isCustomIconAssetPath(value) ? value : null;
-  const [shown, setShown] = useState(() => ({ url, svg: cachedSvg(url) }));
-  // Reset during render rather than from an effect, so a changed URL never
-  // gets a frame of the previous icon.
-  if (shown.url !== url) setShown({ url, svg: cachedSvg(url) });
+  return useSvg(value && isCustomIconAssetPath(value) ? value : null, 'icon');
+}
 
-  useEffect(() => {
-    if (!url) return;
-    let cancelled = false;
-    loadInlineSvg(url).then(
-      (svg) => {
-        if (!cancelled) setShown((s) => (s.url === url && s.svg === svg ? s : { url, svg }));
-      },
-      () => {},
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [url]);
-
-  return shown.url === url ? shown.svg : cachedSvg(url);
+/**
+ * Fetches an SVG picture from the project's images folder and returns its
+ * markup with its own palette, sanitised as `useInlineSvg` sanitises an icon
+ * but also keeping the filter primitives a drawing's shadows are made of (not
+ * `feImage`) and `image` elements whose href embeds a PNG, JPEG, GIF or WebP.
+ * A value that is not an `.svg` under `/assets/images/` is never fetched.
+ * Returns `''` exactly where `useInlineSvg` does.
+ */
+export function useSvgAsset(value: string | null | undefined): string {
+  return useSvg(value && isImageSvgAssetPath(value) ? value : null, 'picture');
 }

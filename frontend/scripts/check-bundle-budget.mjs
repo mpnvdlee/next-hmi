@@ -66,7 +66,7 @@ const ICON_CHUNK_GZIP_BUDGET = 100 * 1024;
 // unrelated CSS tweak to any built-in.
 const BUILTIN_WIDGET_RAW_BUDGET = 32 * 1024;
 const BUILTIN_WIDGET_GZIP_BUDGET = 10 * 1024;
-const BUILTIN_WIDGETS_TREE_GZIP_BUDGET = 136 * 1024;
+const BUILTIN_WIDGETS_TREE_GZIP_BUDGET = 142 * 1024;
 // Named per-widget exceptions, each with its own cap — the same move as the
 // chart chunk above. ProcessFlow carries a P&ID symbol library of some forty
 // drawings (vessels, heat transfer, movers, valves, instruments) that the

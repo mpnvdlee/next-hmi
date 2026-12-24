@@ -33,6 +33,7 @@ export const EDITOR_KINDS = [
   'image-indicators',
   'child-positions',
   'process-layout',
+  'svg-parts',
   'menu-items',
   'page-group',
   'page-inputs',

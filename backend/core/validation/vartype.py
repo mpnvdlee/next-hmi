@@ -63,7 +63,7 @@ def parse_type_token(token: str) -> dict[str, Any]:
 # frontend/src/shared/types/__fixtures__/editorKinds.json fixture.
 EDITOR_KINDS: frozenset[str] = frozenset({
     "color", "icon", "image", "video", "option-list", "item-list", "actions", "groups",
-    "image-indicators", "child-positions", "process-layout", "menu-items", "page-group",
+    "image-indicators", "child-positions", "process-layout", "svg-parts", "menu-items", "page-group",
     "page-inputs", "slot", "widgets", "_action",
 })
 

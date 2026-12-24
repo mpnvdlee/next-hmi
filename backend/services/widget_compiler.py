@@ -110,6 +110,7 @@ SDK_NAMES: tuple[str, ...] = (
     "isBuiltinIconId",
     "isCustomIconAssetPath",
     "useInlineSvg",
+    "useSvgAsset",
     "withBase",
     "assetSrc",
     "apiJson",

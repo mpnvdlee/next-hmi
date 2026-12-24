@@ -22,6 +22,7 @@ const MULTI_EXCLUDED_TYPES = new Set([
   'image-indicators',
   'child-positions',
   'process-layout',
+  'svg-parts',
   'menu-items',
   'actions',
   'option-list',

@@ -908,6 +908,44 @@
       }
     }
   },
+  "Content/SvgView": {
+    "description": "An SVG drawing whose parts, found by id, take colours, hide, grey out, run actions and highlight on click.",
+    "icon": {
+      "type": "builtin",
+      "name": "cube"
+    },
+    "exportedProperties": [
+      {
+        "key": "highlighted",
+        "label": "Highlighted part",
+        "type": "string"
+      }
+    ],
+    "schema": {
+      "src": {
+        "label": "SVG file",
+        "description": "An .svg in assets/images. Parts are found in it by their id."
+      },
+      "parts": {
+        "label": "Parts",
+        "description": "Per part: colour, visible, active, and what a click does."
+      },
+      "highlighted": {
+        "label": "Highlighted part",
+        "description": "The id of the part to bring forward; every other part dims. A click on a Select part sets it, on the background clears it.",
+        "group": "Highlight"
+      },
+      "dim": {
+        "label": "Dim others (%)",
+        "description": "How far everything but the highlighted part fades.",
+        "defaultValue": 75,
+        "min": 0,
+        "max": 95,
+        "step": 5,
+        "group": "Highlight"
+      }
+    }
+  },
   "Content/TrendChart": {
     "description": "Plots recorded tag history over selectable time ranges, or buffers live values with no historian.",
     "icon": {
