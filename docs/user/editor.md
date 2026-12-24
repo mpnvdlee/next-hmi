@@ -2,7 +2,7 @@
 
 Every part of a project is edited in the same shape: a tree on the left, a working area in the middle, a properties panel on the right. Learn it once and it applies to pages, datasources, alarms — everything.
 
-![The editor's left rail: one icon per config area — pages, components, datasources, translations, themes, alarms, recipes, historian, users and admin.](images/editor-config-areas.png)
+![The editor with a gauge selected: tree, live preview and properties. The rail on the far left has one icon per config area — pages, components, datasources, translations, themes, alarms, recipes, historian, users and admin.](images/editor-config-areas.png)
 
 ## The config areas
 
