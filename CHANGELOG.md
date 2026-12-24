@@ -38,6 +38,14 @@ heading.
 
 ### Added
 
+- **Bring your own drawing to life.** The new **SVG View** widget shows an SVG
+  made in Inkscape or Illustrator, such as a machine or a whole line, and
+  controls the parts you gave an id: colour them with their shading kept, hide
+  them, grey them out, or let a click run actions. **Highlighted part** brings
+  one part forward and fades the rest; bind it to a variable to set it from a
+  list or an alarm. **Edit parts…** shows the drawing beside its part list, and
+  the guide explains how to prepare a drawing.
+
 - **Show one page inside another.** The new **Embedded Page** widget shows
   any page of the Pages section or the Dialogs folder, live, inside a page or
   a dialog: build a status strip bound to the plant's tags once and place it
