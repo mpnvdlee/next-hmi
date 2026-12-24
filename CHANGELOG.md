@@ -60,6 +60,26 @@ heading.
 
 ### Fixed
 
+- **A page opens with the values the server already holds.** A page asked for
+  its values only once it had been built and drawn, so with background sync
+  on a widget whose Visible reads a hidden tag still showed for a frame or
+  two. The request now goes out at the click, and the answer is applied as
+  the page is drawn, so its first frame shows them.
+
+- **A dialog follows the Data Grid row it was opened for.** On Select handed
+  Repeat item to an Open Dialog as a copy of the row, so a details dialog read
+  the picked EtherCAT slave once and never updated, and a Binding input got
+  nothing at all. When Items is a tag, Repeat item and `[#]` now name the row's
+  own element, as in a Repeater copy, so the dialog stays live.
+
+## [1.3.2] - 2026-12-24
+
+Fixes secured connections to CODESYS and WAGO OPC-UA servers, and closes two
+ways an imported project could run script without the trust prompt. The project
+file format is unchanged.
+
+### Fixed
+
 - **A CODESYS or WAGO server's certificate can be trusted from the editor.**
   The **Server certificate** card failed with HTTP 500 on the certificate
   CODESYS generates, whose Basic Constraints break the X.509 rules. The card
@@ -78,18 +98,6 @@ heading.
   widget list, which holds no project's custom widgets. Writes are now checked
   against the widgets the project compiled when it last ran.
 
-- **A page opens with the values the server already holds.** A page asked for
-  its values only once it had been built and drawn, so with background sync
-  on a widget whose Visible reads a hidden tag still showed for a frame or
-  two. The request now goes out at the click, and the answer is applied as
-  the page is drawn, so its first frame shows them.
-
-- **A dialog follows the Data Grid row it was opened for.** On Select handed
-  Repeat item to an Open Dialog as a copy of the row, so a details dialog read
-  the picked EtherCAT slave once and never updated, and a Binding input got
-  nothing at all. When Items is a tag, Repeat item and `[#]` now name the row's
-  own element, as in a Repeater copy, so the dialog stays live.
-
 - **A page opened again starts from its last values.** A Repeater row whose
   Visible reads a member of the array at the copy's position (`[#]`) flashed up
   on every return to its page, for as long as the page's own metadata took to
@@ -101,6 +109,22 @@ heading.
   search every folder was forced open and a click on its arrow did nothing.
   The arrows work during a search now; a new search opens every folder again,
   and clearing it restores the tree as it was.
+
+### Security
+
+- **An imported project could run script in the editor through an icon.** The
+  icon of a select option can come from a project's own components and pages,
+  and one that held markup was inserted as such, with the signed-in admin's
+  rights and without the trust prompt. Only the editor's own icons are
+  inserted as markup now; any other shows as text.
+
+- **HTML and SVG files in `external-libraries/` could run script unasked.** The
+  trust prompt counts only script modules there as code. Every other file is
+  now served sandboxed.
+
+- **A malformed write could skip the audit log.** A client that sent an invalid
+  scope with a write or a recipe load got the write done without an audit
+  record. It is now recorded as a guest's.
 
 ## [1.3.1] - 2026-12-09
 
@@ -2109,6 +2133,7 @@ below ships in the initial open-source build.
   shipped loose (replaceable) in binary builds, with the LGPL texts and a
   written source offer bundled alongside.
 
+[1.3.2]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.2
 [1.3.1]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.1
 [1.3.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.0
 [1.2.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.2.0
