@@ -92,6 +92,32 @@ describe('SvgPartsEditor', () => {
     ]);
   });
 
+  it("shows each part's colour and state on its row, and nothing for a bound value", async () => {
+    const bound = { $var: { path: 'PLC:Tank/State' } };
+    await openWith([
+      { id: 'pump1', color: '#E53935', visible: false, click: 'select' },
+      { id: 'tank1', active: false, click: 'action' },
+      {
+        id: 'c',
+        visible: false,
+        active: false,
+        vars: { color: bound, visible: bound, active: bound },
+      },
+    ]);
+    const rowsShown = [...document.querySelectorAll('.cfg-svgp-row')].map((row) => ({
+      tags: [...row.querySelectorAll('.cfg-svgp-tag')].map((t) => t.textContent),
+      dot: row.querySelector('.cfg-svgp-swatch')!,
+    }));
+    expect(rowsShown.map((r) => r.tags)).toEqual([
+      ['Hidden', 'Select'],
+      ['Inactive', 'Action'],
+      [],
+    ]);
+    expect(rowsShown[0].dot).toHaveStyle({ '--cfg-svgp-swatch': '#E53935' });
+    expect(rowsShown[1].dot).toHaveClass('cfg-svgp-swatch--none');
+    expect(rowsShown[2].dot).toHaveClass('cfg-svgp-swatch--bound');
+  });
+
   it('selects a part by clicking it in the preview', async () => {
     const { user } = await openWith([{ id: 'pump1' }, { id: 'tank1' }]);
     await user.click(document.querySelector('.cfg-svgp-preview [data-part="tank1"]')!);
