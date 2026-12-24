@@ -47,7 +47,7 @@ const CLICK_SCHEMA: SchemaField = {
 };
 
 // The guide this build ships, or the public one of its version — see /help.
-const GUIDE_URL = '/help/widgets.html#bring-your-own-drawing-the-svg-view-widget';
+const GUIDE_URL = '/help/svg-view.html';
 const ACTIONS_SCHEMA: SchemaField = { type: 'actions', label: 'Actions', event: 'onClick' };
 
 /** What the preview draws: each part's fixed values, a sourced one as its default. */

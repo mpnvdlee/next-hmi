@@ -1,60 +1,66 @@
 # Historian & trends
 
-The historian records tag values to disk so operators can look *back*, not just at now. Pick the variables worth keeping, set how often each is sampled and how long it is kept, then put a **Trend Chart** on a page to plot them.
+Record variables so operators can look back, and plot them in a Trend Chart.
 
-![The Historian area: a Storage card with database size, sample count and the oldest / newest timestamps, above the list of tracked variables with their interval and retention.](images/historian-area.png)
-
-## What it records, and where
-
-Every enabled variable is sampled as a number and appended to a local SQLite database at `<project>/historian/history.db`, with the picking rules in `<project>/historian/config.json`.
-
-- **Only numeric scalars can be logged.** `Integer`, `Float` and `Boolean` variables qualify (a Boolean is stored as `0` / `1`). Strings, structs and arrays-as-a-whole do not — the variable picker only offers what it can store. One element of an array is fine: pick the index and the row is logged as `datasource:path[0]`.
-- **A logged variable is subscribed whether or not it is on screen.** Enabling it here puts it on the fast OPC-UA subscription, so a tag that no page binds and no alarm watches is still recorded.
-- **The database is local to this installation.** It is deliberately left out of exports, zips and peer transfers — the *configuration* travels so the other machine knows what to log, the samples stay behind. See [Managing projects](projects.md#download--upload-a-project).
+![The Historian area: storage at the top, the recorded variables below.](images/historian-area.png)
 
 ## Choose what to log
 
-1. **Open the Historian area** — Pick **Historian** in the editor's left rail.
-2. **Add a variable** — Click **+** on **Tracked variables** and choose the tag from the variable picker. It is added enabled, expanded and ready to configure.
-3. **Set the sampling** — Open the row and fill in the two fields that matter:
+1. **Open the Historian area** in the left rail.
+2. **Click + at Tracked variables** and pick a variable.
+3. **Open its row** and set how often and how long.
+4. **Save.**
 
 | Field | Means |
 |---|---|
-| **Logging** | **On** / **Off** without losing the row's settings. Off also drops it from the fast subscription. |
-| **Minimum interval** | Seconds between samples for this tag. `0` logs every change the PLC reports — right for a step-change flag, wrong for a noisy analogue. |
-| **Retention** | Days of history kept. Older samples are deleted by a cleanup pass that runs hourly. Default 30 days. |
-
-Each collapsed row shows its own summary — `interval: 5s, retention: 30d` — so the whole logging plan is readable at a glance.
+| **Logging** | **Off** pauses it and keeps the settings |
+| **Minimum interval** | Seconds between samples. `0` records every change |
+| **Retention** | Days to keep. Default 30; older samples are deleted every hour |
 
 > [!TIP]
-> **Interval is the storage dial.** One tag at `0` on a chatty analogue can outweigh fifty tags at `5`. Start at 1–5 seconds for process values and only go lower where you genuinely need the resolution.
-
-## Watch the storage
-
-The **Storage** panel at the top of the area refreshes every few seconds and answers "is this sustainable?" directly: **Database size**, **Total samples**, **Variables tracked**, and the **Oldest** / **Newest** sample timestamps. If the oldest sample is much younger than your retention setting, the cleanup pass is doing its job — or the project has not been running that long.
-
-A row whose variable no longer exists on any datasource is flagged red and stops being logged. Re-point or remove it.
+> Start with 1 to 5 seconds. Use `0` only for values that rarely change. One noisy variable at `0` can take more space than fifty at `5`.
 
 ## Put a trend on a page
 
-Add a **Trend Chart** widget ([catalog](catalog.md#trend-chart)) and set:
+![A Trend Chart on a page.](images/alarm-and-history.png)
 
-- **Variables** — one row per line on the chart, added with **+ Add** and set from the row's own dropdown, which lists exactly the variables you added in the Historian area — a tag that is not logged has nothing to draw. The `⌃` / `⌄` buttons move a line up or down, and **Line colors** follows that order. (A **Live buffer** chart picks from the whole variable tree instead, through the usual `✎` binding picker — it reads values off the connection and needs no history at all. Its time axis is fixed: the last **Live window (s)** seconds up to now, and a line whose value holds still runs on flat to now. A change draws as a step, since the value held until it changed. A Boolean draws as 0 and 1.)
-- **Default time range** — the window the chart opens on, from **1 min** to **30 days**.
-- **Refresh interval (s)** — how often it re-queries. `10` by default; `0` freezes it on the first query, which suits a report screen.
-- **Show zoom buttons** — adds the range controls so the operator can widen or narrow the window themselves.
-- **Line colors** — comma-separated colours matched to the variable list in order (`#2563eb, #dc2626`). Leave it empty to use the theme's series colours.
+1. **Add a Trend Chart** to a page ([catalog](catalog.md#trend-chart)).
+2. **Click + Add at Variables** for each line. The list shows the variables you record.
+3. **Choose the Default time range**, from 1 minute to 30 days.
+4. **Turn on Show zoom buttons** to let the operator change it.
 
-Long windows are **downsampled** before they reach the browser — a 30-day query returns a few hundred points, not a million — so the widget stays responsive at any range. A chart reads at most 32 variables; with more it shows the warning *This chart asks for too much data. It shows at most 32 variables.* instead of drawing, and stops asking the historian until its variables or range change.
+| Field | Means |
+|---|---|
+| **Refresh interval (s)** | How often it updates. Default 10; `0` loads once |
+| **Line colors** | Colours in the order of the lines, such as `#2563eb, #dc2626`. Empty uses the theme |
+
+**Want only the last few minutes?** Set the chart to **Live buffer**. It plots any variable straight from the connection, without the historian, for the last **Live window (s)** seconds. A Boolean shows as 0 and 1.
+
+A chart shows at most 32 variables. Long ranges are thinned out, so they stay fast.
+
+## What it records, and where
+
+- **Numbers and Booleans only.** `Integer`, `Float` and `Boolean`; a Boolean becomes 0 or 1. For an array, pick one element.
+- **Always, also off screen.** A recorded variable is read even when no page shows it.
+- **On this device.** Samples are in `<project>/historian/history.db`. An export or transfer takes the settings, not the samples. See [Managing projects](projects.md#download--upload-a-project).
+
+## Watch the storage
+
+The **Storage** card shows the database size, the number of samples and the oldest and newest one.
+
+A row in red points to a variable that no longer exists. It records nothing until you pick another one or remove it.
 
 ## Read the history from outside
 
-The same store is queryable over REST, which is the route for a report generator or an MES:
+For a report or a MES:
 
 ```
 GET /api/historian/query?variables=LinePLC:Motor1/Speed&start=-8h&end=now&maxPoints=500
 ```
 
-`start` and `end` take an ISO-8601 timestamp, a relative offset (`-30m`, `-2h`, `-7d`), or `now`. The response is one series per variable, each a list of `{ t, v }` points. A range holding more than `maxPoints` samples is cut into `maxPoints` equal slices of time, each giving its first sample.
+- `start` and `end` take a date and time (ISO 8601), an offset such as `-30m`, `-2h` or `-7d`, or `now`.
+- The answer is one series per variable, with points `{ t, v }`. With more samples than `maxPoints`, you get the first one of each equal slice of time.
+- One request takes at most **32 variables**, and variables × `maxPoints` at most **100 000**. More gives HTTP `422` with the reason.
+- Two queries run at a time; the rest wait.
 
-Anyone who reaches the panel can ask, so one request is bounded: at most **32 variables**, and variables × `maxPoints` at most **100 000** points. A bigger request is refused with HTTP `422` and a `detail` saying which limit it passed; split it into several. The panel answers two queries at a time and the rest wait their turn, so a burst of them slows trends down but not the rest of the panel. The [API](api.md) `history` endpoint pages through raw samples instead.
+Everyone who can reach the panel can use this address. For raw samples with a token, use the [API](api.md).

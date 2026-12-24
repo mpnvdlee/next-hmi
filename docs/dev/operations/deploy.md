@@ -24,7 +24,7 @@ Its security model assumes it sits on a **trusted OT/plant network**.
 - **Serve over HTTPS.** The manager binds every interface by default, and on
   plain HTTP the device-admin password, project users' passwords, and every
   project edit cross the wire in the clear. See
-  [HTTPS](../../user/install.md#https); `NEXTHMI_HOST=127.0.0.1` is the other
+  [HTTPS](../../user/https.md); `NEXTHMI_HOST=127.0.0.1` is the other
   way out, for an install that is only ever reached through a proxy.
 - **Reach it through a reverse proxy or VPN, not by widening the app.** If the
   UI must be reachable from another origin, put a reverse proxy in front that
@@ -43,7 +43,7 @@ on a separate host. That would let any web page a logged-in operator visits
 drive the API with their session. If a different origin genuinely needs the UI,
 front it with a reverse proxy (Caddy/nginx/Traefik) that presents everything on
 one origin — the same proxy you would use for TLS termination (see [Behind a
-terminating proxy](../../user/install.md#behind-a-terminating-proxy)).
+terminating proxy](../../user/https.md#behind-a-terminating-proxy)).
 
 ### No framing by other sites
 

@@ -1,59 +1,58 @@
 # NEXT HMI documentation
 
-A task-oriented guide to building operator dashboards: projects, the editor,
-widgets, layout, OPC-UA data, dynamic properties, actions, theming, translations,
-alarms, recipes, the historian, users and custom widgets.
+Build operator screens in your browser and connect them to your PLC. New here?
+Start with [Getting started](getting-started.md): a working screen in about 15 minutes, no PLC needed.
 
 ## Get started
 
 | Page | What it covers |
 |---|---|
-| [Overview](overview.md) | The mental model — runtime and editor together, a project is a folder, every property can bind, one socket for data |
-| [Getting started](getting-started.md) | Choosing how to run it, the first run step by step, a tour of the NEXT BREW example, and a ten-minute walkthrough that builds a working screen with no PLC |
-| [Installing and running](install.md) | Docker and portable-binary installation, HTTPS, the on-disk model |
-| [Managing projects](projects.md) | What's in a project folder, the Manager dashboard, downloading, uploading, adding and removing projects |
-| [Files & assets](files.md) | Images, icons, third-party libraries — where they live and how to add them |
-| [Licence](licence.md) | AGPL-3.0 in plain terms, your project content, and when you'd want a commercial licence |
+| [Overview](overview.md) | How NEXT HMI fits together, and which page to read for what |
+| [Getting started](getting-started.md) | Install it, make a project and build your first screen, step by step |
+| [Installing and running](install.md) | Portable zip, upgrading and where files are kept. Subpages: [Docker](docker.md) · [HTTPS](https.md) |
+| [Managing projects](projects.md) | Create, start, export, import and transfer projects |
+| [Files & assets](files.md) | Add images, icons, videos and libraries |
+| [Licence](licence.md) | What the AGPL asks of you, and when you need a commercial licence |
 
 ## The editor
 
 | Page | What it covers |
 |---|---|
-| [The editor workspace](editor.md) | The config areas and the working habits worth knowing |
-| [Pages & navigation](pages.md) | Adding pages, grouping and nesting, giving operators a way around |
-| [Adding & arranging widgets](widgets.md) | Placing widgets, schema-driven properties, making controls do something |
-| [Layout & responsive design](layout.md) | Containers, shell regions, free placement, one project on every screen size |
-| [Actions & events](actions.md) | Every action a control can run, the async result handlers, and the project-wide lifecycle events |
+| [The editor workspace](editor.md) | The areas of the editor, saving, shortcuts and test mode |
+| [Pages & navigation](pages.md) | Pages, dialogs, page groups, inputs and menus |
+| [Adding & arranging widgets](widgets.md) | Place widgets and set their properties. Subpages: [Process Flow](process-flow.md) · [SVG View](svg-view.md) · [Web Frame](web-frame.md) |
+| [Layout & responsive design](layout.md) | Containers, sizes, header and sidebars, one screen for every size |
+| [Actions & events](actions.md) | Make a button do something. Subpages: [All actions](action-list.md) · [When an action fails](action-results.md) · [Global & page events](events.md) |
 
 ## Data
 
 | Page | What it covers |
 |---|---|
-| [Connecting to data](datasources.md) | The OPC-UA wizard, certificates and connect/disconnect, and designing offline with a static datasource |
-| [Binding & subscribing](subscribing.md) | How a bound value reaches the screen, what a subscription costs, and what the marks on a widget mean |
-| [Dynamic properties](properties.md) | Type vs. source, the value types, every source, and how they nest |
-| [Historian & trends](historian.md) | Recording tag history, sampling and retention, and plotting it |
+| [Connecting to data](datasources.md) | Connect a PLC over OPC-UA, or work without one |
+| [Binding & subscribing](subscribing.md) | Show a live value, write it back, and what the coloured marks mean |
+| [Dynamic properties](properties.md) | Let any property follow a source. Subpages: [Conditions & formulas](conditions-formulas.md) · [Components](components.md) · [Lists & tables](lists-tables.md) |
+| [Historian & trends](historian.md) | Record variables and plot them |
 
 ## Widgets & styling
 
 | Page | What it covers |
 |---|---|
-| [Built-in widget catalog](catalog.md) | Every shipped widget and its properties — generated from the registry |
-| [Theming](theming.md) | Design tokens, and theming your own widgets |
-| [Translations & languages](translations.md) | Dictionaries, `$loc` keys, letting operators switch language |
-| [Alarms & recipes](alarms-recipes.md) | Condition-based alarms, and parameter sets you load to live variables |
-| [Building your own widgets](custom-widgets.md) | The custom-widget SDK, the build pipeline, and authoring rules |
+| [Built-in widget catalog](catalog.md) | Every widget and its properties |
+| [Theming](theming.md) | Colours, fonts and spacing in one place |
+| [Translations & languages](translations.md) | Show your screens in more languages |
+| [Alarms & recipes](alarms-recipes.md) | Define alarms, build recipes and show them to the operator |
+| [Building your own widgets](custom-widgets.md) | Write a widget in TypeScript |
 
 ## Operations
 
 | Page | What it covers |
 |---|---|
-| [Users, groups & permissions](users.md) | Accounts and groups, signing in and out on a screen, gating what each role sees and may change |
-| [What is reachable without a password](network-access.md) | What anyone on the network can see and do with no password, what each credential adds, and where to put the device |
-| [Diagnostics & troubleshooting](diagnostics.md) | The Admin area, the manager's Settings page, the warnings pill, and the common symptoms |
-| [AI agents over MCP](mcp.md) | Letting an assistant read and edit a project — enabling it, tokens, connecting a client, the starter prompts, and the limits |
-| [Connecting other systems (API v1)](api.md) | Letting a MES, BI tool or HR system read historian data, alarms and recipes and manage users — tokens, scopes, requests, and keeping it safe |
-| [Shipping it on a machine](shipping.md) | Which build ships, activation on the commissioning bench, locking it down, and what to hand your customer |
+| [Users, groups & permissions](users.md) | Accounts, sign-in screens, and who may see or change what |
+| [What is reachable without a password](network-access.md) | What is open on the network, and where to put the device |
+| [Diagnostics & troubleshooting](diagnostics.md) | Find the cause by symptom |
+| [AI agents over MCP](mcp.md) | Let an AI assistant work on your project |
+| [Connecting other systems (API v1)](api.md) | Read data and manage users from a MES, BI or HR system |
+| [Shipping it on a machine](shipping.md) | A checklist for machine builders |
 
 ## Project
 

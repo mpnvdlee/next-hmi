@@ -93,6 +93,7 @@ a.sr.active { background: var(--accent-soft); border-color: var(--accent-line); 
 .sidenav .grp { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 26px 0 6px 12px; }
 .sidenav .grp:first-child { margin-top: 0; }
 .sidenav a { display: block; font-size: 14.5px; line-height: 1.4; color: var(--ink-3); padding: 7px 12px; border-radius: 8px; transition: color .12s, background .12s; }
+.sidenav a.sub { padding-left: 28px; font-size: 13.5px; }
 .sidenav a:hover { color: var(--ink); background: var(--paper-3); }
 .sidenav a.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .toc-title { font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }

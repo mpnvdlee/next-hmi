@@ -3,7 +3,7 @@ import type { ButtonAction } from '@shared/types/config';
 import { optionColorStyle } from '@config/components/editor/PropertySourceSelector/propertySourceStyle';
 
 /** `category` groups the browse drawer, matching the catalog sections in
- *  `docs/user/actions.md`. */
+ *  `docs/user/action-list.md`. */
 export const ACTION_TYPES = [
   {
     type: 'openDialog' as const,
