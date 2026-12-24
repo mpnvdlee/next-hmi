@@ -12,6 +12,7 @@ import opcua.security as security_module
 import pytest
 from asyncua import Client, Server, ua
 from asyncua.crypto.permission_rules import User, UserRole
+from asyncua.crypto.validator import CertificateValidator, CertificateValidatorOptions
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding
 from opcua.discovery import probe_connection
@@ -51,7 +52,7 @@ def _der(cert_path: Path) -> bytes:
 
 
 @asynccontextmanager
-async def _secured_server(cert: Path, key: Path):
+async def _secured_server(cert: Path, key: Path, *, validator: CertificateValidator | None = None):
     users = _RecordingUserManager()
     server = Server(user_manager=users)
     await server.init()
@@ -60,6 +61,8 @@ async def _secured_server(cert: Path, key: Path):
     server.set_security_policy([ua.SecurityPolicyType.Basic256Sha256_SignAndEncrypt])
     await server.load_certificate(str(cert))
     await server.load_private_key(str(key))
+    if validator is not None:
+        server.set_certificate_validator(validator)
     await server.start()
     try:
         yield url, users
@@ -209,3 +212,18 @@ def test_trusting_needs_a_device_admin_session(prefix):
     assert manager._is_gated(path, "POST", path) is True
     read = f"/{prefix}/plant/api/datasources/plc/server-certificate"
     assert manager._is_gated(read, "GET", read) is True
+
+
+@pytest.mark.asyncio
+async def test_a_generated_certificate_passes_a_strict_server(live_project_root, server_a, caplog):
+    """CODESYS checks the key usages and that the certificate names the
+    application URI the client announces."""
+    validator = CertificateValidator(
+        CertificateValidatorOptions.EXT_VALIDATION | CertificateValidatorOptions.PEER_CLIENT
+    )
+    async with _secured_server(*server_a, validator=validator) as (url, _users):
+        caplog.clear()
+        result = await probe_connection(_settings(url))
+
+    assert result["ok"] is True, result["error"]
+    assert "does not contain the application uri" not in caplog.text

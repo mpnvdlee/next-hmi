@@ -11,13 +11,16 @@ import logging
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import quote
 
 from asyncua import Client, ua
 from asyncua.crypto import security_policies, uacrypto
 from asyncua.crypto.uacrypto import CertProperties
+from core import net
 from core.cert_info import log_expiry_warning
 from core.exceptions import DatasourceValidationError
 from core.storage import active_certs_dir, active_project_root, write_bytes_atomic
+from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding
 
 logger = logging.getLogger(__name__)
@@ -90,13 +93,16 @@ def generate_self_signed_client_certificate(
     imported OPC-UA cert store (e.g. UaExpert/Optix) uses. The private key is
     always written as PEM regardless, matching what asyncua/cryptography
     expect for a key file.
+
+    The extensions follow the OPC UA application instance certificate profile
+    (Part 6): servers such as CODESYS refuse a certificate without them, with
+    BadCertificateUseNotAllowed.
     """
     cert = Path(cert_path)
 
-    from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
-    from cryptography.x509.oid import NameOID
+    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
     private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     subject = x509.Name(
@@ -106,6 +112,8 @@ def generate_self_signed_client_certificate(
             x509.NameAttribute(NameOID.COMMON_NAME, common_name),
         ]
     )
+    host = net.hostname() or "localhost"
+    application_uri = f"urn:{quote(host, safe='')}:nexthmi:{quote(common_name, safe='')}"
     now = datetime.datetime.now(datetime.UTC)
     certificate = (
         x509.CertificateBuilder()
@@ -115,8 +123,34 @@ def generate_self_signed_client_certificate(
         .serial_number(x509.random_serial_number())
         .not_valid_before(now - datetime.timedelta(minutes=5))
         .not_valid_after(now + datetime.timedelta(days=validity_days))
-        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+        .add_extension(
+            x509.SubjectAlternativeName(
+                [x509.UniformResourceIdentifier(application_uri), x509.DNSName("localhost")]
+            ),
+            critical=False,
+        )
         .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=True,
+                content_commitment=True,  # nonRepudiation
+                key_encipherment=True,
+                data_encipherment=True,
+                key_agreement=False,
+                key_cert_sign=False,
+                crl_sign=False,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
+        # Both roles: the test server's own certificate comes from here too.
+        .add_extension(
+            x509.ExtendedKeyUsage(
+                [ExtendedKeyUsageOID.CLIENT_AUTH, ExtendedKeyUsageOID.SERVER_AUTH]
+            ),
+            critical=False,
+        )
         .sign(private_key, hashes.SHA256())
     )
 
@@ -274,6 +308,21 @@ async def _pinned_certificate(path: str) -> bytes | None:
     return certificate.public_bytes(Encoding.DER)
 
 
+async def certificate_application_uri(path: str) -> str | None:
+    """The application URI a certificate was issued for, ``None`` without one.
+
+    A peer compares it with the URI the application announces, so whoever
+    presents the certificate has to announce this one. Read from the file
+    rather than fixed, so an uploaded certificate matches as well.
+    """
+    certificate = await uacrypto.load_certificate(path, _pem_or_der(path))
+    try:
+        names = certificate.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+    except x509.ExtensionNotFound:
+        return None
+    return next(iter(names.get_values_for_type(x509.UniformResourceIdentifier)), None)
+
+
 async def apply_client_security(client: Client, config: dict) -> ServerCertificate | None:
     """Put a client into secure-channel mode from datasource settings.
 
@@ -311,6 +360,9 @@ async def apply_client_security(client: Client, config: dict) -> ServerCertifica
     if status == "changed" or (status == "untrusted" and config.get("username")):
         raise ServerCertificateNotTrusted(server_certificate)
 
+    application_uri = await certificate_application_uri(settings.certificate)
+    if application_uri:
+        client.application_uri = application_uri
     await client.set_security(
         policy_class,
         CertProperties(settings.certificate, extension=_pem_or_der(settings.certificate)),
