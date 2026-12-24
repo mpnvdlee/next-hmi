@@ -52,6 +52,39 @@ def test_reads_der_as_well_as_pem(tmp_path: Path):
     assert described["expiresInDays"] == 10
 
 
+def test_describes_a_certificate_with_malformed_basic_constraints(tmp_path: Path):
+    """CODESYS writes "CA:FALSE, pathlen:0", which cryptography refuses to parse."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "codesys")])
+    now = datetime.datetime.now(datetime.UTC)
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(subject)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now)
+        .not_valid_after(now + datetime.timedelta(days=400, hours=1))
+        .add_extension(
+            # SEQUENCE { BOOLEAN FALSE, INTEGER 0 }
+            x509.UnrecognizedExtension(
+                x509.BasicConstraints.oid, bytes.fromhex("3006010100020100")
+            ),
+            critical=True,
+        )
+        .sign(key, hashes.SHA256())
+    )
+    path = tmp_path / "codesys.der"
+    path.write_bytes(certificate.public_bytes(serialization.Encoding.DER))
+
+    described = describe_certificate(path)
+
+    assert described is not None
+    assert "CN=codesys" in described["subject"]
+    assert described["expiresInDays"] == 400
+    assert described["names"] == []
+
+
 def test_expiry_flags_track_the_remaining_validity(tmp_path: Path):
     near = describe_certificate(_certificate(tmp_path / "near.pem", days=30))
     past = describe_certificate(_certificate(tmp_path / "past.pem", days=-5))

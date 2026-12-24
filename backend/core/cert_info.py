@@ -48,7 +48,10 @@ def describe_x509(raw: bytes) -> dict[str, Any]:
                 x509.SubjectAlternativeName
             ).value
         ]
-    except x509.ExtensionNotFound:
+    except (x509.ExtensionNotFound, ValueError):
+        # ValueError: any malformed extension fails the parse of all of them.
+        # CODESYS writes "CA:FALSE, pathlen:0", and that certificate still has
+        # to be shown and trusted; only its alternative names are lost.
         names = []
     # Signed, so an already-expired certificate reads as a negative number
     # rather than collapsing into the same "0 days" as one expiring today.

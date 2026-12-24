@@ -60,6 +60,18 @@ heading.
 
 ### Fixed
 
+- **A CODESYS or WAGO server's certificate can be trusted from the editor.**
+  The **Server certificate** card failed with HTTP 500 on the certificate
+  CODESYS generates, whose Basic Constraints break the X.509 rules. The card
+  now shows it, and **Trust certificate** works.
+
+- **A generated client certificate is accepted by strict OPC-UA servers.**
+  CODESYS refused one with *BadCertificateUseNotAllowed*, because it lacked the
+  key usages and application URI the OPC UA profile asks for. New pairs carry
+  them, and the connection announces the URI of whichever certificate it uses,
+  an uploaded one included. For a pair the server refuses, click **Generate
+  certificate…** again and trust the new one on the server.
+
 - **An AI agent can edit a page that uses one of the project's own widgets.**
   Over MCP and `/api/v1`, every write to such a page was refused with
   *unknown widget type*, because the manager checked it against its own
