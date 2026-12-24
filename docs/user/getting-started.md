@@ -1,112 +1,151 @@
 # Getting started
 
-Install the runtime, start it, and open the Manager — the front door where every project on this installation lives. Pick the install path that fits where you are in the lifecycle.
+Go from nothing to a working screen in about 15 minutes. You need no PLC.
+
+| Step | You get |
+|---|---|
+| [1. Choose how to run it](#choose-how-to-run-it) | A running server |
+| [2. First run](#first-run-step-by-step) | A password and your first project |
+| [3. Build your first screen](#build-your-first-screen) | A live value, two buttons and a status |
 
 ## Choose how to run it
 
-All three paths run the same server against the same kind of project folder. Move between them freely.
+Pick one. All three run the same server and open the same project folders, so you can switch later.
 
-- **From source** — For developing. Hot reload for both the runtime and your custom widgets.
-- **From Docker** — For servers. One command brings up the server and the example project — pull the image, or download the offline installer zip from the release and run its `install.sh`.
-- **Portable zip** — For panel PCs. Unzip a self-contained Mac, Windows or Linux build and start it.
+| You want to | Use | Start it with |
+|---|---|---|
+| Run it on a **panel PC** or laptop | Portable zip | macOS `./nexthmi.command`, Windows `nexthmi.exe`, Linux `./nexthmi` |
+| Run it on a **server** | Docker | the command below, or `./install.sh` from the offline installer zip |
+| **Develop** with hot reload | From source | `python start-dev.py` |
 
 ```
-# 1 · From source (dev, hot reload)
-$ python start-dev.py
-
-# 2 · From Docker (server)
 $ docker run -d -p 8000:8000 -p 8443:8443 -v nexthmi-data:/data ghcr.io/mpnvdlee/next-hmi:latest
-$ ./install.sh          # or: the offline installer zip
-
-# 3 · Portable build (macOS; nexthmi.exe on Windows, ./nexthmi on Linux)
-$ ./nexthmi.command
-→ NEXT HMI running on http://localhost:8000
 ```
+
+Downloads and details per platform: [Installing and running](install.md).
 
 ## First run, step by step
 
-1. **Start the server** — Run one of the commands above. On first launch it creates its **runtime home** — a per-installation folder (default `~/Documents/NextHMI/`, or wherever `NEXTHMI_DATA_DIR` points) that holds the project manifest, logs, and the widget build cache.
-2. **Open the Manager** — Browse to `http://localhost:8000`. The **Manager** lists every project registered on this installation and lets you start, stop, open, transfer and remove them.
-3. **Set the device-admin password** — On a fresh installation the Manager asks you to choose one, and asks for it on every later visit. The first time it also asks for the **setup code** the server printed when it started: in the terminal window, or with Docker in `docker logs nexthmi`. This gate gets you into the dashboard; it is separate from the per-project operator accounts you define later.
-4. **Create your first project** — A fresh install starts with an empty project list. Click **+ New project** and pick a template; see [Managing projects](projects.md). **Stop** and **Start** are on the project's row whenever you want to take it down and bring it back.
-5. **Open its editor** — Press **Open editor** to land under `/editor/<project>/`.
+1. **Start the server** with one of the commands above.
+2. **Open the Manager** at `http://localhost:8000`.
+3. **Type the setup code.** The server printed it in the terminal window. With Docker, run `docker logs nexthmi`.
+4. **Choose a password** of at least 8 characters and click **Set password & continue**. This is the *device-admin* password: it protects the Manager and the editor.
+5. **Click + New project** and pick **Empty project**.
+6. **Click Open editor** on the project's row.
+
+![The setup screen on a new installation: the setup code, then the new password twice.](images/first-run-setup.png)
 
 > [!TIP]
-> **Want something already built instead?** Click **+ New project** and pick the
-> **NEXT BREW example** template — see [the tour](#take-the-tour-next-brew) below.
+> Want something finished to look at first? Pick the **NEXT BREW example** template in step 5 and [take the tour](#take-the-tour-next-brew).
 
-> [!NOTE]
-> **Three URL areas to know.** `localhost:8000` is the Manager. A running project's operator runtime is under `/runtime/<project>/`, and its editor is under `/editor/<project>/` — with one path per config area beneath it (`/editor/<project>/datasources`, `/editor/<project>/theme`, …).
+**Addresses to remember**
 
-## Take the tour: NEXT BREW
+| Address | Opens |
+|---|---|
+| `localhost:8000` | The Manager: all projects on this device |
+| `/runtime/<project>/` | The operator screens |
+| `/editor/<project>/` | The editor |
 
-The fastest way to see how the pieces fit is to read a project that already
-works. **+ New project** → **NEXT BREW example** gives you a demo brewery —
-three pages plus a Dialogs folder (an about dialog, a sign-in dialog and a
-five-page guided brew wizard), a static datasource, alarms, recipes, two themes
-and two languages — with nothing to wire up first.
-
-Open its runtime and try the things that are hard to picture from a
-description:
-
-1. **Sign in.** The header carries a **Sign in** button ([how it is built](users.md#sign-in-and-out-on-a-screen)). The sign-in dialog lists the project's users in a dropdown, and the demo accounts are printed on the dialog itself — `brewer` / `espresso` (in the `admin` group) and `barista` / `latte` (an operator).
-2. **Watch the Machine page change.** Signing in as `brewer` changes what the screen offers. The setpoint steppers become operable — they are **Interactable** gated on the `admin` group — and a **Service** card appears that was hidden entirely, gated on **Visible**. While you are a guest, a caption sits in the card's place naming what is missing and why, so the mechanism is legible before you unlock it. Sign in as `barista` instead and neither unlocks: an operator is not in `admin`. These gates shape the screen, not what the device accepts from a script on the network — see [What the server enforces](users.md#what-the-server-enforces).
-3. **Sign out again** with the sign-out button beside your name, and watch both go away.
-
-That is the whole of [users, groups and permissions](users.md) in one screen.
-Then open the editor on the same project and look at how it was done — the
-gates are properties in the **Visibility** group, not code.
-
-> [!NOTE]
-> The example's `onHmiLoaded` global event writes starting values into its
-> datasource on load. If you repoint it at a real server, read that event
-> first — see [Global events](actions.md#global-events).
+The server keeps its own files in the *runtime home*, by default `~/Documents/NextHMI/`. See [Runtime home](install.md#runtime-home).
 
 ## Build your first screen
 
-Ten minutes, no PLC needed. A **Static Variables** datasource stands in for the machine: its variables start at zero and hold whatever the HMI writes to them, so buttons, bindings and actions behave exactly as they will against a real server. Swap in an OPC-UA connection later and the screen you built here keeps working.
-
-Work through it in the editor you opened above.
+You build a line overview with a speed, a **Start** and a **Stop** button and a status. A **Static Variables** datasource plays the PLC: its variables hold whatever the screen writes. A real PLC works the same way later.
 
 ### 1 · Create the stand-in data
 
-1. **Open the Datasources area** — Pick **Datasources** in the editor's left rail.
-2. **Add the datasource** — Click the `+` on the **Datasources** row and choose **Static Variables**. Name it `Demo` and confirm. That name is the prefix of every binding you write next (`Demo:…`).
-3. **Add a variable** — Right-click in the empty variable table and pick **Variable**. Fill the row in:
-   - **Display Name** `Speed`
-   - **Data Type** `Float`
-   - **Access** — writable
-4. **Add a second one** — Right-click again → **Variable**: **Display Name** `Running`, **Data Type** `Boolean`, writable.
-5. **Watch the values** — Toggle **⚡ Live** in the toolbar. A **Value** column appears, showing what each variable holds right now — `0` and `false` until something writes to them.
+![The Datasources area with both variables in place.](images/datasource-variables.png)
+
+1. In the left rail click **Datasources**. Click `+` on the **Datasources** row, choose **Static Variables** and name it `Demo`.
+2. Right-click in the empty table and pick **Variable**. Double-click its name and type `Speed`. Its type is already `Float`.
+3. Add a second variable, name it `Running` and set its **Data Type** to `Boolean`.
+4. Check that both show **RW** under Access. RW means the screen may write them; click the badge to change it.
+5. Click **Save**.
+6. Click **⚡ Live**. The **Value** column shows `0` and `false`. A dash means you have not saved yet.
 
 ### 2 · Make a page
 
-1. **Open the Editor area** — Pick **Editor** in the left rail. The page tree appears.
-2. **Add a page** — Click the `+` on the **Pages** section row.
-3. **Name it** — Set the page **title** to `Line overview` in the properties panel on the right.
+![The menu on the Pages row.](images/page-menu.png)
+
+1. In the left rail click **Editor**. Right-click the **Pages** row.
+2. Pick **Add Page**.
+3. Open **Pages** with its ▶ and click **New Page**.
+4. In the panel on the right, set **Title** to `Line overview`.
 
 ### 3 · Show a live value
 
-1. **Add a Label** — Right-click the page in the tree → **Add Widget/Component…** → pick **Label** in the picker.
-2. **Bind its text** — With the Label selected, find **Text** in the properties panel and click its **source pill** (the small square left of the field). Choose **Variable**.
-3. **Pick the tag** — In the variable picker choose `Demo` → `Speed`. The canvas immediately shows `0` — that is the subscription running.
+![The widget picker. Type to search, then click a card.](images/widget-picker.png)
+
+1. Right-click your page and pick **Add Widget/Component…**. Search for `display`.
+2. Click **Value Display**.
+
+Now connect it to the variable:
+
+![A Value Display bound to Demo:Speed.](images/bind-a-value.png)
+
+1. Click the new **Value Display** in the tree.
+2. Click the small square left of **Value** (the *source pill*) and choose **Variable**.
+3. Click the pencil. In the picker, click `Speed` under `Demo` and then **Confirm**.
+4. Set **Label** to `Line speed` and **Unit** to `m/min`.
+
+The canvas shows `0,0`: the live value.
+
+![The variable picker: click the variable (1), then Confirm (2).](images/variable-picker.png)
+
+> [!NOTE]
+> The picker only lets you confirm a variable of the right type. A Value Display takes a number; a Label's **Text** takes a `String`.
 
 ### 4 · Write back with a button
 
-1. **Add a Button** — Right-click the page → **Add Widget/Component…** → pick **Button**. Set its **Label** to `Start`.
-2. **Give it an action** — In the Button's **Actions** field, add an action and pick **Write Data Variable**.
-3. **Point the write at the tag** — Pick the action's **Variable** with the variable picker: `Demo` → `Running`. Set **Value** to `true`. Add a second Button labelled `Stop` writing `false` to the same tag.
+![The Start button's action.](images/action-write.png)
+
+Add a **Button** to the page and set its **Label** to `Start`. Then:
+
+1. Next to **On Pressed** click **+ Add** and choose **Write Data Variable**.
+2. Set **Variable** to `Demo` → `Running`.
+3. Set **Value** to **True**.
+4. Leave **On Success** empty. Actions you add there run after a successful write.
+
+Add a second Button named `Stop` that writes **False** to the same variable.
 
 ### 5 · React to the value
 
-1. **Add a Status Pill** — Right-click the page → **Add Widget/Component…** → pick **Status Pill**.
-2. **Make its text conditional** — Set **Text**'s source to **If Condition**. For the condition pick **Comparison**: left side a **Variable** (`Demo:Running`), operator `===`, right side `true`. Fill the **true** value with `Running` and the **false** value with `Stopped`.
-3. **Do the same for the tone** — Set **Tone** the same way: `ok` when true, `neutral` when false. (Those are the pill's tone values — `accent`, `neutral`, `ok`, `warn`, `fault`.)
+![Text that depends on a condition.](images/if-condition.png)
+
+1. Add a **Status Pill** to the page.
+2. Click the source pill of **Text** and choose **If Condition**.
+3. Set **Condition** to the variable `Demo` → `Running`.
+4. Type `Running` under **When True** and `Stopped` under **When False**.
+5. Do the same for **Tone**: `ok` when true, `neutral` when false.
 
 ### 6 · Try it, then save
 
-1. **Switch the canvas to Test mode** — In the preview toolbar, the **Mode** control has two buttons: the pencil is **Config mode** (clicks select widgets), the play button is **Test mode** (clicks run actions). Pick **Test mode**.
-2. **Press Start** — The pill flips to *Running*. Press **Stop** and it flips back. The write went through the server to the datasource and came back to every subscriber, exactly as a PLC write would.
-3. **Save** — `Ctrl/Cmd + S`. The project files are written to disk. An open live view shows the change after a browser reload.
+![Test mode: your own buttons work inside the editor.](images/test-mode.png)
 
-You now have the whole loop: data in, a screen that reads it, a control that writes it. Where to go next — [Adding & arranging widgets](widgets.md) for the rest of the catalog, [Dynamic properties](properties.md) for what else a field can be bound to, and [Connecting to data](datasources.md) when you're ready to point at a real PLC.
+1. Click the play button (**Test mode**) in the toolbar above the canvas.
+2. Click **Start**.
+3. The pill turns to *Running*. **Stop** turns it back.
+4. Click **Save**, or press `Ctrl/Cmd + S`.
+
+Click **Live View** to open the operator screen in a new tab. After a later save, reload that tab to see the change.
+
+**Next:** [connect a real PLC](datasources.md), [add more widgets](widgets.md) or [arrange them](layout.md).
+
+## Take the tour: NEXT BREW
+
+NEXT BREW is a finished demo brewery with alarms, recipes, two themes and two languages. Create it with **+ New project** → **NEXT BREW example** and click **Open**.
+
+1. **Look at the Machine page as a guest.** The setpoints are greyed out.
+2. **Click Sign in** and use `brewer` / `espresso`.
+3. **Look again.** The setpoints work and a **Service** card appears.
+4. **Raise the boiler temperature above 96 °C.** An alarm pops up.
+5. **Sign out.** The setpoints lock again.
+
+![The same card for a guest and for an administrator.](images/group-gate.png)
+
+Sign in as `barista` / `latte` to see an operator, who may not change the setpoints. Then open the editor to see how it is built: the locks are two properties, **Visible** and **Interactable**. More in [Users, groups & permissions](users.md).
+
+> [!NOTE]
+> These locks shape the screen. They do not stop a script on the network: see [What the server enforces](users.md#what-the-server-enforces).
+>
+> The example writes starting values when it loads, through its `onHmiLoaded` event. Check that event before you point the project at a real PLC. See [Global events](events.md#global-events).

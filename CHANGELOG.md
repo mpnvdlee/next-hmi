@@ -16,7 +16,9 @@ heading.
 - **The user guide has a new look.** It now matches next-hmi.com, in light and
   dark. Notes, tips, important remarks and warnings each have their own colour,
   icon and label, long pages list their sections under **On this page**, and a
-  tall screenshot no longer runs past the screen.
+  tall screenshot no longer runs past the screen. The pages are about half as
+  long, with numbered steps, new screenshots and diagrams, and the four longest
+  are split into subpages.
 
 - **A component's Value input follows what the page passes.** A status
   text, a formatted reading, a colour chosen by a condition or a
@@ -1803,7 +1805,7 @@ taken — see **Changed** for what that rewrites.
   **[#] this copy** row reads a second array at the same position. With a tag
   as Items, a copy's inputs and write actions write back to their own element.
   **Start at**, **Max items** and **Empty text** cover the rest. See
-  [Repeating widgets over an array](docs/user/properties.md#repeating-widgets-over-an-array-repeater).
+  [Repeating widgets over an array](docs/user/lists-tables.md#repeating-widgets-over-an-array-repeater).
 
 - **Video widget and an `assets/videos/` folder.** Plays `.mp4`, `.webm`,
   `.m4v` and `.mov` files from the project or a URL, with autoplay, loop,
@@ -1817,16 +1819,16 @@ taken — see **Changed** for what that rewrites.
   [Files & assets](docs/user/files.md#video-files).
 
 - **New actions.** **If / Else** runs one of two action lists on a condition
-  ([Logic](docs/user/actions.md#logic)). **Toggle Boolean Variable** flips a
+  ([Logic](docs/user/action-list.md#logic)). **Toggle Boolean Variable** flips a
   tag from its server-side value over a new `toggle_field` message, failing
   with `value_unavailable` while no value is known
-  ([Machine actions](docs/user/actions.md#machine)). **Show Toast** gains a
+  ([Machine actions](docs/user/action-list.md#machine)). **Show Toast** gains a
   `success` severity.
 
 - **Page, page group and dialog events.** Page Open / Page Close (Group Open /
   Group Close) run as the operator arrives and leaves. A dialog's events run
   with its input parameters in scope, and **Write Data Variable** can take its
-  value from one. See [Page events](docs/user/actions.md#page-events).
+  value from one. See [Page events](docs/user/events.md#page-events).
 
 - **`$not` and `$formula` sources.** `$not` inverts a boolean; `$formula`
   computes a number with `+ - * /` and parentheses, such as `({1} - 32) / 1.8`,
@@ -1876,7 +1878,7 @@ taken — see **Changed** for what that rewrites.
   settings page and on the sign-in screen, whenever the browser is not in a
   secure context, with a link to **Settings → HTTPS**. It cannot be dismissed;
   the operator runtime and the editor do not show it. See
-  [HTTPS](docs/user/install.md#https).
+  [HTTPS](docs/user/https.md).
 
 - **Container Overflow.** Visible (the default), Clip or Scroll for children
   that do not fit; Clip and Scroll need a Fixed or Fill size. See
@@ -1948,13 +1950,13 @@ taken — see **Changed** for what that rewrites.
   `$var`, or a `$repeatItem` inside a Repeater — instead of `datasource` /
   `path`. Projects are rewritten on first open; a custom widget that fires
   either action must send `target`. See
-  [Machine actions](docs/user/actions.md#machine).
+  [Machine actions](docs/user/action-list.md#machine).
 
 - **Reachable on the network by default.** The manager binds every interface,
   IPv4 and IPv6, and the banner prints the addresses to use under **On the
   network**; the dev server does the same. On plain HTTP the device-admin
   password, operator sign-ins and MCP tokens now cross the network — turn on
-  [HTTPS](docs/user/install.md#https) on a network you do not trust, or set
+  [HTTPS](docs/user/https.md) on a network you do not trust, or set
   `NEXTHMI_HOST=127.0.0.1` for the old behaviour. Claim a fresh install right
   away: until a device-admin password is set, whoever reaches the first-run
   page sets it.
@@ -2033,7 +2035,7 @@ taken — see **Changed** for what that rewrites.
 - **Windows works**: the packaged build, the test suite and the app icon.
 - **Component definitions are covered by undo**, and a property's default shows
   in an unset field. See
-  [Passing values into components](docs/user/properties.md#passing-values-into-components).
+  [Passing values into components](docs/user/components.md#passing-values-into-components).
 - **A component reading a member of a struct input shows its data** instead of
   staying on *No data*, and a bound intermediate struct stays live.
 - **Outline SVG icons keep their strokes**, and a revisited page draws custom

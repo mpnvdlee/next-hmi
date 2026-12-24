@@ -1,58 +1,51 @@
 # Translations & languages
 
-Any text on a screen can be a **`$loc`** value instead of a literal. The operator picks a language, every `$loc` field re-renders, and no page has to change. Same pages, same bindings, different words.
+Show the same pages in more than one language. The operator picks a language and every translated text changes.
 
-## How it works
-
-- A **dictionary** is a table: one row per phrase, one column per language. It is stored as a plain CSV in `<project>/translations/<name>.csv`, so it is diffable and a translator can be sent the file.
-- **The first language column is the primary**, and its text *is* the key. Write `Motor speed` in English, and every screen binds `$loc: "Motor speed"`; the Dutch column holds `Motorsnelheid`.
-- **A missing translation falls back to the key** — the primary-language text. Nothing ever renders blank or shows a raw `MSG_0421`-style token, which is the main reason the key is real text and not an id.
-- The chosen language is **remembered per browser**, so a panel stays in the operator's language across restarts.
-
-![The Translations area: dictionaries on the left, and the table with one column per language — the primary English column beside its German translations.](images/translations-area.png)
+![The Translations area: dictionaries on the left, one column per language in the table.](images/translations-area.png)
 
 ## Set the languages up
 
-1. **Open the Translations area** — Pick **Translations** in the editor's left rail.
-2. **Add a language column** — Add each language by code (`en-EN`, `nl-NL`, `de-DE`). The **primary column cannot be renamed, moved or removed** — every key in the project depends on it. Removing a secondary language drops just that column.
-3. **Add a phrase** — Type the primary-language text; the row appears with empty cells for the other languages.
-4. **Fill the cells** — Edit each translated cell inline. The primary cell is read-only by design: changing it would change the key and break every binding pointing at it.
-5. **Save** — Translations save with the editor's normal **Save**.
-
-> [!NOTE]
-> **Keys are immutable.** To reword the English, add the new phrase, re-point the bindings, then delete the old row. That is deliberate — a silent key rename would leave every other language column attached to text that no longer means the same thing.
-
-## Split the catalog into dictionaries
-
-The tree on the left lists dictionaries. **Default** always exists and cannot be deleted; add others (`Motor`, `Alarms`, `Maintenance`) to keep a large project navigable. Each is its own CSV with its own language columns, edited independently.
+1. **Open the Translations area** in the left rail.
+2. **Add a language** by its code, such as `nl-NL` or `de-DE`.
+3. **Add a phrase** in the first column, for example `Motor speed`.
+4. **Type the translation** in the other columns.
+5. **Save.**
 
 ## Use a translation on a screen
 
-Set any `String` field's source to **Localizable Text (`$loc`)** and pick the phrase. It works anywhere a string does — a label, a button caption, a page title, an alarm message, a toast.
+1. **Select the widget** and click the source pill of a text field.
+2. **Choose Localizable Text.**
+3. **Pick the phrase.**
 
-```
-"label": { "$loc": "Motor speed" }
-```
+This works for every text: labels, buttons, page titles, alarms and messages.
 
-Need live values in the sentence? Write them as placeholders in the phrase itself: add the row `Tank {1} of {2}`, and give the Dutch column `Tank {1} van {2}` — each language puts the values where its grammar wants them. Pick that phrase in a **Localizable Text** field and the field opens one row per placeholder, **{1}** and **{2}**; fill each with a fixed value, a tag or another translation. A language without the row shows the phrase as written, with the values filled in. An alarm's title and description are the exception: there `{1}`, `{2}` come from the alarm's own values when it fires, so the field does not open them.
+**With live values in the text:** write the phrase as `Tank {1} of {2}` and the Dutch one as `Tank {1} van {2}`. When you pick it, the field shows a row for **{1}** and **{2}** to fill or bind. In alarm texts the numbers come from the [alarm's own values](alarms-recipes.md#define-an-alarm).
 
 ## Let operators switch language
 
-Three ways, pick whichever suits the panel:
+| Way | How |
+|---|---|
+| **Language Switcher** | Add the [widget](catalog.md#language-switcher) to the header |
+| **Your own buttons** | Give each Button the action [Set Language](action-list.md#interface) |
+| **A custom widget** | Read the list from the source **Language List** (`$languages`) |
 
-- **Language Switcher widget** — drop it in a shell region and it lists the configured languages with a label of your choosing. See the [catalog](catalog.md#language-switcher).
-- **Set Language action** — a **Set Language** action on any button, with the code either fixed (a flag button per language) or bound. See [Actions](actions.md#interface).
-- **`$languages` source** — the list of configured language codes as a `String[]`, for building your own picker in a custom widget.
+The change is instant, and the browser remembers it. To do something when the language changes, use the [onLocaleChanged event](events.md#global-events).
 
-Whichever you use, the change is instant and project-wide within that runtime — no reload, no navigation.
+## How it works
 
-Language changes also fire the **`onLocaleChanged`** global event, which is where "re-fetch the shift report in the new language" belongs. See [Global events](actions.md#global-events).
+- The **first column is the key**. A page stores the text `Motor speed` and looks up its translation.
+- **A missing translation shows the first language**, so a text is never empty.
+- **You cannot change a key.** To reword it: add a new phrase, pick it on your screens, and delete the old row. The first column cannot be renamed, moved or removed.
+
+## Split the catalog into dictionaries
+
+In a large project, add dictionaries such as `Motor` or `Alarms` on the left. Each has its own languages. **Default** always exists.
 
 ## Working with translators
 
-The CSV is the hand-off. Send `translations/Default.csv`, get it back with a filled column, drop it in place. Two rules keep that safe:
+1. **Send** `translations/Default.csv` from the project folder.
+2. **Ask them to fill in their column only.** The header row and the first column must stay as they are.
+3. **Put the file back.**
 
-- Do not reorder or rename the header row — the first code is the primary and the rest are matched by name.
-- Do not edit the first column. It is the key; changing it orphans every binding.
-
-If two people save the same dictionary at once, the second save is refused with a conflict rather than silently overwriting: reload, then re-apply.
+If two people save the same dictionary at once, the second save is refused. Reload and do your change again.

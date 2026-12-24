@@ -92,16 +92,27 @@ USER_SOURCES: list[tuple[str, str]] = [
     ("docs/user/overview.md", "Get started"),
     ("docs/user/getting-started.md", "Get started"),
     ("docs/user/install.md", "Get started"),
+    ("docs/user/docker.md", "Get started"),
+    ("docs/user/https.md", "Get started"),
     ("docs/user/projects.md", "Get started"),
     ("docs/user/files.md", "Get started"),
     ("docs/user/editor.md", "The editor"),
     ("docs/user/pages.md", "The editor"),
     ("docs/user/widgets.md", "The editor"),
+    ("docs/user/process-flow.md", "The editor"),
+    ("docs/user/svg-view.md", "The editor"),
+    ("docs/user/web-frame.md", "The editor"),
     ("docs/user/layout.md", "The editor"),
     ("docs/user/actions.md", "The editor"),
+    ("docs/user/action-list.md", "The editor"),
+    ("docs/user/action-results.md", "The editor"),
+    ("docs/user/events.md", "The editor"),
     ("docs/user/datasources.md", "Data"),
     ("docs/user/subscribing.md", "Data"),
     ("docs/user/properties.md", "Data"),
+    ("docs/user/conditions-formulas.md", "Data"),
+    ("docs/user/components.md", "Data"),
+    ("docs/user/lists-tables.md", "Data"),
     ("docs/user/historian.md", "Data"),
     ("docs/user/catalog.md", "Widgets & styling"),
     ("docs/user/theming.md", "Widgets & styling"),
@@ -123,6 +134,21 @@ USER_SOURCES: list[tuple[str, str]] = [
     ("LICENSE-EXCEPTION.md", "Licensing"),
     ("NOTICE", "Licensing"),
 ]
+
+# Subpage → the page it sits under in the sidebar.
+PARENTS: dict[str, str] = {
+    "docs/user/docker.md": "docs/user/install.md",
+    "docs/user/https.md": "docs/user/install.md",
+    "docs/user/process-flow.md": "docs/user/widgets.md",
+    "docs/user/svg-view.md": "docs/user/widgets.md",
+    "docs/user/web-frame.md": "docs/user/widgets.md",
+    "docs/user/action-list.md": "docs/user/actions.md",
+    "docs/user/action-results.md": "docs/user/actions.md",
+    "docs/user/events.md": "docs/user/actions.md",
+    "docs/user/conditions-formulas.md": "docs/user/properties.md",
+    "docs/user/components.md": "docs/user/properties.md",
+    "docs/user/lists-tables.md": "docs/user/properties.md",
+}
 
 # Licensing first: activating the build is what an operator does before
 # anything else in an ee install, including reading about the module.
@@ -663,7 +689,8 @@ def render(
         index_js.encode("utf-8")
     ).hexdigest()[:10]
 
-    for index, ((_src, section, title), (page, body)) in enumerate(
+    body_of = {src: body for (src, _, _), (_, body) in zip(pages, bodies, strict=True)}
+    for index, ((src, section, title), (page, body)) in enumerate(
         zip(pages, bodies, strict=True)
     ):
         (out_dir / page).write_text(
@@ -683,6 +710,7 @@ def render(
                 canonical=canonical_url(canonical_base, page) if not offline else "",
                 archived=archived,
                 analytics=analytics,
+                moved=moved_sections(src, body_of),
             ),
             encoding="utf-8",
         )
@@ -712,10 +740,28 @@ def _nav(pages: list[tuple[str, str, str]], current: str) -> str:
             parts.append(f'<div class="grp">{html.escape(section)}</div>')
             seen_section = section
         href = output_name(src)
-        css = ' class="active" aria-current="page"' if href == current else ""
-        parts.append(f'<a href="{href}"{css}>{html.escape(title)}</a>')
+        css = " ".join(["sub"] * (src in PARENTS) + ["active"] * (href == current))
+        attrs = (f' class="{css}"' if css else "") + (' aria-current="page"' if href == current else "")
+        parts.append(f'<a href="{href}"{attrs}>{html.escape(title)}</a>')
     parts.append("</nav>")
     return "".join(parts)
+
+
+def moved_sections(src: str, bodies: dict[str, str]) -> dict[str, str]:
+    """Anchor → subpage URL, for each section a page handed to its subpages.
+
+    Links from outside still name the parent page, and a server never sees the
+    ``#anchor``, so the page itself has to pass the reader on.
+    """
+    ids = re.compile(r'<h[234] id="([^"]+)"')
+    own = set(ids.findall(bodies[src]))
+    return {
+        anchor: f"{output_name(child)}#{anchor}"
+        for child, parent in PARENTS.items()
+        if parent == src and child in bodies
+        for anchor in ids.findall(bodies[child])
+        if anchor not in own
+    }
 
 
 def _toc(body: str) -> str:
@@ -836,6 +882,9 @@ SHELL_SCRIPT = """
     try { localStorage.setItem(KEY, next); } catch (e) { /* private mode */ }
   });
   var sidenav = document.getElementById('sidenav');
+  // The list is taller than most screens: open it at the current page.
+  var here = sidenav.querySelector('.active');
+  if (here) sidenav.scrollTop = here.offsetTop - sidenav.clientHeight / 2;
   var backdrop = document.getElementById('backdrop');
   function closeNav() { sidenav.classList.remove('open'); backdrop.classList.remove('show'); }
   document.getElementById('nav-toggle').addEventListener('click', function () {
@@ -1175,6 +1224,7 @@ def _document(
     canonical: str = "",
     archived: bool = False,
     analytics: str = "",
+    moved: dict[str, str] | None = None,
 ) -> str:
     # An offline panel has no internet; a link that cannot work is worse than
     # no link at all.
@@ -1221,6 +1271,12 @@ def _document(
         if description and not offline
         else ""
     )
+    moved_script = (
+        f"(function () {{ var to = {json.dumps(moved)}[location.hash.slice(1)]; "
+        "if (to) location.replace(to); })();"
+        if moved
+        else ""
+    )
     # An archived version copy canonicalises to the live page and asks not to be
     # indexed: every release publishes a complete duplicate of every page, and
     # the reader searching for a topic wants the current release, not the sixth
@@ -1264,7 +1320,7 @@ def _document(
         f"{body}{_pager(pages, index)}"
         f"</article></main>{_toc(body)}</div>"
         f"{_search_ui()}"
-        f"<script>{SHELL_SCRIPT}{SEARCH_SCRIPT}{picker_script}</script>"
+        f"<script>{moved_script}{SHELL_SCRIPT}{SEARCH_SCRIPT}{picker_script}</script>"
         "</body></html>\n"
     )
 

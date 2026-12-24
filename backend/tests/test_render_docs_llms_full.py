@@ -62,3 +62,17 @@ def test_toc_lists_the_sections_of_a_page_that_has_several(renderer):
     one = '<h2 id="a">A <code>x</code></h2>'
     assert renderer._toc(one) == ""
     assert '<a href="#a">A x</a><a href="#b">B</a>' in renderer._toc(one + '<h2 id="b">B</h2>')
+
+
+def test_a_split_page_passes_old_anchors_on_to_its_subpages(renderer, tmp_path):
+    parent = "docs/user/install.md"
+    bodies = {
+        parent: '<h2 id="docker">D</h2>',
+        "docs/user/docker.md": '<h2 id="docker">D</h2><h2 id="upgrading">U</h2>',
+    }
+    assert renderer.moved_sections(parent, bodies) == {"upgrading": "docker.html#upgrading"}
+
+    assert renderer.render(tmp_path, "1.0.0", "oss", offline=True) == 0
+    page = (tmp_path / "install.html").read_text(encoding="utf-8")
+    assert '"ports": "https.html#ports"' in page
+    assert '<a href="docker.html" class="sub">Docker</a>' in page

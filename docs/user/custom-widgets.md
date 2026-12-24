@@ -1,85 +1,123 @@
 # Building your own widgets
 
-When the catalog stops, TypeScript starts. Drop a `.tsx` file into your project's `custom-widgets/` folder and the backend compiles it on save — no core rebuild, no Node toolchain. An open editor picks the new widget up at once, by reloading itself, or shows a banner first when you have unsaved changes; the live view shows it after a browser reload.
+Is a widget missing from the [catalog](catalog.md)? Write it in TypeScript. NEXT HMI compiles it when you save the file; you need no Node and no build.
 
-## The folder contract
-
-Each widget is a folder under the project's `custom-widgets/`:
-
-| File | Role |
-|---|---|
-| `<Name>/index.tsx` | Your source. Exports the default component, and optionally `schema` and `exportedProperties`. |
-| `<runtime-home>/.widget-build/…/index.js` | Generated runtime cache — never edit or copy into the project. |
-| `<Name>/style.css` | Optional stylesheet, injected on mount, removed on unmount. |
-| `<Group>/<Name>/…` | Nest a folder to group widgets in the Add-widget menu. |
-
-Folders starting with `.` or `_` are ignored — keep a scaffold in `_template/` without it being picked up.
+![A custom SpeedTile in the editor. Its fields come from the schema in its code.](images/custom-widget.png)
 
 ## Write one
 
-1. **Create the file** — Add `custom-widgets/SpeedTile/index.tsx`. **Do not import React or app modules** — every hook and helper is handed to you as an SDK global on `window.__nextHMI__`. Just reference the names.
-2. **Read properties & data with SDK hooks** — Resolve a schema field with `usePropString` / `usePropNumber` / `usePropVar`, subscribe to a tag with `useVariable` / `useStructVariable`, and write with `useWriteVariable`.
-   - Writing back is one call: `const write = useWriteVariable(properties, 'variable')`, then `write(value)` from your handler. It reports a rejected write to the operator for you. Gate your control on `write.canWrite` — only a `$var` binding can be written to, so a property bound to a fixed or computed value resolves fine for display but has nothing to write to, and an enabled control would swallow the click.
-3. **Honour the editor's layout** — Spread `selfLayoutStyle(layout)` on your outer element so the editor's size-mode, fill-weight and min/max-size fields take effect, and `widgetColorStyle(color)` to let a colour field override the theme.
-4. **Declare a schema** — Export a `schema` so your fields show up in the properties panel, and `exportedProperties` so siblings can read your state via `$widgetProp`. Both are read out of your source at compile time, so keep them plain literals; if they can't be read, the widget still renders but the Admin area marks it **No schema** and the editor offers no fields for it.
-5. **Save** — The compiler builds the module and pushes a `widget_updated` message over the WebSocket; the editor reloads to load it, or shows a banner first when you have unsaved changes.
+1. **Create the file** `custom-widgets/SpeedTile/index.tsx` in your project folder.
+2. **Paste this:**
 
 ```
 // no imports — SDK names come from window.__nextHMI__
 export default function SpeedTile({ properties, layout }: HmiWidgetProps) {
   const label = usePropString(properties, 'label', 'Speed')
-  const rpm   = useVariable('LinePLC:Motor1/Speed')
+  const speed = usePropNumber(properties, 'speed', null)
 
   return (
     <div className="speed-tile" style={selfLayoutStyle(layout)}>
-      <span className="lbl">{label}</span>
-      <strong>{rpm ?? '—'}</strong>
+      <span className="speed-tile__label">{label}</span>
+      <strong className="speed-tile__value">{speed ?? '—'}</strong>
     </div>
   )
 }
 
-// fields shown in the editor's properties panel
-export const schema = { label: { type: 'string', label: 'Label' } }
+// the fields shown in the editor's properties panel
+export const schema = {
+  speed: { type: 'float', label: 'Speed' },
+  label: { type: 'string', label: 'Label' },
+}
 ```
+
+3. **Add a stylesheet** if you like, as `style.css` in the same folder. Use theme tokens, so it follows the theme:
+
+```
+.speed-tile {
+  display: grid;
+  gap: var(--hmi-space-sm);
+  padding: var(--hmi-space-lg);
+  border: 1px solid var(--hmi-border);
+  border-radius: var(--hmi-radius);
+  background: var(--hmi-surface);
+}
+.speed-tile__label { color: var(--hmi-text-muted); }
+.speed-tile__value { font-size: var(--hmi-type-value-size); }
+```
+
+4. **Save.** The editor picks it up, or shows a banner first if you have unsaved work.
+5. **Add it to a page** with **Add Widget/Component…**; it has the badge **Custom**.
+6. **Bind Speed** to a variable, as for any widget.
+
+**It does not show up?** Open the **Admin** area: **Custom Widgets** shows the status and any error.
+
+> [!IMPORTANT]
+> **Let the page bind the variable; do not write its name in your code.** The server sends a screen only the variables bound on it. A name that exists only in your code may never get a value.
+
+**Four rules**
+
+- **No imports.** React and all helpers are already there.
+- **Spread `selfLayoutStyle(layout)`** on the outer element, so Width and Height work.
+- **Write the `schema` as plain values.** It is read from your source. If that fails, Admin shows **No schema** and the editor has no fields.
+- **Prefix your CSS classes** with the widget's name. They are global.
+
+### Write a value
+
+```
+const write = useWriteVariable(properties, 'speed')
+// …
+<button disabled={!write.canWrite} onClick={() => write(12.5)}>Set</button>
+```
+
+`write.canWrite` is false when the field is not bound to a variable. If a write is refused, the operator sees a message.
+
+## The folder contract
+
+| File | Role |
+|---|---|
+| `<Name>/index.tsx` | The widget, its `schema` and, if you like, `exportedProperties` |
+| `<Name>/style.css` | Optional styles |
+| `<Group>/<Name>/…` | A folder around it makes a group in the picker |
+
+Folders that start with `.` or `_` are ignored. The compiled files are in the runtime home; don't edit them.
 
 ## Start from a built-in widget
 
-Every widget in the catalog is authored against the *same* SDK as yours — same globals, no imports, same `schema` contract. So the shortest route to a new widget is usually to copy the built-in that already does most of the job.
+The built-in widgets use the same SDK, so you can copy one.
 
-Their sources live in the NEXT HMI source tree under `frontend/widgets/<Group>/<Name>/`, not in your project folder: an install ships only the compiled module, with no source map. Browse them on GitHub at [mpnvdlee/next-hmi → `frontend/widgets`](https://github.com/mpnvdlee/next-hmi/tree/main/frontend/widgets), and check a widget's fields in the [widget catalog](catalog.md) before you commit to copying it.
+1. **Find it** on GitHub in [`frontend/widgets`](https://github.com/mpnvdlee/next-hmi/tree/main/frontend/widgets).
+2. **Copy its folder** to `custom-widgets/<NewName>/`.
+3. **Rename the CSS class** in both files, such as `hmi-progress-bar` to `hmi-speed-tile`. Keep `.hmi-component.hmi-<your-name>` on the outer element.
+4. **Remove schema fields** you don't need, rename the function and save.
 
-To adapt a copy:
-
-1. **Copy the folder** into `custom-widgets/<NewName>/`, `style.css` included.
-2. **Rename the CSS class prefix** — `hmi-progress-bar` → `hmi-speed-tile` in both files. Built-in class names are global, so a copy that keeps them fights the original wherever both land on a page. Leave the root selector chained as `.hmi-component.hmi-<your-name>`: a stylesheet injected at runtime can't rely on load order, so it has to win on specificity.
-3. **Keep the `var(--hmi-*)` tokens.** They are what makes the widget follow the operator's theme — swap them for literal colours and it stops tracking.
-4. **Trim the schema** to the fields you actually want, rename the default export, and save. It compiles like any other custom widget.
-
-Worth starting from: `Indicators/ValueDisplay` for a formatted readout, `Inputs/Switch` for a control that writes back, `Indicators/RingGauge` for SVG drawing, `Content/TrendChart` for a Recharts plot.
+| Copy | For |
+|---|---|
+| `Indicators/ValueDisplay` | A value |
+| `Inputs/Switch` | A control that writes |
+| `Indicators/RingGauge` | Drawing with SVG |
+| `Content/TrendChart` | A chart |
 
 ## What the SDK gives you
 
-Every name below is a global — no import, ever.
+| For | Names |
+|---|---|
+| React | `React`, `useState`, `useEffect`, `useMemo`, `useCallback`, `useRef`, `createPortal` |
+| Reading properties | `usePropString`, `usePropNumber`, `usePropBoolean`, `usePropVar`, `usePropStruct`, `useRecordListProp`, `useOptionListProp`; `getProp*` in event handlers |
+| Variables | `useWriteVariable`, `useVariable`, `useStructVariable`, `useVariableMeta`, `useBindingValue`, `useEvalContext`, `sendWsMessage` |
+| Style | `selfLayoutStyle`, `widgetColorStyle`, `useCssVar`, `useHmiScope` |
+| Sharing a value with other widgets | `usePublishWidgetProp`, with an `exportedProperties` export |
+| Actions | `executeWidgetActions` |
+| Navigation | `useNavigateToPage`, `usePageGroup`, `usePageTitle`, `useVisiblePages` |
+| Users and languages | `useUsersData`, `useUserGroupsData`, `useLanguagesData` |
+| Lists | `useItemListProp`, `RepeatScope`, `useRepeatScope`, with a `repeatsChildren` export |
+| Recipes | `useRecipeConfig`, `useRecipeState`, `recipeDownload`, `recipeUpload` |
+| Icons, charts, input | `getBuiltinIconComponent`, `isBuiltinIconId`, `Recharts`, `VirtualKeyboard`, `VirtualNumpad`, `CloseButton` |
 
-- **React primitives** — `React`, `useState`, `useEffect`, `useMemo`, `useCallback`, `useRef`, `createPortal`.
-- **Data & writes** — `useVariable`, `useStructVariable`, `useVariableMeta`, `useBindingValue`, `useWriteVariable`, `useEvalContext`, and `sendWsMessage` for frames that aren't variable writes.
-- **Property resolvers** — `usePropString` / `usePropNumber` / `usePropBoolean`, `usePropVar`, `usePropStruct`, `useRecordListProp`, `useOptionListProp`, and the non-hook `getProp*` variants for use inside callbacks.
-- **Styling** — `selfLayoutStyle`, `widgetColorStyle`, `useCssVar`, `useHmiScope`.
-- **Cross-widget props** — `usePublishWidgetProp`, so a sibling can read your state through `$widgetProp`.
-- **Workspace data** — `useUsersData`, `useUserGroupsData`, `useLanguagesData`.
-- **Navigation** — `useNavigateToPage`, `usePageGroup`, `usePageTitle`, `useVisiblePages`.
-- **Actions** — `executeWidgetActions`.
-- **Repeating** — `useItemListProp`, `RepeatScope` and `useRepeatScope`, plus a `repeatsChildren` export naming the list property, so a widget of your own can draw its children once per element the way the [Repeater](properties.md#repeating-widgets-over-an-array-repeater) does.
-- **Recipes** — `useRecipeConfig`, `useRecipeState`, `recipeDownload`, `recipeUpload`.
-- **Icons** — `getBuiltinIconComponent`, `isBuiltinIconId`.
-- **Charts** — `Recharts` (`LineChart`, `XAxis`, …) for custom trends and plots.
-- **Virtual input** — `VirtualKeyboard` and `VirtualNumpad` for touch panels, plus `CloseButton`.
+> [!TIP]
+> For completion in your code editor, point your project's `tsconfig` to `frontend/custom-widgets-sdk.d.ts` from the source tree.
 
 ## Reach for a third-party library
 
-Drop an ESM bundle into the project's `external-libraries/` folder and import it by name through the generated import map — again, no core rebuild. Naming convention and the override file are in [Files & assets](files.md#add-a-third-party-library).
+Put it in `external-libraries/` and import it by name: [how to](files.md#add-a-third-party-library).
 
-> [!NOTE]
-> Type declarations for the whole SDK live in `frontend/custom-widgets-sdk.d.ts`. Reference it from your project's `tsconfig` and you get full editor completion for every global. The SDK carries its own version number, bumped only when a name is removed or a signature changes — additions don't move it.
-
-The full contract — schema fields, styling tokens, struct and array binding shapes, action triggering, and testing — is in the [custom-widget reference](../dev/reference/custom-widgets.md).
+The full contract, with every schema field, struct and array bindings, actions and tests, is in the [custom-widget reference](../dev/reference/custom-widgets.md).

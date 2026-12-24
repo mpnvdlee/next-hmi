@@ -1,84 +1,104 @@
 # Binding & subscribing
 
-Binding a property to a variable is the whole subscription. Point a field at a tag with `$var`, and the server subscribes on your behalf and streams updates to the screen. Writable tags flow the other way.
-
-## How the live pipeline works
-
-Three hops, two protocols:
-
-| | Hop | Carried over |
-|---|---|---|
-| **PLCs** | The server subscribes, writes and browses. | OPC-UA |
-| **FastAPI server** | Holds the connection pool; fans values out to every screen. | WebSocket |
-| **Operator screens** | Widgets re-render on each update to their tags. | — |
-
-A browser only ever subscribes to the tags actually on screen. A viewport-aware **fast / slow window** refreshes visible tags first, so what the operator is looking at stays the freshest. Two things join that fast set regardless of what is on screen: [alarm](alarms-recipes.md) trigger tags and [historized](historian.md) variables. The **Admin** area lists the whole set live — see [Diagnostics](diagnostics.md#fast-subscriptions).
+Bind a property to a variable and it stays live. There is nothing else to set up.
 
 ## Bind a property to a tag
 
-1. **Select the widget and its field** — e.g. a Label's **Text**. Click the field's **source pill** and choose **Variable**.
-2. **Pick the tag from the tree** — The variable picker shows your datasources' trees. Choose a leaf — say `LinePLC:Motor1/Speed`. For an array, choose one of its elements (`Temps[2]`) to bind that element for good, or the array itself. A field that takes one value accepts the whole array too — the picker marks it ✓ and says to choose the element in the field's Index row: confirming it adds an index box right under the variable, with a light *Element of the array, 0 to 4* hint above it. Type the element's number there, or take it from another value with the row's source pill — a dialog's input, say, so one popup reads and writes `Safety/Open[device]` for whichever device opened it. Reads, **Write Data Variable**, **Toggle Boolean Variable**, **Edit Value** and an alarm's values all follow it; an index that is empty or past the end reads nothing and a write fails with `array_index_out_of_bounds`. The tree lists only tags that fit the field; **Show all** lists the rest to browse, but a tag marked ✗ cannot be confirmed — that includes a tag that is disabled in its datasource: enable it there first. Inside a source each slot lists what that slot takes — a condition or either side of a comparison any tag, a formula's `{1}` numbers and Booleans.
-   **One bit of a status word.** Where a field takes a Boolean — an LED's **Value**, a toggle target, a formula's `{1}` — the picker shows a **Bits** checkbox. Tick it and every whole-number tag of 8, 16 or 32 bits (OPC-UA `Byte`, `SByte`, `UInt16`, `Int16`, `UInt32`, `Int32`, a static `Integer`) opens onto its bits: `Bit 0`, the lowest, up to `Bit 15` for a 16-bit word. Pick one and the field shows it as `Plant:Battery/Status.5`. The bit reads as a Boolean and is written as one: the server reads the whole word fresh from the controller, sets or clears that one bit, and writes the word back. Should the controller change another bit of the same word in that moment, its change is lost — so let the HMI write only words the controller does not write itself. The bit of an array element cannot be picked. Alarms, recipes, the historian and a trend take whole tags only, so their pickers have no **Bits** box.
-3. **Watch it go live** — The canvas immediately reflects streamed values. That's the subscription — there's nothing else to register.
+![Select the widget (1), click the source pill (2), then the pencil (3).](images/bind-a-value.png)
+
+1. **Select the widget.**
+2. **Click the source pill** left of the field and choose **Variable**.
+3. **Click the pencil** to open the picker.
+4. **Click a variable, then Confirm.** Use the search box if the list is long.
+
+![The variable picker.](images/variable-picker.png)
+
+The canvas shows the live value at once.
+
+**The variable is not in the list?** It lists only what fits. Tick **Show all** to see the rest. A variable marked ✗ has the wrong type, or is [disabled in its datasource](datasources.md#browse-the-address-space-into-a-tree).
+
+**Which widget for which type?**
+
+| Variable | Use |
+|---|---|
+| Number | **Value Display**, a gauge, a Trend Chart |
+| Text | **Label** → **Text** |
+| Boolean | **LED Indicator**, **Switch**, or a Status Pill with an **If Condition** |
+
+### One element of an array
+
+- **Always the same one:** pick it in the tree, such as `Temps[2]`.
+- **One that can change:** pick the array itself and fill in the **Index** row that appears. Give it a number, or bind it, for example to a dialog's input. One popup can then serve every device.
+
+An empty index, or one past the end, reads nothing, and a write fails with `array_index_out_of_bounds`.
+
+### One bit of a status word
+
+1. **On a Boolean field**, open the picker and tick **Bits**.
+2. **Open the variable** and pick a bit. Bit 0 is the lowest.
+
+The field shows `Plant:Battery/Status.5` and reads and writes as a Boolean. It works on whole numbers of 8, 16 or 32 bits, but not on array elements, and not in alarms, recipes, the historian or trends.
+
+> [!WARNING]
+> A write reads the word, changes one bit and writes the word back. If the PLC changes another bit at that same moment, its change is lost. Only write words the PLC does not write itself.
+
+### In the page file
 
 ```
-// a scalar tag
+// one value
 "value": { "$var": { "path": "LinePLC:Motor1/Speed" } }
 
 // one element of an array
 "value": { "$var": { "path": "LinePLC:Readings", "index": 0 } }
 
-// a whole struct member reached by slash-path
-"value": { "$var": { "path": "LinePLC:Motor1/Torque" } }
-
-// bit 5 of a status word, read and written as a Boolean
+// bit 5 of a status word
 "value": { "$var": { "path": "Plant:Battery/Status", "bit": 5 } }
 ```
 
-The `path` is always `datasource:location`, with the location slash-separated. The prefix before the colon names the connection.
+A path is always `datasource:location`, with slashes inside the location.
 
 ## Write back to the machine
 
-Mark a variable **writable** when browsing, and controls can push values to it. A **Button** binds a writable boolean — press it and the runtime sends a `write_field` message that sets the tag to `true`. A numeric setpoint written from a numpad works the same way. A variable not marked writable refuses every write — the server sends nothing to the machine and the operator sees *Variable is read-only*, whatever value was entered.
+1. **Check that the variable is writable** (**RW**) in the Datasources area.
+2. **Use a widget that writes**, such as a Switch or Number Input, and bind its value to the variable. Or give a Button the action [Write Data Variable](action-list.md#machine).
+3. **Try it in Test mode.** Writes are real.
 
-A single-precision tag — OPC-UA `Float`, which is an S7 `Real` or a CODESYS `REAL` — cannot hold most decimals exactly, so a write stores the nearest value it can, just as the PLC itself would: 48.2 is written as 48.20000076. A configured minimum or maximum is checked against the number entered, before that rounding, so a setpoint exactly on a bound is always accepted.
+Writing a read-only variable does nothing on the machine. The operator sees *Variable is read-only*.
 
-## What happens when data goes bad
+A 32-bit `Float` (`REAL`) cannot hold every decimal, so 48.2 is stored as 48.20000076, as in the PLC itself. Limits are checked on the number the operator typed.
 
-The runtime turns failure into a defined visual state — never a stale value passed off as live, and never a crash.
+## How the live pipeline works
 
-| Situation | Result |
-|---|---|
-| **Absent** | Source can't produce a value yet (no matching index, a struct member that isn't there at runtime, a parameter with no value and no default) → the field uses its own fallback / placeholder. |
-| **Bad quality** | The tag is connected but reported bad / uncertain / stale → the field shows its quality-degraded state (blank or dimmed). |
-| **Disconnected** | The datasource itself is down → treated as bad quality for every tag it owns. |
+![Values flow from the PLC to every screen; writes go back the same way.](images/diagram-data-flow.svg)
 
-On/off widgets show *Absent* as a state of its own, so no value is never mistaken for *off* — and neither is an empty text or an invalid number from a tag. Until a bound value arrives (or when no variable is bound at all), an **LED Indicator** shows an empty ring instead of a grey lamp; a **Switch** shows a hollow track with its thumb midway and can't be pressed, since there is no state yet to invert; a **Menu Toggle** shows its collapsed icon dimmed in a dashed outline — pressing it still runs its actions but writes nothing until the state is known.
+The server connects to the PLC over OPC-UA. It sends each browser only the variables on its screen, and refreshes those first. [Alarm](alarms-recipes.md) and [historian](historian.md) variables are always read, also when no screen shows them. See the full list under [Fast subscriptions](diagnostics.md#fast-subscriptions).
 
 ## The marks on a widget
 
-A widget whose bindings aren't delivering gets an overlay, and which one it is
-tells you where to look:
+A widget without good data gets a mark. The mark tells you where to look:
 
-| Mark | Means | Fix |
+| Mark | Means | Do |
 |---|---|---|
-| **Red — wrong binding** | The binding itself doesn't resolve: a tag that no longer exists, a member that isn't on the struct, an index past the end of the array, or a tag whose type doesn't fit the field. | A configuration error — repair the binding. |
-| **Amber — no data** | The binding is sound, but no value has arrived. | Look at the datasource, not the page — see [Connect, disconnect, and see why it failed](datasources.md#connect-disconnect-and-see-why-it-failed). |
-| **Dashed — disconnected** | The socket or the datasource is down, so every tag it owns is suspect. | Connectivity. Cached values are never passed off as live here. |
+| **Red** | The binding is wrong: the variable or member does not exist, the index is too high, or the type does not fit | Fix the binding |
+| **Amber** | The binding is fine, but no value arrived | [Check the datasource](datasources.md#connect-disconnect-and-see-why-it-failed) |
+| **Dashed** | The connection is down | Check the network, the server and the PLC |
 
-The amber mark waits for the server to say it has sent everything it is going
-to for this screen, so a value merely still in flight is never flagged. If that
-signal never comes — the backend is down — it appears anyway after a few
-seconds rather than hiding the problem. Dialogs are judged on their own
-delivery, not the page's, so opening one doesn't inherit a window that already
-closed.
+A slow variable never holds up the page; only its own widget shows amber. In an **If** or **Switch**, only the branch on screen is checked.
 
-Inside an `$if` or a `$switch`, only the branch on screen is judged. A tag in a
-branch that is not taken never marks the widget, so a value that is only shown
-in one state cannot flag the widget while the other state is showing.
+## What happens when data goes bad
 
-> [!NOTE]
-> **A slow tag does not hold up the screen.** A page reveals once its widgets'
-> code has loaded — its *variables* are not part of that wait. A slow OPC-UA read
-> shows up as an amber mark on the one widget waiting for it, instead of stalling
-> the whole navigation.
+An old value is never shown as if it were live.
+
+| Situation | The widget shows |
+|---|---|
+| **No value yet** | Its fallback or placeholder |
+| **Bad quality** reported by the PLC | A blank or dimmed state |
+| **Datasource disconnected** | The same, for all its variables |
+
+On/off widgets never show *no value* as *off*:
+
+| Widget | Without a value |
+|---|---|
+| **LED Indicator** | An empty ring |
+| **Switch** | A hollow track with the thumb in the middle. It cannot be pressed |
+| **Menu Toggle** | A dimmed icon in a dashed outline. Pressing it runs its actions, but writes nothing |

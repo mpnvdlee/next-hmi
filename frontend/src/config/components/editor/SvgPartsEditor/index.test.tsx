@@ -44,7 +44,7 @@ describe('SvgPartsEditor', () => {
     await openWith([]);
     expect(screen.getByRole('link', { name: 'How to prepare a drawing' })).toHaveAttribute(
       'href',
-      '/help/widgets.html#bring-your-own-drawing-the-svg-view-widget',
+      '/help/svg-view.html',
     );
   });
 

@@ -316,7 +316,7 @@ an action that crosses the wire also needs `onSuccess` / `onFailed` /
 `ActionsInput.tsx`, the field editor in `actionEditors.tsx`, the default in
 `actionMutations.ts`, the icon in `actionTypeIcons.tsx`, the catalog entry,
 label and tint in `actionsPreview.ts`) →
-`backend/core/validation/structure.py` → `docs/user/actions.md`.
+`backend/core/validation/structure.py` → `docs/user/action-list.md`.
 
 Every field of every action type is listed, with what the backend checks it
 as, in `ACTION_FIELDS` (`structure.py`) and in the fixture

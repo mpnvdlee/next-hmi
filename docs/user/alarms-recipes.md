@@ -1,55 +1,95 @@
 # Alarms & recipes
 
-Two features that turn a dashboard into an operations tool: condition-based **alarms** with acknowledgement, and **recipes** — named parameter sets you push to and pull from live variables.
+An **alarm** tells the operator that something needs attention. A **recipe** is a saved set of settings you load into the machine.
 
 ## Define an alarm
 
-![The Alarms area: the tree of alarm groups, live previews of the popup notification and detail dialog, and the alarm's properties on the right.](images/alarms-editor.png)
+![The Alarms area: alarms on the left, a preview of the popup and the detail dialog in the middle, properties on the right.](images/alarms-editor.png)
 
-1. **Open the Alarms area** — Add an alarm (organise them in groups if you like).
-2. **Point it at a variable** — Bind the alarm's **Source** to the tag it watches.
-3. **Choose a trigger type** — **Boolean** — fires on `true` or `false`. **Value Range** — fires while the value lies between **Min** and **Max**, both included: the range you set is the alarm range, not the normal one. Leave one empty to open that side, so **Min** `80` alone fires at 80 and above, and **Max** `10` alone at 10 and below.
-4. **Set severity & presentation** — Pick **Error**, **Warning** or **Info**, give it a **Code** (`W-318`), a **Title** and a **Description**, and optionally an **Image** (a filename in `assets/images/`).
+1. **Open the Alarms area** and add an alarm.
+2. **Bind Source** to the variable to watch.
+3. **Choose when it fires:**
+   - **Boolean**: on `true` or on `false`.
+   - **Value Range**: *inside* **Min** and **Max**. Fill in only **Min** `80` for "80 and above", or only **Max** `10` for "10 and below".
+4. **Set the severity:** **Error**, **Warning** or **Info**.
+5. **Write a Code, Title and Description.** The preview shows what the operator sees.
+6. **Save.**
 
-Three more fields turn a definition into something an operator can act on:
+![A red alarm pops up in NEXT BREW when the boiler gets too hot.](images/alarm-popup.png)
 
-- **Auto popup** — **On** raises the alarm popup on every display the moment the alarm goes active. Leave it **Off** and it only shows up in the lists.
-- **Resolutions** — an ordered list of what to check or do, shown in the alarm's detail dialog. This is where the tribal knowledge goes, instead of in a folder nobody opens.
-- **Values** — variables whose value you want in the alarm text. Each row is numbered: `{1}` in the **Title** or **Description** shows the first one, `{2}` the second, with the same functions a String Expression takes (`{Round1(1)}`, `{Signed(2)}`). While the alarm is active the text shows the live value; once it has cleared, and in the history, it shows the value from the moment the alarm went off. Write `Tank temperature {Round1(1)} °C` and the operator reads `Tank temperature 81.5 °C`. A value can also be one element of an array, with its index fixed or bound to another value, or a member of one element of a struct array; history keeps the element the index named when the alarm went off.
-- **Acknowledgment → Needs acknowledgement** — off for an alarm nobody has to acknowledge (see below).
+| Option | Use it to |
+|---|---|
+| **Auto popup** | Show a popup on every screen when it fires |
+| **Resolutions** | List what the operator should check, in order |
+| **Image** | Show a picture from `assets/images/` |
+| **Values** | Put live values in the text |
+| **Needs acknowledgement** | Turn off for messages nobody has to confirm, such as *Zeroing required* |
 
-The centre of the editor previews both surfaces live — the popup notification and the detail dialog — so you can see what the operator will read while you write it.
+**Live values in the text:** add a row at **Values** and use `{1}` for the first one: `Tank temperature {Round1(1)} °C`. The [same functions](conditions-formulas.md#build-a-string-from-parts-stringexpr) work as in other texts. The history keeps the value from the moment the alarm fired. A value can also be one element of an array.
 
-Each alarm has a **Needs acknowledgement** switch, on by default. Turned off, the alarm fires already acknowledged: it shows no ACK, is not counted as unacknowledged and Acknowledge All passes it by, while it still appears, pops up and goes to the history like any other. Use it for messages the operator only needs to see, such as *Zeroing required*.
+### Show alarms on a screen
 
-Anyone at the screen may acknowledge an alarm, signed in or not. An acknowledgement records who gave it: the user signed in on that screen, or `guest` when nobody is. One given from the editor's Test mode is recorded as `engineer`.
+1. **Add an Alarm List** for active alarms, and an **Alarm History** for older ones.
+2. **Add a count to the header:** bind a text to the source **Alarm Count**, for all, unacknowledged, errors, warnings or info.
 
-Surface them with the **Alarm List** and **Alarm History** widgets, and show a live count anywhere with the `$alarmCount` source (filter by `all` / `unacked` / `error` / `warning` / `info`). The Alarm List draws no frame of its own, so it sits in whatever card or page you place it on; the Alarm History has an **Own frame** toggle for the same. Clear the **Title** to drop the header band too.
+![An active alarm list and a history next to a trend.](images/alarm-and-history.png)
 
-For a touch panel, the **Alarm List** has six more options. **Row size: Touch** draws each alarm as a tap-sized card with a severity edge, its value, its time and whether it is new, acknowledged or cleared. **Severity mark** shows a row's level as a stripe on the left (the default), as the whole row in the level colour, or only through the coloured icon. **Show** picks what the list holds: the active alarms, the cleared ones (History) or both, so one list can replace the pair; bind it to switch the view from elsewhere on the page. **Filter chips** puts All / Active / History in the header so the operator can switch, starting from **Show**. **Acknowledge: Off** drops the ACK on every row and the Acknowledge All button, so a Button with the **Acknowledge All Alarms** action does it instead: one large button, sized and styled like the rest of the screen. **Second line: Description and time** adds the alarm's description. Left at their defaults, the list looks as it always did.
+**On a touch panel**, set these on the Alarm List:
 
-An alarm's source tag is subscribed whether or not any page shows it, so alarms keep evaluating on screens that never display them.
+| Option | Does |
+|---|---|
+| **Row size: Touch** | Large cards with value, time and state |
+| **Severity mark** | Shows the level as a stripe, a coloured row or only an icon |
+| **Show** | Active alarms, history, or both |
+| **Filter chips** | Lets the operator switch between All, Active and History |
+| **Acknowledge: Off** | Removes the ACK buttons. Use one large Button with **Acknowledge All Alarms** instead |
+| **Second line** | Adds the description |
+
+Clear **Title** to remove the header. The Alarm History has an **Own frame** switch.
+
+**Good to know**
+
+- Alarms always work, also when no page shows the variable.
+- Anyone at the screen can acknowledge, signed in or not. The name is recorded: the user, `guest`, or `engineer` from the editor's Test mode.
 
 ## Build a recipe
 
-1. **Create a dataset type** — In the **Recipes** area, add a dataset **type** — the shape of one recipe (e.g. "Product profile").
-2. **Add parameters** — For each value in the recipe, click **+ Add** and give it a **label** and a **binding** to the variable it maps to; the data type follows from the tag.
-3. **Save datasets** — Store named datasets under the type — one per product, grade or batch.
+![The Recipes area: one type, Drink, with three saved recipes and their settings.](images/recipes-area.png)
 
-The two runtime operations are **download** — writing a dataset's values to their variables, loading the recipe into the machine — and **upload**, capturing current live values back into a dataset.
+1. **Open the Recipes area** and click **+ Add Type**, for example `Drink`.
+2. **Add a parameter** for each setting with **+ Add**: a label and the variable it belongs to.
+3. **Click + Add Dataset** for each product and fill in its values.
+4. **Save.**
+
+**Load** (download) writes a dataset to the machine. **Save** (upload) puts the live values into a dataset.
 
 ## Put a recipe screen in front of the operator
 
-The two operations are ordinary [actions](actions.md#machine) — put **Recipe: Load** and **Recipe: Save** on a Button, with the dataset either fixed or bound, and `onSuccess` / `onFailed` handlers to tell the operator how it went. **Verify** on a load reads the values back and fails the action if they didn't take.
+**One button per recipe:**
 
-There is no dedicated recipe-picker widget, because what a recipe screen should look like varies too much between plants. Build the list of saved datasets from a [Repeater](properties.md#repeating-widgets-over-an-array-repeater) instead: set its **Items** to the saved recipes and lay out one row. Each row's element carries `id`, `name`, `description`, `lastLoaded` and `values`, the dataset's stored values by parameter id; type the member into a **Repeat Item** field — Labels showing `name` and `values/target`, and a Container whose **Recipe: Load** takes its **Dataset** from `id`. Read **`$recipe`** beside it for the loaded recipe's name, or to flag *Parameters changed*.
+1. **Add a Button** with the action **Recipe: Load** and pick the **Dataset**.
+2. **Turn on Verify** to read the values back and fail if one did not take.
+3. **Add a Show Toast** at **On Success** and **On Failed**.
 
-To show which settings differ from the saved recipe, give each one **`$recipe`** with *Parameter changed* (`parameterChanged`) and the parameter: true while that one live value differs from the loaded dataset. Bind a Number Input's **Value color** to it through an `$if` to mark the value, or a row's **Visible** to list only the changed ones. *Saved value of a parameter* (`parameterValue`) reads the stored value itself, for a "saved → live" line. *Number of changed parameters* (`changedCount`) counts them for a heading like *3 unsaved changes*, and *Saved at* (`savedAt`) is when the loaded dataset was last saved, written in the **Format** you give it, `HH:mm` for *Last saved 08:45*, as with `$time`.
+**A list of all recipes:**
 
-For a screen that needs more than that, write a [custom widget](custom-widgets.md) — a short job with the pieces the SDK hands you:
+1. **Add a [Repeater](lists-tables.md#repeating-widgets-over-an-array-repeater)** and set **Items** to the source **Recipe List**.
+2. **Put a Label in it** and bind it to **Repeat Item** → `name`. You can also use `id`, `description`, `lastLoaded` and `values/<parameter>`.
+3. **Add a Button** with **Recipe: Load** and bind **Dataset** to **Repeat Item** → `id`.
 
-- Bind a `record-list` field to the **`$recipeList`** source for the grid of saved datasets.
-- Read state with **`$recipe`** — *Loaded recipe name* (`activeName`), *Is loaded* (`loaded`), *Parameters changed* (`parametersChanged`, true when live values have drifted from the loaded set), per parameter *Parameter changed* (`parameterChanged`) and *Saved value of a parameter* (`parameterValue`), *Number of changed parameters* (`changedCount`), or *Saved at* (`savedAt`).
-- Call **`recipeDownload(datasetId)`** and **`recipeUpload(datasetId)`** from your buttons, and read the configuration with `useRecipeConfig` / `useRecipeState`.
+**Show what changed**, with the source **Recipe** (`$recipe`):
 
-The same two operations are also available over REST at `POST /api/recipes/datasets/{id}/download` and `/upload`, which is the route to take from an external MES or scheduler. A download writes every parameter whose variable is enabled and writable; a read-only one is skipped with `read_only`, a disabled one with `disabled`.
+| Field | Gives you |
+|---|---|
+| *Loaded recipe name* (`activeName`) · *Is loaded* (`loaded`) | Which recipe is active |
+| *Parameters changed* (`parametersChanged`) | True when a live value differs from the recipe |
+| *Number of changed parameters* (`changedCount`) | For "3 unsaved changes" |
+| *Parameter changed* (`parameterChanged`) | The same for one setting. Use it to colour that field |
+| *Saved value of a parameter* (`parameterValue`) | For "saved → live" |
+| *Saved at* (`savedAt`) | When the recipe was last saved, in a format such as `HH:mm` |
+
+**In a custom widget:** use a `record-list` field with `$recipeList`, and the functions `recipeDownload(datasetId)`, `recipeUpload(datasetId)`, `useRecipeConfig` and `useRecipeState`. See [custom widgets](custom-widgets.md).
+
+**From another system:** `POST /api/recipes/datasets/{id}/download` or `/upload`.
+
+A load skips variables it cannot write and reports them as `read_only` or `disabled`.

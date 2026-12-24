@@ -1,34 +1,40 @@
 # Shipping it on a machine
 
-What to sort out before NEXT HMI leaves your building on a machine or panel PC you deliver to a customer. Running it in your own plant needs none of this.
+A checklist for machine builders who deliver NEXT HMI to a customer. Running it in your own plant? Then you need none of this.
 
 ## 1. Decide which build ships
 
-| You ship | Build | What it asks of you |
+| You ship | Build | What you must do |
 |---|---|---|
-| The official build, unmodified, with the product boot screen | Open-source | Pass the licence along and give your customer the source of that release — see [Does the AGPL ask anything of me?](licence.md#does-the-agpl-ask-anything-of-me) |
-| A build you modified | Open-source | Give your customer the source of what you shipped, your changes included |
-| Your own logo on the boot screen, a signed build, or no source obligation for you or your customer | Enterprise | One licence per installation, once — see [COMMERCIAL.md](../../COMMERCIAL.md) |
+| The official build, unchanged | Open-source | Pass on the licence and give your customer the source of that release. [Details](licence.md#does-the-agpl-ask-anything-of-me) |
+| A build you changed | Open-source | Give your customer the source, with your changes |
+| Your own logo at start, a signed build, or no source obligation | Enterprise | One licence per installation, once. See [COMMERCIAL.md](../../COMMERCIAL.md) |
 
-Your pages, themes, translations and custom widgets are yours in every row; [Your project content is yours](licence.md#your-project-content-is-yours) says why.
+Your pages, themes, translations and custom widgets [are always yours](licence.md#your-project-content-is-yours).
 
 ## 2. Pick hardware with a stable identity
 
-Enterprise only. The enterprise build is activated with a key bound to the machine it runs on. A panel PC or industrial PC is the simple choice. A container or virtual machine works too once its identity is pinned: Docker on a Linux host with the host's network and machine-id, a VM with a static MAC address and activated after cloning.<!-- ee-only --> [In Docker or a virtual machine](../../enterprise/docs/user/licensing.md#in-docker-or-a-virtual-machine) has the steps.<!-- /ee-only -->
+*Enterprise only.* The licence key belongs to one machine. A panel PC is simplest. In Docker, use a Linux host with its own network and machine-id. For a virtual machine, set a fixed MAC address and activate it after cloning.<!-- ee-only --> See [In Docker or a virtual machine](../../enterprise/docs/user/licensing.md#in-docker-or-a-virtual-machine).<!-- /ee-only -->
 
 ## 3. Activate on the commissioning bench
 
-Enterprise only. Start the enterprise build; it opens on an activation screen. Press **Copy Device ID**, send it to licensing@next-hmi.com, and paste the key you get back. The key is checked when a project starts, never against one already serving screens, and a replacement after a hardware failure is free.<!-- ee-only --> [Licensing](../../enterprise/docs/user/licensing.md) covers the activation screen in full.<!-- /ee-only -->
+*Enterprise only.*
+
+1. **Start the build** and press **Copy Device ID**.
+2. **Send it** to licensing@next-hmi.com.
+3. **Paste the key** you get back.
+
+The key is checked when a project starts, never while screens are running. A new key after a hardware failure is free.<!-- ee-only --> See [Licensing](../../enterprise/docs/user/licensing.md).<!-- /ee-only -->
 
 ## 4. Lock it down
 
-- **Device-admin password.** It guards the Manager dashboard and the editor; keep it to the people who engineer the system. Set it before the machine goes on your customer's network. The live screens stay open to anyone who can reach the panel — see [What is reachable without a password](network-access.md).
-- **Network.** Put the panel on its own network segment, with a firewall in front — see [Network advice](network-access.md#network-advice).
-- **Usage reporting.** If your customer's network allows no outgoing connections, ship with `NEXTHMI_TELEMETRY=off` — see [Usage reporting](install.md#usage-reporting).
-- **HTTPS.** Turn it on when the panel is reached over a network you do not control — see [HTTPS](install.md#https).
-- **Start on boot.** The portable build runs in the foreground; wrap it in `launchd`, Task Scheduler or a systemd unit — see [Limitations](install.md#limitations). The offline Docker installer restarts the container with the host on its own — see [Docker](install.md#docker).
+1. **Set the device-admin password** before the machine is on your customer's network. Give it only to engineers.
+2. **Put the panel on its own network** behind a firewall. Anyone who can reach it can open and operate the screens. See [Network advice](network-access.md#network-advice).
+3. **Turn on [HTTPS](https.md)** if you do not control the network.
+4. **Turn off usage reporting** with `NEXTHMI_TELEMETRY=off` if no outgoing connections are allowed. [What it sends](install.md#usage-reporting)
+5. **Make it start with the machine.** Docker does this for you; the portable build needs [a small setup](install.md#start-it-with-the-computer).
 
 ## 5. Hand it over
 
-- **Export the project** from the Manager dashboard and keep a copy yourself — see [Managing projects](projects.md).
-- **Leave the licence files in place.** `LICENSE`, `NOTICE` and the `lgpl/` directory travel inside every build; they are part of what lets your customer use it.
+1. **Export the project** in the Manager and keep a copy.
+2. **Leave the licence files in place:** `LICENSE`, `NOTICE` and the `lgpl/` folder.

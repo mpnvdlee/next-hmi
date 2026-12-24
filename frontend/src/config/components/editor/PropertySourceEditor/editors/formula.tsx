@@ -10,7 +10,7 @@ import { formulaWildcardKeys, parseFormula } from '@hmi/utils/formula';
 
 const OPERAND_SCHEMA: SchemaField = { type: FORMULA_OPERAND_TYPES, label: '' };
 // The guide this build ships, or the public one of its version — see /help.
-const FORMULA_DOCS_URL = '/help/properties.html#calculate-with-a-formula-formula';
+const FORMULA_DOCS_URL = '/help/conditions-formulas.html#calculate-with-a-formula-formula';
 const EXPRESSION_SCHEMA: SchemaField = {
   type: 'String',
   label: 'Formula',
