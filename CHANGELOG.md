@@ -13,6 +13,11 @@ heading.
 
 ### Changed
 
+- **The user guide has a new look.** It now matches next-hmi.com, in light and
+  dark. Notes, tips, important remarks and warnings each have their own colour,
+  icon and label, long pages list their sections under **On this page**, and a
+  tall screenshot no longer runs past the screen.
+
 - **A component's Value input follows what the page passes.** A status
   text, a formatted reading, a colour chosen by a condition or a
   translation given to a component stayed as it was when the page opened,

@@ -45,3 +45,20 @@ def test_web_copy_leaves_out_unreleased_changelog(renderer, tmp_path):
     for name in ("changelog.html", "llms-full.txt", "search-index.js"):
         assert "Unreleased" not in (tmp_path / name).read_text(encoding="utf-8"), name
     assert "1.1.0" in (tmp_path / "changelog.html").read_text(encoding="utf-8")
+
+
+def test_each_callout_kind_is_labelled_and_told_apart(renderer):
+    kinds = ("NOTE", "TIP", "IMPORTANT", "WARNING")
+    rendered = [
+        renderer.apply_callouts(f"<blockquote>\n<p>[!{kind}]\nText</p>\n</blockquote>")
+        for kind in kinds
+    ]
+    for kind, body in zip(kinds, rendered, strict=True):
+        assert f'<div class="co-label">{kind.capitalize()}</div><p>Text</p>' in body
+    assert len({body.split(">", 1)[0] for body in rendered}) == len(kinds)
+
+
+def test_toc_lists_the_sections_of_a_page_that_has_several(renderer):
+    one = '<h2 id="a">A <code>x</code></h2>'
+    assert renderer._toc(one) == ""
+    assert '<a href="#a">A x</a><a href="#b">B</a>' in renderer._toc(one + '<h2 id="b">B</h2>')

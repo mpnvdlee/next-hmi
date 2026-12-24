@@ -86,7 +86,7 @@ GITHUB_BLOB = "https://github.com/mpnvdlee/next-hmi/blob/main/"
 DEFAULT_VERSIONS_URL = "/docs/versions.json"
 
 # (source path relative to the repo root, section heading in the sidebar).
-# Ordered — the sidebar, the page numbering, and the pager all follow this list.
+# Ordered — the sidebar and the pager both follow this list.
 USER_SOURCES: list[tuple[str, str]] = [
     ("docs/user/INDEX.md", "Get started"),
     ("docs/user/overview.md", "Get started"),
@@ -140,34 +140,70 @@ VERBATIM_SUFFIXES = {".txt", ""}
 # Markdown's bare output needs the same classes bolted on. Everything else the
 # stylesheet already covers; this bridges what hand-written HTML spelled out.
 MARKDOWN_BRIDGE_CSS = """
-.page ul, .page ol { margin: 14px 0 0; padding-left: 22px; }
-.page li { font-size: 15.5px; color: var(--ink-2); margin-top: 7px; }
-.page li > ul, .page li > ol { margin-top: 7px; }
-.page a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.page ul, .page ol { margin: 16px 0 0; padding-left: 20px; }
+.page li { font-size: 16px; color: var(--ink-2); margin-top: 9px; }
+.page li > ul, .page li > ol { margin-top: 9px; }
+.page ol { list-style: none; padding-left: 0; }
+.page ol > li { position: relative; padding-left: 44px; min-height: 28px; margin-top: 18px; }
+.page ol > li::before { content: counter(list-item); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600; line-height: 1; }
+.page a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .page a:hover { text-decoration-thickness: 2px; }
-.page h4 { font-size: 15.5px; font-weight: 600; margin: 22px 0 0; }
-.page hr { border: none; border-top: 1px solid var(--line); margin: 40px 0 0; }
-.page blockquote { margin: 22px 0 0; padding-left: 16px; border-left: 3px solid var(--line); color: var(--ink-3); }
-.page .code-card code { font-family: var(--mono); font-size: 13px; color: var(--code-fg); background: none; }
+.page .note li, .page .note a { color: inherit; }
+.page .note li { font-size: inherit; }
+.page h4 { font-size: 16px; font-weight: 600; margin: 24px 0 0; }
+.page hr { border: none; border-top: 1px solid var(--line); margin: 48px 0 0; }
+.page blockquote { margin: 24px 0 0; padding-left: 20px; border-left: 2px solid var(--line); color: var(--ink-3); }
+.page .code-card code { font-family: var(--mono); color: var(--code-fg); background: none; }
+.page > pre { margin: 24px 0 0; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; }
 .page img { max-width: 100%; height: auto; display: block; }
-.doc-figure { margin: 26px 0 0; }
-.doc-figure img { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); background: var(--paper-2); }
-.doc-figure figcaption { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); text-wrap: pretty; }
+/* The height cap keeps a tall screenshot on one screen; the caption then moves
+   up beside it, and stays underneath a wide one. */
+.doc-figure { margin: 28px 0 0; padding: 24px; border-radius: 14px; background: var(--paper-2); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.doc-figure img { width: auto; max-height: min(560px, 70vh); border-radius: 8px; }
+.doc-figure figcaption { flex: 1 1 200px; font-size: 14px; line-height: 1.6; color: var(--ink-3); text-wrap: pretty; }
 """
 
-CALLOUT_KINDS = {
-    "NOTE": "note",
-    "TIP": "note tip",
-    "IMPORTANT": "note",
-    "WARNING": "note warn",
-    "CAUTION": "note warn",
-}
 
-CALLOUT_ICON = (
-    '<span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    'stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>'
-    '<path d="M12 8h.01M11 12h1v4h1"/></svg></span>'
+def _callout_icon(paths: str) -> str:
+    return (
+        '<span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
+        f'aria-hidden="true">{paths}</svg></span>'
+    )
+
+
+_WARNING = (
+    "note warn",
+    "Warning",
+    _callout_icon('<path d="M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17h.01"/>'),
 )
+
+# GitHub's alert marker → (classes, visible label, icon).
+CALLOUT_KINDS = {
+    "NOTE": (
+        "note",
+        "Note",
+        _callout_icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+    ),
+    "TIP": (
+        "note tip",
+        "Tip",
+        _callout_icon(
+            '<path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.7.6-1 1.2-1 2V18h-5v-1.5'
+            'c0-.8-.3-1.4-1-2Z"/>'
+        ),
+    ),
+    "IMPORTANT": (
+        "note important",
+        "Important",
+        _callout_icon(
+            '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-4l-3 3.5L9 17H5a2 2 0 0 1-2-2V6'
+            'a2 2 0 0 1 2-2ZM12 7.5V11M12 14h.01"/>'
+        ),
+    ),
+    "WARNING": _WARNING,
+    "CAUTION": _WARNING,
+}
 
 
 def edition() -> str:
@@ -375,12 +411,16 @@ def apply_callouts(body: str) -> str:
         match = pattern.search(out)
         if match is None:
             return out
-        css = CALLOUT_KINDS.get(match.group(1).upper())
+        kind = CALLOUT_KINDS.get(match.group(1).upper())
         end = out.find("</blockquote>", match.end())
-        if css is None or end == -1:
+        if kind is None or end == -1:
             return out
         inner = f"<p>{out[match.end():end]}"
-        replacement = f'<div class="{css}">{CALLOUT_ICON}<div>{inner}</div></div>'
+        css, label, icon = kind
+        replacement = (
+            f'<div class="{css}">{icon}<div class="co-body">'
+            f'<div class="co-label">{label}</div>{inner}</div></div>'
+        )
         out = out[: match.start()] + replacement + out[end + len("</blockquote>") :]
 
 
@@ -667,17 +707,29 @@ def render(
 def _nav(pages: list[tuple[str, str, str]], current: str) -> str:
     parts: list[str] = ['<nav class="sidenav" id="sidenav">']
     seen_section: str | None = None
-    for number, (src, section, title) in enumerate(pages, start=1):
+    for src, section, title in pages:
         if section != seen_section:
             parts.append(f'<div class="grp">{html.escape(section)}</div>')
             seen_section = section
         href = output_name(src)
-        css = ' class="active"' if href == current else ""
-        parts.append(
-            f'<a href="{href}"{css}><span class="n">{number:02d}</span>{html.escape(title)}</a>'
-        )
+        css = ' class="active" aria-current="page"' if href == current else ""
+        parts.append(f'<a href="{href}"{css}>{html.escape(title)}</a>')
     parts.append("</nav>")
     return "".join(parts)
+
+
+def _toc(body: str) -> str:
+    """The page's own sections, beside it. A page with one has nothing to list."""
+    headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body, flags=re.S)
+    if len(headings) < 2:
+        return ""
+    links = "".join(
+        f'<a href="#{slug}">{TAG_RE.sub("", inner)}</a>' for slug, inner in headings
+    )
+    return (
+        '<nav class="toc" id="toc" aria-label="On this page">'
+        f'<div class="toc-title">On this page</div>{links}</nav>'
+    )
 
 
 def _pager(pages: list[tuple[str, str, str]], index: int) -> str:
@@ -686,14 +738,14 @@ def _pager(pages: list[tuple[str, str, str]], index: int) -> str:
         _, _, title = pages[index - 1]
         href = output_name(pages[index - 1][0])
         parts.append(
-            f'<a class="prev" href="{href}"><div class="dir">← Previous</div>'
+            f'<a class="prev" href="{href}"><div class="dir">Previous</div>'
             f'<div class="pt">{html.escape(title)}</div></a>'
         )
     if index < len(pages) - 1:
         _, _, title = pages[index + 1]
         href = output_name(pages[index + 1][0])
         parts.append(
-            f'<a class="next" href="{href}"><div class="dir">Next →</div>'
+            f'<a class="next" href="{href}"><div class="dir">Next</div>'
             f'<div class="pt">{html.escape(title)}</div></a>'
         )
     if not parts:
@@ -738,14 +790,13 @@ FAVICON_SVG = (
     "%3C/svg%3E"
 )
 
-# The site's faces — Space Grotesk for display, Archivo for body, IBM Plex Mono
-# for everything mechanical. Website only: see the offline note in _document.
+# The site's faces — Inter for everything read, IBM Plex Mono for code.
+# Website only: see the offline note in _document.
 WEBFONTS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-    '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600'
-    "&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700"
-    '&amp;display=swap" rel="stylesheet">'
+    '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500'
+    '&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">'
 )
 
 TOPBAR_NAV_ICON = (
@@ -793,6 +844,21 @@ SHELL_SCRIPT = """
     backdrop.classList.add('show');
   });
   backdrop.addEventListener('click', closeNav);
+
+  // Mark the section being read: the last heading that has passed under the bar.
+  var links = [].slice.call(document.querySelectorAll('#toc a'));
+  function markSection() {
+    var current = links[0];
+    links.forEach(function (link) {
+      var heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (heading && heading.getBoundingClientRect().top < 120) current = link;
+    });
+    links.forEach(function (link) { link.classList.toggle('active', link === current); });
+  }
+  if (links.length) {
+    markSection();
+    addEventListener('scroll', markSection, { passive: true });
+  }
 })();
 """
 
@@ -1115,8 +1181,8 @@ def _document(
     topbar_links = (
         ""
         if offline
-        else '<a class="btn btn-ghost" href="https://next-hmi.com/contact">Contact</a>'
-        '<a class="btn btn-ghost" href="https://github.com/mpnvdlee/next-hmi" '
+        else '<a class="top-link" href="https://next-hmi.com/contact">Contact</a>'
+        '<a class="top-link" href="https://github.com/mpnvdlee/next-hmi" '
         'target="_blank" rel="noopener">GitHub</a>'
     )
 
@@ -1179,23 +1245,24 @@ def _document(
         f"{analytics_tag}"
         "</head><body>"
         '<header class="topbar"><div class="topbar-inner">'
-        f'<button class="icon-btn" id="nav-toggle" aria-label="Open navigation">{TOPBAR_NAV_ICON}</button>'
-        f'<a class="wordmark" href="index.html">{WORDMARK_LOGO}NEXT&nbsp;HMI'
+        f'<a class="wordmark" href="index.html">{WORDMARK_LOGO}'
+        '<span><span class="wm-next">NEXT</span>&nbsp;HMI</span>'
         '<span class="doc-tag">Docs</span></a>'
         f"{version_label}"
-        f'<div class="top-spacer"></div><div class="top-actions">'
         f'<button class="search-trigger" id="search-trigger" aria-label="Search the guide">'
-        f'{SEARCH_ICON}<span class="st-label">Search</span>'
+        f'{SEARCH_ICON}<span class="st-label">Search the guide</span>'
         f'<kbd class="kbd st-key">/</kbd></button>'
+        f'<div class="top-actions">{topbar_links}'
         f'<button class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" '
-        f'title="Toggle theme">{TOPBAR_THEME_ICON}</button>{topbar_links}'
+        f'title="Toggle theme">{TOPBAR_THEME_ICON}</button>'
+        f'<button class="icon-btn" id="nav-toggle" aria-label="Open navigation">{TOPBAR_NAV_ICON}</button>'
         "</div></div></header>"
         '<div class="sidebar-backdrop" id="backdrop"></div>'
         f'<div class="layout">{_nav(pages, current)}'
         '<main class="main" id="main"><article class="page active">'
-        f'<div class="crumb"><b>{html.escape(section)}</b> / {html.escape(title)}</div>'
+        f'<div class="crumb">{html.escape(section)}</div>'
         f"{body}{_pager(pages, index)}"
-        "</article></main></div>"
+        f"</article></main>{_toc(body)}</div>"
         f"{_search_ui()}"
         f"<script>{SHELL_SCRIPT}{SEARCH_SCRIPT}{picker_script}</script>"
         "</body></html>\n"
