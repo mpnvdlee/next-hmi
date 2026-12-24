@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ClearIcon } from '@config/components/ui/actionIcons';
 import AddButton from '@config/components/ui/AddButton';
 import ModalShell, { ModalCloseButton } from '@config/components/ui/ModalShell';
@@ -46,6 +46,8 @@ const CLICK_SCHEMA: SchemaField = {
   ],
 };
 
+// The guide this build ships, or the public one of its version — see /help.
+const GUIDE_URL = '/help/widgets.html#bring-your-own-drawing-the-svg-view-widget';
 const ACTIONS_SCHEMA: SchemaField = { type: 'actions', label: 'Actions', event: 'onClick' };
 
 /** What the preview draws: each part's fixed values, a sourced one as its default. */
@@ -117,6 +119,32 @@ function PartFields({ part, onChange }: { part: SvgPart; onChange(next: SvgPart)
   );
 }
 
+/** What a row shows of a part at a glance; a bound value is not guessed at. */
+function rowTags(p: SvgPart): string[] {
+  const tags: string[] = [];
+  if (p.vars?.visible == null && p.visible === false) tags.push('Hidden');
+  if (p.vars?.active == null && p.active === false) tags.push('Inactive');
+  const mode = clickMode(p);
+  if (mode !== 'none') tags.push(mode === 'select' ? 'Select' : 'Action');
+  return tags;
+}
+
+/** The row's colour dot: the fixed colour, or a dashed ring when it is bound. */
+function Swatch({ part }: { part: SvgPart }) {
+  const bound = part.vars?.color != null;
+  const color = !bound && typeof part.color === 'string' ? part.color : '';
+  return (
+    <span
+      aria-hidden="true"
+      className={
+        'cfg-svgp-swatch' +
+        (bound ? ' cfg-svgp-swatch--bound' : color ? '' : ' cfg-svgp-swatch--none')
+      }
+      style={color ? ({ '--cfg-svgp-swatch': color } as CSSProperties) : undefined}
+    />
+  );
+}
+
 /**
  * The SVG View's parts: which elements of the drawing, by id, take a colour,
  * hide, grey out or answer a click. The dropdown offers the ids the drawing's
@@ -128,7 +156,9 @@ export default function SvgPartsEditor({ value, src, onChange }: Props) {
   const [local, setLocal] = useState<SvgPart[]>([]);
   const [selected, setSelected] = useState(0);
   // A plain path is project-relative (`images/x.svg`), as the widget itself reads it.
-  const markup = useSvgAsset(assetSrc(resolveImageSrc(src) ?? ''));
+  const srcPath = resolveImageSrc(src) ?? '';
+  const markup = useSvgAsset(assetSrc(srcPath));
+  const fileName = srcPath.split('/').pop() ?? '';
   const named = useMemo(() => svgIds(markup), [markup]);
   const all = useMemo(() => new Set(svgIds(markup, false)), [markup]);
   const preview = useMemo(
@@ -172,92 +202,120 @@ export default function SvgPartsEditor({ value, src, onChange }: Props) {
       {open && (
         <ModalShell onClose={() => setOpen(false)} dialogClassName="cfg-svgp-modal">
           <div className="cfg-modal-header">
-            <span className="cfg-modal-header__title">SVG parts</span>
+            <span className="cfg-modal-header__title">
+              SVG parts
+              {fileName && <span className="cfg-svgp-file">{fileName}</span>}
+            </span>
             <ModalCloseButton onClose={() => setOpen(false)} />
           </div>
           <div className="cfg-svgp-body">
-            <div
-              className="cfg-svgp-preview hmi-svg-view"
-              onClick={(e) => {
-                const id = (e.target as Element).closest('[data-part]')?.getAttribute('data-part');
-                const i = local.findIndex((p) => p.id === id);
-                if (i >= 0) setSelected(i);
-              }}
-            >
-              {markup ? (
-                <div
-                  className="hmi-svg-view__drawing"
-                  dangerouslySetInnerHTML={{ __html: preview }}
-                />
-              ) : (
-                <span className="cfg-svgp-empty">
-                  {src ? 'The SVG file cannot be read here.' : 'Pick an SVG file first.'}
-                </span>
-              )}
-            </div>
-            <div className="cfg-marker-sidebar">
-              <div className="cfg-marker-sidebar__header">
-                <span className="cfg-marker-sidebar__title">Parts</span>
-                {local.length > 0 && (
-                  <span className="cfg-marker-sidebar__count">{local.length}</span>
+            <div className="cfg-svgp-stage">
+              <div
+                className="cfg-svgp-preview hmi-svg-view"
+                onClick={(e) => {
+                  const id = (e.target as Element)
+                    .closest('[data-part]')
+                    ?.getAttribute('data-part');
+                  const i = local.findIndex((p) => p.id === id);
+                  if (i >= 0) setSelected(i);
+                }}
+              >
+                {markup ? (
+                  <div
+                    className="hmi-svg-view__drawing"
+                    dangerouslySetInnerHTML={{ __html: preview }}
+                  />
+                ) : (
+                  <span className="cfg-svgp-empty">
+                    {src ? 'The SVG file cannot be read here.' : 'Pick an SVG file first.'}
+                  </span>
                 )}
-                <AddButton title="Add part" onClick={add} />
               </div>
-              <datalist id="cfg-svgp-ids">
-                {named.map((id) => (
-                  <option key={id} value={id} />
-                ))}
-              </datalist>
-              {local.length === 0 ? (
-                <div className="cfg-marker-empty">
-                  No parts yet. Give shapes an id in your drawing program, then add them here.
+              <p className="cfg-svgp-hint">
+                {markup &&
+                  'Click a part in the drawing to select it. The selected part stays bright. '}
+                <a href={GUIDE_URL} target="_blank" rel="noreferrer">
+                  How to prepare a drawing
+                </a>
+              </p>
+            </div>
+            <div className="cfg-svgp-side">
+              <div className="cfg-marker-sidebar cfg-svgp-list-pane">
+                <div className="cfg-marker-sidebar__header">
+                  <span className="cfg-marker-sidebar__title">Parts</span>
+                  {local.length > 0 && (
+                    <span className="cfg-marker-sidebar__count">{local.length}</span>
+                  )}
+                  <AddButton title="Add part" onClick={add} />
                 </div>
-              ) : (
-                <div className="cfg-marker-list">
-                  {local.map((p, i) => (
-                    <div
-                      key={i}
-                      className={
-                        'cfg-marker-row cfg-svgp-row' +
-                        (i === selected ? ' cfg-marker-row--selected' : '')
-                      }
-                      onClick={() => setSelected(i)}
-                    >
-                      <div className="cfg-marker-row__fields">
-                        <input
-                          type="text"
-                          className="cfg-prop-input cfg-svgp-id-input"
-                          list="cfg-svgp-ids"
-                          value={p.id}
-                          placeholder="id in the SVG"
-                          aria-label="Part id"
-                          onChange={(e) => patch(i, { ...p, id: e.target.value.trim() })}
-                          onFocus={() => setSelected(i)}
-                        />
-                        <button
-                          type="button"
-                          className="cfg-row-action-btn"
-                          title="Remove"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            remove(i);
-                          }}
-                        >
-                          <ClearIcon />
-                        </button>
-                      </div>
-                      {missing(p.id) && (
-                        <span className="cfg-svgp-warning" role="alert">
-                          No element with this id in the SVG
-                        </span>
-                      )}
-                    </div>
+                <datalist id="cfg-svgp-ids">
+                  {named.map((id) => (
+                    <option key={id} value={id} />
                   ))}
-                </div>
-              )}
+                </datalist>
+                {local.length === 0 ? (
+                  <div className="cfg-marker-empty">
+                    No parts yet. Give shapes an id in your drawing program, then add them here.
+                  </div>
+                ) : (
+                  <div className="cfg-marker-list">
+                    {local.map((p, i) => (
+                      <div
+                        key={i}
+                        className={
+                          'cfg-marker-row cfg-svgp-row' +
+                          (i === selected ? ' cfg-marker-row--selected' : '')
+                        }
+                        onClick={() => setSelected(i)}
+                      >
+                        <div className="cfg-marker-row__fields">
+                          <Swatch part={p} />
+                          <input
+                            type="text"
+                            className="cfg-prop-input cfg-svgp-id-input"
+                            list="cfg-svgp-ids"
+                            value={p.id}
+                            placeholder="id in the SVG"
+                            aria-label="Part id"
+                            onChange={(e) => patch(i, { ...p, id: e.target.value.trim() })}
+                            onFocus={() => setSelected(i)}
+                          />
+                          {rowTags(p).map((tag) => (
+                            <span key={tag} className="cfg-svgp-tag">
+                              {tag}
+                            </span>
+                          ))}
+                          <button
+                            type="button"
+                            className="cfg-row-action-btn"
+                            title="Remove"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              remove(i);
+                            }}
+                          >
+                            <ClearIcon />
+                          </button>
+                        </div>
+                        {missing(p.id) && (
+                          <span className="cfg-svgp-warning" role="alert">
+                            No element with this id in the SVG
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
               {current && (
-                <div className="cfg-svgp-fields">
-                  <PartFields part={current} onChange={(next) => patch(selected, next)} />
+                <div className="cfg-svgp-details">
+                  <div className="cfg-svgp-details__header">
+                    <Swatch part={current} />
+                    <span className="cfg-marker-sidebar__title">{current.id || 'New part'}</span>
+                  </div>
+                  <div className="cfg-svgp-details__fields">
+                    <PartFields part={current} onChange={(next) => patch(selected, next)} />
+                  </div>
                 </div>
               )}
             </div>

@@ -40,6 +40,14 @@ describe('SvgPartsEditor', () => {
     await waitFor(() => expect(document.querySelector('.cfg-svgp-preview svg')).not.toBeNull());
   });
 
+  it('links to the guide on preparing a drawing', async () => {
+    await openWith([]);
+    expect(screen.getByRole('link', { name: 'How to prepare a drawing' })).toHaveAttribute(
+      'href',
+      '/help/widgets.html#bring-your-own-drawing-the-svg-view-widget',
+    );
+  });
+
   it('summarises the parts on the closed row', () => {
     render(<SvgPartsEditor value={[{ id: 'a' }, { id: 'b' }]} src={SRC} onChange={vi.fn()} />);
     expect(screen.getByText('2 parts')).toBeInTheDocument();
