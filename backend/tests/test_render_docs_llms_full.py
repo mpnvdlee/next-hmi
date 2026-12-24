@@ -2,6 +2,8 @@
 
 import importlib.util
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -76,3 +78,28 @@ def test_a_split_page_passes_old_anchors_on_to_its_subpages(renderer, tmp_path):
     page = (tmp_path / "install.html").read_text(encoding="utf-8")
     assert '"ports": "https.html#ports"' in page
     assert '<a href="docker.html" class="sub">Docker</a>' in page
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node to run the page script")
+@pytest.mark.parametrize(
+    ("head", "opened"),
+    [
+        ("Promise.resolve({status: 200})", "/docs/v1.2/svg-view.html"),
+        ("Promise.resolve({status: 404})", "/docs/v1.2/index.html"),
+        ("Promise.reject(new Error('offline'))", "/docs/v1.2/svg-view.html"),
+    ],
+)
+def test_version_picker_opens_a_page_the_version_has(renderer, head, opened):
+    harness = f"""
+    let change;
+    const select = {{value: '/docs/v1.2', addEventListener: (_, run) => {{ change = run; }}}};
+    globalThis.document = {{getElementById: () => select}};
+    globalThis.location = {{pathname: '/docs/svg-view.html'}};
+    globalThis.fetch = (url, options) =>
+      options.method === 'HEAD' ? {head} : Promise.resolve({{ok: false}});
+    {renderer.VERSION_PICKER_SCRIPT}
+    change();
+    setTimeout(() => console.log(location.href), 0);
+    """
+    run = subprocess.run(["node", "-e", harness], capture_output=True, text=True, timeout=30)
+    assert run.stdout.strip() == opened, run.stderr
