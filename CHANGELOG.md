@@ -9,6 +9,60 @@ project file format ships only in a release whose minor or major number moves.
 Breaking changes are always called out under a **Changed** or **Removed**
 heading.
 
+## [1.3.2] - 2026-12-24
+
+Fixes secured connections to CODESYS and WAGO OPC-UA servers, and closes two
+ways an imported project could run script without the trust prompt. The project
+file format is unchanged.
+
+### Fixed
+
+- **A CODESYS or WAGO server's certificate can be trusted from the editor.**
+  The **Server certificate** card failed with HTTP 500 on the certificate
+  CODESYS generates, whose Basic Constraints break the X.509 rules. The card
+  now shows it, and **Trust certificate** works.
+
+- **A generated client certificate is accepted by strict OPC-UA servers.**
+  CODESYS refused one with *BadCertificateUseNotAllowed*, because it lacked the
+  key usages and application URI the OPC UA profile asks for. New pairs carry
+  them, and the connection announces the URI of whichever certificate it uses,
+  an uploaded one included. For a pair the server refuses, click **Generate
+  certificate…** again and trust the new one on the server.
+
+- **An AI agent can edit a page that uses one of the project's own widgets.**
+  Over MCP and `/api/v1`, every write to such a page was refused with
+  *unknown widget type*, because the manager checked it against its own
+  widget list, which holds no project's custom widgets. Writes are now checked
+  against the widgets the project compiled when it last ran.
+
+- **A page opened again starts from its last values.** A Repeater row whose
+  Visible reads a member of the array at the copy's position (`[#]`) flashed up
+  on every return to its page, for as long as the page's own metadata took to
+  arrive, though its last value was in hand. It now reads that member from the
+  array it already holds, so a hidden row stays hidden. A first visit still
+  shows a widget until its Visible has a value.
+
+- **Open and close folders while searching the binding picker.** During a
+  search every folder was forced open and a click on its arrow did nothing.
+  The arrows work during a search now; a new search opens every folder again,
+  and clearing it restores the tree as it was.
+
+### Security
+
+- **An imported project could run script in the editor through an icon.** The
+  icon of a select option can come from a project's own components and pages,
+  and one that held markup was inserted as such, with the signed-in admin's
+  rights and without the trust prompt. Only the editor's own icons are
+  inserted as markup now; any other shows as text.
+
+- **HTML and SVG files in `external-libraries/` could run script unasked.** The
+  trust prompt counts only script modules there as code. Every other file is
+  now served sandboxed.
+
+- **A malformed write could skip the audit log.** A client that sent an invalid
+  scope with a write or a recipe load got the write done without an audit
+  record. It is now recorded as a guest's.
+
 ## [1.3.1] - 2026-12-09
 
 Fixes the Docker image, which showed no built-in widgets. The project file
@@ -2016,6 +2070,7 @@ below ships in the initial open-source build.
   shipped loose (replaceable) in binary builds, with the LGPL texts and a
   written source offer bundled alongside.
 
+[1.3.2]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.2
 [1.3.1]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.1
 [1.3.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.3.0
 [1.2.0]: https://github.com/mpnvdlee/next-hmi/releases/tag/v1.2.0
