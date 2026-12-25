@@ -18,7 +18,8 @@ heading.
   icon and label, long pages list their sections under **On this page**, and a
   tall screenshot no longer runs past the screen. The pages are about half as
   long, with numbered steps, new screenshots and diagrams, and the four longest
-  are split into subpages.
+  are split into subpages. On the website, choosing a version that does not have
+  the page you are reading opens that version's start page.
 
 - **A component's Value input follows what the page passes.** A status
   text, a formatted reading, a colour chosen by a condition or a

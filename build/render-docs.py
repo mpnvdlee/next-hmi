@@ -937,7 +937,13 @@ VERSION_PICKER_SCRIPT = """
     })
     .catch(function () { /* offline or not yet published — keep the static label */ });
   select.addEventListener('change', function () {
-    if (select.value) location.href = select.value.replace(/\\/$/, '') + '/' + page;
+    if (!select.value) return;
+    var base = select.value.replace(/\\/$/, '') + '/';
+    function open(name) { location.href = base + name; }
+    // The page may be newer than the chosen version; open its start page then.
+    fetch(base + page, { method: 'HEAD' })
+      .then(function (r) { open(r.status === 404 ? 'index.html' : page); })
+      .catch(function () { open(page); });
   });
 })();
 """
